@@ -357,12 +357,12 @@ function drawActive(){
  const active=S.hunting||timed(),list=active?loadout():[],open=opening();
  const sig=JSON.stringify([open,active,S.auto,S.style,list.map(id=>[id,S.cd[id]||0,S.skills[id]])]);
  if(sig!==asig){asig=sig;const K=el('skills');K.textContent='';
-  if(open)btn(K,S.world?'Grab the treasure! +2 points':'Strike the opening!',()=>{if(!opening())return;const t=timed();t.used=Math.floor(t.time/12);if(S.world)t.pts+=2;else{FX.skill('slash',S.style,'#ffdf4a');if(S.delve)S.delve.stun=6;hit(8)}},'go opening');
+  if(open)btn(K,S.world?'Grab the treasure! +2 points':'Strike the opening!',()=>{if(!opening())return;const t=timed();t.used=Math.floor(t.time/12);if(S.world)t.pts+=2;else{FX.skill('slash',S.style,'#ffdf4a');if(S.delve)S.delve.stun=3;hit(8)}},'go opening');
   const bar=document.createElement('div');bar.className='skillbar';K.append(bar);
   list.forEach(id=>{const w=S.cd[id]||0,q=S.skills[id],full=Math.ceil(skCd(id,q)*cdMult());btn(bar,SK[id][0]+(w?' '+w+'s':''),()=>cast(id),'sk b'+q,w>0);const b=bar.lastChild;b.style.setProperty('--cd',(100*w/full)+'%');b.title=skText(id,q)});
   if(active)btn(K,'Auto-cast skills: '+(S.auto?'on':'off'),()=>S.auto=!S.auto,S.auto?'on':'')}
- const Q=el('quick'),have=CONS.filter(x=>S.pouch[x[0]]),k2=JSON.stringify([active,have.map(x=>S.pouch[x[0]])]);
- if(k2!==qsig){qsig=k2;Q.textContent='';if(active)have.forEach(x=>btn(Q,x[1]+' ('+S.pouch[x[0]]+')',()=>useCon(x),'con'))}
+ const Q=el('quick'),spent=!!(S.delve&&S.delve.item),have=CONS.filter(x=>S.pouch[x[0]]),k2=JSON.stringify([spent,active,have.map(x=>S.pouch[x[0]])]);
+ if(k2!==qsig){qsig=k2;Q.textContent='';if(active)have.forEach(x=>btn(Q,x[1]+' ('+S.pouch[x[0]]+')',()=>useCon(x),'con',spent));if(active&&spent&&have.length)line(Q,'Item used for this dungeon run.','m')}
 }
 function drawBounty(){
  const b=S.bounty,show=CL()>=2&&(b||S.board.length);el('bwrap').hidden=!show;if(!show)return;
@@ -631,6 +631,7 @@ function drawHero(c,x,ground,t,look,pose){
  const sway=Math.sin(t*3)*5+(p.wind||0),sh=-58+br;
  // cloak
  if(look.uniq&&look.uniq.Cloak==='phoenix')drawPhoenix(c,t,sh,sway,st);
+ else if(look.uniq&&look.uniq.Cloak==='dusk')drawDusk(c,t,sh,sway,st);
  else if(has('Cloak')){const q=Q('Cloak'),col=mix(st==='Melee'?'#8a2a2a':st==='Archer'?'#3a5a34':'#34286a',tone('Cloak'),q/8),long=st==='Archer'?-14:-4;
   c.save();glow(c,q,tone('Cloak'));
   const pts=[[-9,sh-4],[-20-sway*.5,-38],[-30-sway*1.6,long]];if(st==='Archer')pts.push([-24-sway,long-8],[-21-sway,long+3],[-15-sway*.6,long-7],[-10,long]);else pts.push([-18-sway,long-4+Math.sin(t*4)*2],[-6,long+1]);pts.push([4,sh-2]);
@@ -943,7 +944,9 @@ const CONS=[
 const conCost=x=>cost(x[4]*(S.grade+1));
 const conLevel=x=>x[2]==='any'?CL():PL();
 function craftCon(x){const k=conCost(x);if(material()<k||conLevel(x)<x[3]||(x[2]!=='any'&&x[2]!==S.prof))return;spend(k);levels(()=>{S.pouch[x[0]]=(S.pouch[x[0]]||0)+1;progress('craft');if(S.prof)S.px+=Math.round(k*(3+S.art)/(S.grade+1))});say('Crafted: '+x[1])}
-function useCon(x){if(!S.pouch[x[0]])return;if(x[0]==='knives'&&!(timed()||(S.hunting&&S.foe)))return;S.pouch[x[0]]--;x[6]();say('Used: '+x[1])}
+function useCon(x){if(!S.pouch[x[0]])return;if(x[0]==='knives'&&!(timed()||(S.hunting&&S.foe)))return;
+ // one item per dungeon run, so recharges and knives can't be spammed
+ if(S.delve){if(S.delve.item){say('Only one item per dungeon run');return}S.delve.item=true}S.pouch[x[0]]--;x[6]();say('Used: '+x[1])}
 let csig='',ksig='',psig='';
 function drawSkills(){
  el('play').classList.toggle('picking',!S.style);
@@ -988,7 +991,12 @@ function drawGather(){if(S.tab!=='gather')return;const sig=JSON.stringify([S.job
   const nx=NODE_LV.findIndex(v=>v>l);if(nx>0)line(d,j.nodes[nx]+' at level '+NODE_LV[nx],'m');B.append(d)})}
 // ---- dungeons: five rooms and a boss ----
 const DUNGEONS=[[2,'The Sunken Crypt'],[3,'Thornwood Hollow'],[4,'The Ember Forge'],[5,'Crystal Depths'],[6,'The Void Spire'],[7,'The Drowned Palace'],[8,'Throne of the First God']];
-const DIFF=['Normal','Heroic','Mythic'],DCOST=[1,1.5,2.5],DSECS=[1.35,1.75,2.35],DHURT=[.4,.55,.72],DMAT=[1,2,4],DUNI=[.03,.12,.35],ROOM_SECS=[28,32,37,42,75];
+const DIFF=['Normal','Heroic','Mythic'],DCOST=[1,1.5,2.5],DSECS=[1.45,2.2,2.5],DHURT=[.42,.65,.8],DMAT=[1,1.6,2.5],DUNI=[.02,.05,.12],ROOM_SECS=[28,32,37,42,75],DBURST=[.0045,.005,.006];
+// gear odds for each difficulty, Common to God
+const DODDS=[[0,72,23,5,0,0],[0,0,78,19,2.8,.2],[0,0,0,85,14,1]];
+// keys: hold up to three, one comes back every four hours
+const KEYMAX=3,KEYMS=144e5;
+function dkeys(){if(S.keys===undefined){S.keys=KEYMAX;S.keyT=0}while(S.keys<KEYMAX&&Date.now()-S.keyT>=KEYMS){S.keys++;S.keyT+=KEYMS}return S.keys}
 const MODS={armoured:['Armoured','your normal attacks deal a third less. Lean on skills'],warded:['Warded','your skills deal half damage'],savage:['Savage','hits you far harder'],regen:['Regenerating','heals while you fight'],hasty:['Hasty','only 40 seconds to kill it']};
 const dcost=(z,f=0)=>cost(60*(z+1)*(z+1)*DCOST[f]);
 const dbest=z=>Math.max(S.dbest[z]||0,S.clears[z]?1:0);
@@ -997,9 +1005,9 @@ function room(){const d=S.delve,boss=d.room===5,f=d.diff,keys=Object.keys(MODS),
  const n=f===0?(d.room>1?1:0):f===2&&boss?2:1;while(mods.length<n){const m=keys[Math.floor(Math.random()*keys.length)];if(!mods.includes(m))mods.push(m)}
  // grows with your strength (temporary buffs left out, so preparing helps), never below the dungeon's own level
  const p=power()/(S.tonic>0?1.5:1)/buffDmg()*(1+dbl()),lvl=d.z<8?TH[d.z]+10:600,weak=Math.max(.72,1-.07*(S.dfail[d.z+':'+f]||0));
- const full=Math.round(Math.max(foePow(lvl)*30,p*1.2*ROOM_SECS[d.room-1]*DSECS[f]*(1+.0045*burst()))*weak*(mods.includes('hasty')?.75:1));
+ const full=Math.round(Math.max(foePow(lvl)*30,p*1.2*ROOM_SECS[d.room-1]*DSECS[f]*(1+DBURST[f]*burst()))*weak*(mods.includes('hasty')?.75:1));
  Object.assign(d,{full,hp:full,mods,time:boss?100:mods.includes('hasty')?40:60,used:-1,choice:0,stun:0,q:boss?4:Math.min(3,d.room-1),c:(d.z*7+d.room*3)%40});S.foe=null;S.dot=null}
-function enter(z){const f=Math.min(dfsel,dbest(z),2),k=dcost(z,f);if(timed()||material()<k)return;spend(k);S.job=null;S.delve={z,diff:f,room:1,life:100,edge:0,loot:0};room();S.hunting=true;S.zone=Math.min(z,S.grade);S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
+function enter(z){const f=Math.min(dfsel,dbest(z),2),k=dcost(z,f);if(timed()||material()<k||!dkeys())return;spend(k);if(S.keys===KEYMAX)S.keyT=Date.now();S.keys--;S.job=null;S.delve={z,diff:f,room:1,life:100,edge:0,loot:0};room();S.hunting=true;S.zone=Math.min(z,S.grade);S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
 function delveFail(why){const d=S.delve,k=d.z+':'+d.diff;S.dfail[k]=(S.dfail[k]||0)+1;S.delve=null;const name=DUNGEONS.find(x=>x[0]===d.z)[1];
  S.result={scene:name,label:name+' ('+DIFF[d.diff]+') failed in room '+d.room,got:why+' You learned its ways, so it will be a little weaker next time.',rare:false};say(why);spawn()}
 // one second of a dungeon fight
@@ -1010,28 +1018,29 @@ function delveTick(mult){const d=S.delve;if(d.life===undefined)Object.assign(d,{
  if(has(d,'regen'))d.hp=Math.min(d.full,d.hp+d.full*.004);
  if(d.stun>0)d.stun--;else d.life-=DHURT[d.diff]*(has(d,'savage')?1.7:1)*(d.room===5?(d.hp<d.full/2?1.7:1.2):1)*(S.meal?.8:1);
  if(d.life<=0)delveFail('You were struck down.');else if(d.time<=0)delveFail('You ran out of time.')}
-function delveChoose(k){const d=S.delve;if(!d||!d.choice)return;if(k==='rest')d.life=Math.min(100,d.life+30);else if(k==='edge')d.edge++;else{d.loot++;d.life-=10}
+function delveChoose(k){const d=S.delve;if(!d||!d.choice)return;if(k==='rest')d.life=Math.min(100,d.life+30);else if(k==='edge')d.edge++;else{d.loot++;d.life-=25}
  if(d.life<=0){delveFail('The trapped chest finished you off.');return}d.room++;room()}
 function settleDelve(){const d=S.delve;if(d.choice||d.hp>0)return;d.hp=0;if(d.room<5){d.choice=20;return}
  const name=DUNGEONS.find(x=>x[0]===d.z)[1],f=d.diff,first=dbest(d.z)<=f;S.clears[d.z]=(S.clears[d.z]||0)+1;S.dbest[d.z]=Math.max(dbest(d.z),f+1);S.dfail[d.z+':'+f]=0;S.delve=null;
- const mats=Math.round(60*(d.z+1)*(d.z+1)*DMAT[f]*(1+.6*d.loot)),xp=Math.round(need1()*.4*(f+1));addMat(mats);S.cx+=xp;
- const got=[mats+' materials',xp+' experience',gift(Math.min(5,(first?3:2)+f))];for(let i=0;i<d.loot;i++)got.push(gift(2+f));
- if(Math.random()<DUNI[f]+.03*d.loot)got.push('UNIQUE: '+unique(3+f));
+ const mats=Math.round(60*(d.z+1)*(d.z+1)*DMAT[f]*(1+.3*d.loot)),xp=Math.round(need1()*.4*(f+1));addMat(mats);S.cx+=xp;
+ const got=[mats+' materials',xp+' experience',gift(rollOdds(DODDS[f]).q)];for(let i=0;i<d.loot;i++)if(Math.random()<.15)got.push(gift(rollOdds(DODDS[f]).q));
+ if(Math.random()<DUNI[f]+.01*d.loot)got.push('UNIQUE: '+unique(f<2?3:Math.random()<.05?5:4));
  if(first)got.push('a '+DIFF[f]+' relic of '+name+' (+5% damage and experience, forever)');
  if(Math.random()<.03*(f+1)){const p=rollPet();if(p)got.push(p)}
  S.result={scene:name,label:name+' ('+DIFF[f]+') cleared',got:got.join(', '),rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);say(name+' cleared on '+DIFF[f]);spawn()}
 const relics=()=>Object.keys(S.clears).reduce((n,z)=>n+dbest(z),0);
 let dsig='',dfsel=0,hsig='';
-function drawDungeons(){const open=S.grade>=2;el('dwrap').hidden=!open;if(!open||S.tab!=='hunt')return;const sig=JSON.stringify([S.clears,S.dbest,dfsel,S.grade,!!timed(),DUNGEONS.map(([z])=>material()>=dcost(z,dfsel))]);if(sig===dsig)return;dsig=sig;const B=el('dungeons');B.textContent='';
+function drawDungeons(){const open=S.grade>=2;el('dwrap').hidden=!open;if(!open||S.tab!=='hunt')return;const sig=JSON.stringify([S.clears,S.dbest,dfsel,S.grade,dkeys(),Math.ceil((S.keyT+KEYMS-Date.now())/6e4),!!timed(),DUNGEONS.map(([z])=>material()>=dcost(z,dfsel))]);if(sig===dsig)return;dsig=sig;const B=el('dungeons');B.textContent='';
  line(B,'Five rooms on one health bar. Monsters grow with your strength, so skills, openings, potions and meals win the day.','m');
+ const k=dkeys(),wait=Math.ceil((S.keyT+KEYMS-Date.now())/6e4);line(B,'Keys: '+k+' of '+KEYMAX+'. Each run uses one.'+(k<KEYMAX?' Next in '+Math.floor(wait/60)+'h '+wait%60+'m.':''),'m');
  const top=line(B,'','res');DIFF.forEach((n,f)=>btn(top,n,()=>dfsel=f,dfsel===f?'on':''));
- DUNGEONS.filter(x=>x[0]<=S.grade).forEach(([z,n])=>{const locked=dfsel>dbest(z);btn(B,n+(locked?'':' ('+dcost(z,dfsel)+' materials)'),()=>enter(z),'pick',locked||!!timed()||material()<dcost(z,dfsel));
-  line(B.lastChild,locked?'Clear it on '+DIFF[dfsel-1]+' first':dbest(z)>dfsel?'Cleared. '+Math.round(100*DUNI[dfsel])+'% chance of a unique':'First clear: a relic, better gear, '+Math.round(100*DUNI[dfsel])+'% chance of a unique','rw')});
+ DUNGEONS.filter(x=>x[0]<=S.grade).forEach(([z,n])=>{const locked=dfsel>dbest(z);btn(B,n+(locked?'':' ('+dcost(z,dfsel)+' materials)'),()=>enter(z),'pick',locked||!!timed()||!dkeys()||material()<dcost(z,dfsel));
+  line(B.lastChild,locked?'Clear it on '+DIFF[dfsel-1]+' first':dbest(z)>dfsel?'Cleared. '+Math.round(100*DUNI[dfsel])+'% chance of a unique':'First clear: a relic. '+Math.round(100*DUNI[dfsel])+'% chance of a unique','rw')});
  const nx=DUNGEONS.find(x=>x[0]>S.grade);if(nx)line(B,nx[1]+' opens at '+G[nx[0]]+'-grade.','m')}
 // health, room traits and the choice between rooms
 function drawDelve(){const B=el('dhud'),d=S.delve,sig=d?JSON.stringify([d.room,d.choice>0,Math.ceil(d.life),d.mods,d.edge,d.loot,d.stun>0,d.hp<d.full/2]):'';if(sig!==hsig){hsig=sig;B.textContent='';if(d&&d.mods){
    line(B,'Your health: '+Math.max(0,Math.ceil(d.life))+' / 100'+(d.edge?', damage +'+20*d.edge+'%':'')+(d.loot?', loot bags '+d.loot:''));const bar=line(B,'','bar life'),i=document.createElement('i');i.style.width=Math.max(0,d.life)+'%';bar.append(i);
-   if(d.choice){line(B,'Room '+d.room+' cleared. Choose one, or it picks for you in 20 seconds:','m');const row=line(B,'','res');btn(row,'Rest: +30 health',()=>delveChoose('rest'),'go');btn(row,'Sharpen: +20% damage',()=>delveChoose('edge'));btn(row,'Open chest: more loot, -10 health',()=>delveChoose('loot'))}
+   if(d.choice){line(B,'Room '+d.room+' cleared. Choose one, or it picks for you in 20 seconds:','m');const row=line(B,'','res');btn(row,'Rest: +30 health',()=>delveChoose('rest'),'go');btn(row,'Sharpen: +20% damage',()=>delveChoose('edge'));btn(row,'Open chest: more loot, -25 health',()=>delveChoose('loot'))}
    else{d.mods.forEach(m=>line(B,MODS[m][0]+': '+MODS[m][1]+'.','m'));if(d.room===5&&d.hp<d.full/2)line(B,'Enraged: the lord hits much harder.','m');if(d.stun>0)line(B,'Staggered: it cannot hurt you.','m')}
    btn(line(B,'','res'),'Abandon run',()=>{S.delve=null;spawn()})}}}
 // ---- pets: rare drops that follow you ----
@@ -1051,7 +1060,7 @@ function drawGoals(){if(S.tab!=='journal')return;const data=GOALS.map(([id,n,val
  const P=el('pets');P.textContent='';line(P,petCount()+' of 40 pets found (+'+petCount()+'% experience). Any kill can drop that beast\u2019s pet; rarer beasts drop it more often.','m');
  const row=line(P,'','res');Object.keys(S.pets).map(Number).forEach(c=>btn(row,CREATURES[c][0]+(S.pet===c?' (following)':''),()=>S.pet=S.pet===c?null:c,S.pet===c?'on':''))}
 // ---- rebirth ----
-const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['dbest','res','found','raids','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
+const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['keys','keyT','dbest','res','found','raids','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
 let rsig2='',sure=false;
 function rebirth(){if(S.grade<3)return;const gain=SOULS[S.grade],keep=Object.fromEntries(KEEP.map(k=>[k,S[k]]));S=Object.assign(fresh(),keep);S.souls+=gain;S.lives++;S.hx=0;S.tab='hunt';evShown='';asig=xsig=tsig=rsig=qsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;say('Reborn with '+S.souls+' soul power')}
 function drawRebirth(){const open=S.grade>=3||S.souls>0;el('rwrap').hidden=!open;if(!open||S.tab!=='hero')return;const sig=JSON.stringify([S.grade,S.souls,sure]);if(sig===rsig2)return;rsig2=sig;const B=el('rebirth');B.textContent='';
@@ -1115,11 +1124,20 @@ function drawPhoenix(c,t,sh,sway,st){const deep=mix(MAT[st],'#5a0e14',.75),flick
  for(const[y,x0,n,col]of[[-22,-15,4,'#b83018'],[-36,-17,3,'#a42618']])for(let i=0;i<n;i++){const x=x0-i*8-sway*(y>-30?.6:.35);poly(c,[[x-4,y-6],[x+3,y-6],[x-2,y+5+flick(i)*.4]],col,'#e8b04088')}
  for(let i=0;i<4;i++){const x=-8-i*5,y=sh-5+i*3.2;poly(c,[[x+4,y-4],[x-12-sway*.15,y-3+flick(i)*.5],[x+1,y+5]],['#ffd050','#f8a830','#e8701c','#c83c18'][i],'#7a2a10')}
  for(let i=0;i<7;i++){const u=(t*.55+i/7)%1,[x,y]=hem[i%5];c.globalAlpha=(1-u)*.9;dot(c,x+Math.sin(t*2+i)*4-u*8,y-u*30,1.5*(1-u)+.5,i%2?'#ffd860':'#ff7a20')}c.globalAlpha=1}
+// the Duskwing Cloak: a long night-sky cloak with a wing-edged hem and slow twinkling stars
+function drawDusk(c,t,sh,sway,st){const flick=i=>Math.sin(t*2.4+i*1.4)*1.8,hx=(x,i)=>x-sway*(.7+i*.2);
+ const g=c.createLinearGradient(0,sh,0,4);g.addColorStop(0,mix(MAT[st],'#140c30',.8));g.addColorStop(.65,'#2a1a5a');g.addColorStop(1,'#4a2c8a');
+ c.save();c.shadowColor='#8a60ff';c.shadowBlur=9;c.fillStyle=g;c.strokeStyle='#b49cff';c.lineWidth=1.4;c.beginPath();c.moveTo(4,sh-2);c.lineTo(-9,sh-5);c.quadraticCurveTo(hx(-30,0),sh+6,hx(-46,4),-9+flick(4));
+ // curved scallops, like the edge of a wing
+ [[-36,1],[-26,-1],[-16,1],[-6,0]].forEach(([x,y],i)=>{const px=i?[-36,-26,-16][i-1]:-46,py=i?[1,-1,1][i-1]:-9;c.quadraticCurveTo(hx((px+x)/2,3-i),(py+y)/2-11,hx(x,3-i),y+flick(3-i))});
+ c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.restore();
+ c.strokeStyle='#8a70d088';c.lineWidth=1;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-10,sh);c.quadraticCurveTo(hx(-22-i*4,1),-36+i*4,hx(-36+i*10,3-i),-2+flick(2-i));c.stroke()}
+ for(let i=0;i<9;i++){const x=hx(-13-(i*13)%27,(i%4)),y=-42+(i*17)%36;c.globalAlpha=.35+.65*Math.abs(Math.sin(t*1.8+i*2));dot(c,x,y,i%3?1:1.6,'#f0eaff')}c.globalAlpha=1;
+ c.fillStyle='#e8dcff';c.beginPath();c.arc(-10,sh-1,3.6,.6,5.2);c.quadraticCurveTo(-9,sh-1,-7,sh+1);c.fill()}
 // how each unique looks on your hunter
 function drawUnique(c,U,t,sh,hy,hx,hhy,bh){
  if(!U)return;const has=k=>Object.values(U).includes(k);c.save();
  const glowDot=(x,y,r,col,b=10)=>{c.shadowColor=col;c.shadowBlur=b;dot(c,x,y,r,col);c.shadowBlur=0};
- if(has('dusk')){const f=Math.sin(t*4)*6;for(const d of[-1,1]){c.globalAlpha=.8;poly(c,[[-8,sh+4],[-8+d*30,sh-22+f],[-8+d*42,sh-6+f],[-8+d*30,sh-6+f*.5],[-8+d*32,sh+8],[-8+d*18,sh+2],[-8+d*14,sh+14]],'#2a1844','#a070ff')}c.globalAlpha=1}
  if(has('stag')){c.strokeStyle='#e8dcc0';c.lineWidth=2.6;c.shadowColor='#ff7a2a';c.shadowBlur=8;for(const d of[-1,1]){c.beginPath();c.moveTo(1+d*7,hy-9);c.quadraticCurveTo(1+d*20,hy-18,1+d*16,hy-34);c.moveTo(1+d*15,hy-20);c.lineTo(1+d*24,hy-27);c.moveTo(1+d*17,hy-27);c.lineTo(1+d*10,hy-35);c.stroke()}c.shadowBlur=0}
  if(has('mask')){poly(c,[[0,hy-8],[13,hy-6],[12,hy+6],[5,hy+10],[0,hy+2]],'#f4f2ea','#4a3a8a');seg(c,[4,hy-1],[11,hy-2],2,'#201838');glowDot(8,hy-7,1.6,'#b08aff')}
  if(has('ember')){const g=.6+.4*Math.sin(t*4);c.globalAlpha=g;glowDot(0,sh+14,5,'#ff6a20',18);c.globalAlpha=1;c.strokeStyle='#ffa030';c.lineWidth=1.3;for(const d of[-1,1]){c.beginPath();c.moveTo(0,sh+14);c.lineTo(d*6,sh+8);c.lineTo(d*11,sh+10);c.moveTo(0,sh+14);c.lineTo(d*5,sh+22);c.stroke()}}
@@ -1408,6 +1426,7 @@ function islandLook(){const d=new Date(Date.now()-216e5),part=d.getHours()<12?'d
  islandArt(el('isle'),k);const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 islandLook();setInterval(islandLook,30000);document.addEventListener('visibilitychange',islandLook);
 const NEWS=[
+ [15,'24 December','Tougher dungeons',['Dungeon runs now use a key. Hold up to 3, and one comes back every 4 hours','Heroic and Mythic are much harder','Only one item can be used per dungeon run, so skill recharges can no longer be spammed','Chests now cost 25 health, and a struck opening staggers for 3 seconds instead of 6','Dungeon gear is no longer guaranteed Legendary or God. God pieces are now very rare','The Duskwing Cloak has a new night-sky design']],
  [14,'24 December','Phoenix Mantle redesigned',['The Phoenix Mantle is now a feathered cloak that sits with your armour and sheds embers']],
  [13,'24 December','Island days and nights',['The game now looks like Tutorial Island, with three day scenes and three night scenes','Day runs from 6am to 6pm on your phone, and a random scene is picked at each change','Battles happen under the stars at night']],
  [12,'24 December','A new beginning',['New characters now meet the Warden, give their name, choose how to fight and are sent to Tutorial Island','Watch it any time with Replay intro at the bottom of the screen. It will not change your character']],
