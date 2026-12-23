@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Initiation</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#14231d">
 <meta name="claude:search" content="A text-based idle RPG where a newly initiated person hunts, gathers, brews and smiths, picks a class and profession, and evolves through grades. A LitRPG-style incremental game.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e8eee9;--card:#fff;--ink:#17261f;--mut:#566b60;--sys:#1d6fa5;--line:#c5d3ca;color-scheme:light}
@@ -78,7 +79,7 @@ section h2{color:color-mix(in srgb,var(--c) 65%,var(--ink));border-bottom:2px so
 @media(prefers-reduced-motion:reduce){#fx,#fx i,#fx svg g{animation:none!important}}
 
 .goal{border-left:4px solid var(--sys)}.go{width:100%;font-weight:600}
-.bar.life i{background:#3aa84a}#dhud .bar{margin:4px 0}#larder b{display:block;margin-top:4px}#jobview{display:block;width:100%;aspect-ratio:340/200;border-radius:8px;margin:8px 0}#jobview[hidden]{display:none}#news{width:min(360px,92vw);max-height:80vh;border-radius:10px;padding:14px}#news[open]{display:flex;flex-direction:column;gap:8px}#news h2{margin:0}#news h3{margin:10px 0 0}#news ul{margin:4px 0;padding-left:18px}#newslist{overflow:auto;min-height:0}#news::backdrop{background:#000a}.saves{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}#savedlg{width:min(360px,92vw)}#savedlg h2{margin:0}#savetext{box-sizing:border-box;width:100%;font:12px monospace;word-break:break-all;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}#filerow{display:block;margin-top:8px}#filerow[hidden]{display:none}#savefile{max-width:100%}</style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="fx" role="status" hidden><i></i><span></span></div>
+.bar.life i{background:#3aa84a}#dhud .bar{margin:4px 0}#larder b{display:block;margin-top:4px}#jobview{display:block;width:100%;aspect-ratio:340/200;border-radius:8px;margin:8px 0}#jobview[hidden]{display:none}#news{width:min(360px,92vw);max-height:80vh;border-radius:10px;padding:14px}#news[open]{display:flex;flex-direction:column;gap:8px}#news h2{margin:0}#news h3{margin:10px 0 0}#news ul{margin:4px 0;padding-left:18px}#newslist{overflow:auto;min-height:0}#news::backdrop{background:#000a}.saves{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}#savedlg{width:min(360px,92vw)}#savedlg h2{margin:0}#savetext{box-sizing:border-box;width:100%;font:12px monospace;word-break:break-all;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}#filerow{display:block;margin-top:8px}#filerow[hidden]{display:none}#savefile{max-width:100%}#fbdlg{width:min(360px,92vw)}#fbdlg h2{margin:0}#fbdlg label{display:block;margin-top:8px}#fbdlg select,#fbdlg textarea,#fbdlg input{display:block;box-sizing:border-box;width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}</style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="fx" role="status" hidden><i></i><span></span></div>
 <h1>The Initiation</h1><dialog id="news" aria-labelledby="newstitle"><h2 id="newstitle"></h2><div id="newslist"></div><form method="dialog"><button autofocus>Close</button></form></dialog><div id="ev" class="box" hidden></div>
 <div id="play" hidden>
 <div class="box"><h2 id="who" style="margin:0"></h2><div id="race"></div><div class="line"><span id="clv"></span><div class="bar"><i id="cbar"></i></div></div><div id="prow" class="line" hidden><span id="plv"></span><div class="bar"><i id="pbar"></i></div></div><div id="hrow" class="line" hidden><span id="hlv"></span><div class="bar"><i id="hbar"></i></div></div><div id="sum" class="m"></div></div>
@@ -91,7 +92,7 @@ section h2{color:color-mix(in srgb,var(--c) 65%,var(--ink));border-bottom:2px so
 <section data-tab="hero"><div id="boon" class="box" hidden></div><div id="rwrap" hidden><h2>Rebirth</h2><div id="rebirth" class="box"></div></div><h2>Skills</h2><div id="skillbook" class="box"></div><h2>Stats</h2><div id="stats" class="box"></div><h2>Total bonuses</h2><div id="totals" class="box"></div><h2>Divine blessing</h2><div id="godbox" class="box"></div><h2>Titles</h2><div id="titles" class="box"></div><h2>Boons</h2><div id="boons" class="box"></div></section>
 <section data-tab="journal"><h2>Goals</h2><div id="goals" class="box"></div><h2>Unique gear</h2><div id="uniques" class="box"></div><h2>Pets</h2><div id="pets" class="box"></div><h2>Beast mastery</h2><div id="mastery" class="box"></div><h2>Encounter outcomes</h2><div id="history" class="box"></div><h2>System messages</h2><div id="log" class="box m"></div></section>
 </div>
-<div class="saves"><button id="newsbtn">What's new</button><button id="exportbtn">Export save</button><button id="importbtn">Import save</button></div><button id="reset">Start a new life</button><dialog id="savedlg" aria-labelledby="savetitle"><h2 id="savetitle"></h2><p id="savemsg" class="m" role="status"></p><textarea id="savetext" rows="6" aria-label="Save code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><label id="filerow" class="m">Load from file: <input id="savefile" type="file" accept=".txt,text/plain"></label><div class="saves"><button id="savego"></button><form method="dialog"><button>Close</button></form></div></dialog></main>
+<div class="saves"><button id="newsbtn">What's new</button><button id="fbbtn">Feedback</button><button id="notifybtn" aria-pressed="false">Notify me</button><button id="exportbtn">Export save</button><button id="importbtn">Import save</button></div><p id="notifymsg" class="m" role="status" hidden></p><button id="reset">Start a new life</button><dialog id="fbdlg" aria-labelledby="fbtitle"><h2 id="fbtitle">Feedback</h2><p class="m">Goes privately to the game's maker. Please leave out personal details.</p><label>Type<select id="fbkind"><option>Request</option><option>Suggestion</option><option>Complaint</option><option>Bug</option></select></label><label>Your message<textarea id="fbtext" rows="5" maxlength="1000"></textarea></label><label>Name (optional)<input id="fbname" maxlength="30"></label><p id="fbstatus" class="m" role="status"></p><div class="saves"><button id="fbsend">Send</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="savedlg" aria-labelledby="savetitle"><h2 id="savetitle"></h2><p id="savemsg" class="m" role="status"></p><textarea id="savetext" rows="6" aria-label="Save code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><label id="filerow" class="m">Load from file: <input id="savefile" type="file" accept=".txt,text/plain"></label><div class="saves"><button id="savego"></button><form method="dialog"><button>Close</button></form></div></dialog></main>
 <script>
 const KEY='initiation9',G=['G','F','E','D','C','B','A','S','God'],TH=[0,10,25,100,200,300,400,500,600];
 const CREATURES='Wolf:fang,Boar:tusk,Bear:pelt,Badger:claw,Stag:antler,Hawk:feather,Viper:venom,Stalker:quill,Ape:sinew,Fox:tail,Wisp:essence,Serpent:scale,Shaman:bone,Hare:horn,Spider:silk,Toad:gland,Lynx:whisker,Raven:eye,Beetle:shell,Lizard:hide,Bat:wing,Crab:pincer,Ram:horn,Panther:pelt,Scorpion:stinger,Moth:dust,Golem:core,Drake:heartscale,Troll:blood,Wraith:shroud,Mantis:blade,Rhino:plate,Owl:talon,Eel:spark,Hydra:tooth,Griffin:plume,Basilisk:fang,Ogre:knuckle,Phoenix:ember,Kraken:ink'.split(',').map(x=>x.split(':'));
@@ -1216,6 +1217,31 @@ if(stored&&!stored.curve){ // convert experience so levels stay exactly where th
  const move=(x,from,to)=>{let l=0,total=0;while(x>=from(l)){x-=from(l);total+=to(l);l++}return total+Math.ceil(x/from(l)*to(l))};
  S.cx=move(S.cx,oldNeed,need);S.px=move(S.px,l=>50*(l+1),pneed);S.curve=2;save()}
 catchUp();draw(true);setInterval(catchUp,1000);
+// ================= feedback and update notifications =================
+const SERVICE='https://initiation.mmohinarueki.workers.dev';
+const isLive=()=>location.hostname==='hinarueki.github.io';
+const send=(path,data)=>fetch(SERVICE+path,{method:'POST',credentials:'omit',body:JSON.stringify(data)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Try again later');return r});
+el('fbbtn').onclick=()=>{el('fbstatus').textContent=isLive()?'':'Sending works in the live game, not in this private copy.';el('fbdlg').showModal()};
+el('fbsend').onclick=async function(){const message=el('fbtext').value.trim(),say2=t=>el('fbstatus').textContent=t;
+ if(message.length<3)return say2('Write a few words first.');this.disabled=true;say2('Sending…');
+ try{await send('/feedback',{kind:el('fbkind').value,name:el('fbname').value,message});el('fbtext').value='';say2('Sent. Thank you!')}
+ catch(e){say2('Not sent. '+(e instanceof TypeError?'Check your connection.':e.message))}this.disabled=false};
+const canPush=()=>isLive()&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const sw=async()=>{await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready};
+const notifyLabel=on=>{el('notifybtn').textContent=on?'Notifications on':'Notify me';el('notifybtn').setAttribute('aria-pressed',!!on)};
+const tell=(t)=>{el('notifymsg').textContent=t;el('notifymsg').hidden=false};
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+el('notifybtn').onclick=async function(){
+ if(!canPush())return tell(!isLive()?'Notifications work in the live game, not in this private copy.':/iPhone|iPad/.test(navigator.userAgent)?'On iPhone or iPad, add the game to your home screen, open it from the new icon, then tap Notify me. Export your save first: the icon may start with a fresh save.':'This browser cannot show notifications. Try Chrome or the home screen icon.');
+ this.disabled=true;
+ try{const reg=await sw(),old=await reg.pushManager.getSubscription();
+  if(old&&Notification.permission==='granted'&&this.getAttribute('aria-pressed')==='true'){await send('/unsubscribe',{endpoint:old.endpoint});await old.unsubscribe();notifyLabel(false);tell('Notifications are off.')}
+  else{if(await Notification.requestPermission()!=='granted'){tell('Notifications are blocked. Allow them for this site in your settings, then try again.')}
+   else{const{key}=await(await fetch(SERVICE+'/key')).json(),sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(key)});
+    await send('/subscribe',{endpoint:sub.endpoint});notifyLabel(true);tell('Done. You will be told when the game is updated.')}}}
+ catch(e){tell('That did not work. Check your connection and try again.')}
+ this.disabled=false};
+if(canPush()&&Notification.permission==='granted')sw().then(r=>r.pushManager.getSubscription()).then(s=>{if(s){notifyLabel(true);send('/subscribe',{endpoint:s.endpoint}).catch(()=>{})}}).catch(()=>{});
 // ================= export and import a save =================
 const SAVEPRE='INIT1:';
 const saveCode=()=>{save();return SAVEPRE+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
@@ -1235,6 +1261,7 @@ el('savetext').oninput=()=>{const go=el('savego');if(go.dataset.sure){delete go.
 // ================= what's new =================
 // newest first. Add an entry here with every update; the number must go up by one
 const NEWS=[
+ [9,'24 December','Feedback and notifications',['Send requests, suggestions, complaints and bugs with the Feedback button','Tap Notify me to hear about new updates','The game has its own home screen icon']],
  [8,'23 December','Easier save loading',['Load a save straight from a file','Pasted codes are more forgiving','The What\'s new button now sits next to the save buttons']],
  [7,'23 December','Export and import saves',['Turn your character into a code, then load it on another device or browser','Both buttons are at the bottom of the screen']],
  [6,'23 December','Update news',['A pop-up now tells you what changed when an update arrives','Look back at any update with the What\'s new button']],
