@@ -53,9 +53,36 @@ const validEndpoint = e => {
 // the newest entry number in the live game's update list
 export const newest = html => Number(/const NEWS=\[[^\[]*\[(\d+),/.exec(html)?.[1] || 0);
 
+// the maker's private inbox. Only a scrambled form of its long random key is stored here
+const INBOX_HASH = '610dacc369115f6a8cedc34e279318b7ef60458f2bb022cd154350a9164b8717';
+const INBOX = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Initiation inbox</title>
+<style>body{font:16px system-ui;max-width:560px;margin:auto;padding:16px;background:#e8eeea;color:#182a22}article{background:#fff;border-radius:8px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#567}button{font:inherit;padding:8px 14px}</style></head><body>
+<h1>Feedback inbox</h1><button id="again">Refresh</button><p id="note" role="status"></p><div id="list"></div><script>
+const $=id=>document.getElementById(id);let key=location.hash.slice(1);
+try{if(key)localStorage.setItem('inbox',key);else key=localStorage.getItem('inbox')||''}catch(e){}
+history.replaceState(null,'',location.pathname);
+async function load(){$('note').textContent='Loading…';$('list').textContent='';
+ try{const r=await fetch('/inbox/list',{headers:{Authorization:'Bearer '+key}});if(r.status===403){$('note').textContent='Open this page with your private inbox link.';return}
+  if(!r.ok)throw 0;const {messages}=await r.json();$('note').textContent=messages.length?messages.length+' newest messages':'No messages yet.';
+  for(const m of messages){const a=document.createElement('article'),h=document.createElement('small'),t=document.createElement('div');h.textContent=m.kind+' · '+(m.name||'No name')+' · '+new Date(m.at).toLocaleString();t.textContent=m.message;a.append(h,t);$('list').append(a)}}
+ catch(e){$('note').textContent='Could not load. Try Refresh.'}}
+$('again').onclick=load;load();
+</script></body></html>`;
+
+async function inbox(request, env, path) {
+  if (path === '/inbox') return new Response(INBOX, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+  const key = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (hash !== INBOX_HASH) return reply({ error: 'Not allowed' }, 403);
+  await setup(env.DB);
+  const { results } = await env.DB.prepare('SELECT at, kind, name, message FROM feedback ORDER BY id DESC LIMIT 200').all();
+  return reply({ messages: results });
+}
+
 async function handle(request, env) {
   const url = new URL(request.url), db = env.DB;
   if (request.method === 'OPTIONS') return reply({});
+  if (request.method === 'GET' && (url.pathname === '/inbox' || url.pathname === '/inbox/list')) return inbox(request, env, url.pathname);
   await setup(db);
   if (request.method === 'GET' && url.pathname === '/key') return reply({ key: (await keys(db)).pub });
   if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
