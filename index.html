@@ -79,7 +79,8 @@ section h2{color:color-mix(in srgb,var(--c) 65%,var(--ink));border-bottom:2px so
 @media(prefers-reduced-motion:reduce){#fx,#fx i,#fx svg g{animation:none!important}}
 
 .goal{border-left:4px solid var(--sys)}.go{width:100%;font-weight:600}
-.bar.life i{background:#3aa84a}#dhud .bar{margin:4px 0}#larder b{display:block;margin-top:4px}#jobview{display:block;width:100%;aspect-ratio:340/200;border-radius:8px;margin:8px 0}#jobview[hidden]{display:none}#news{width:min(360px,92vw);max-height:80vh;border-radius:10px;padding:14px}#news[open]{display:flex;flex-direction:column;gap:8px}#news h2{margin:0}#news h3{margin:10px 0 0}#news ul{margin:4px 0;padding-left:18px}#newslist{overflow:auto;min-height:0}#news::backdrop{background:#000a}.saves{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}#savedlg{width:min(360px,92vw)}#savedlg h2{margin:0}#savetext{box-sizing:border-box;width:100%;font:12px monospace;word-break:break-all;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}#filerow{display:block;margin-top:8px}#filerow[hidden]{display:none}#savefile{max-width:100%}#fbdlg{width:min(360px,92vw)}#fbdlg h2{margin:0}#fbdlg label{display:block;margin-top:8px}#fbdlg select,#fbdlg textarea,#fbdlg input{display:block;box-sizing:border-box;width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}html,body,button,dialog,canvas,input,select,textarea,summary{touch-action:manipulation}</style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="fx" role="status" hidden><i></i><span></span></div>
+.bar.life i{background:#3aa84a}#dhud .bar{margin:4px 0}#larder b{display:block;margin-top:4px}#jobview{display:block;width:100%;aspect-ratio:340/200;border-radius:8px;margin:8px 0}#jobview[hidden]{display:none}#news{width:min(360px,92vw);max-height:80vh;border-radius:10px;padding:14px}#news[open]{display:flex;flex-direction:column;gap:8px}#news h2{margin:0}#news h3{margin:10px 0 0}#news ul{margin:4px 0;padding-left:18px}#newslist{overflow:auto;min-height:0}#news::backdrop{background:#000a}.saves{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}#savedlg{width:min(360px,92vw)}#savedlg h2{margin:0}#savetext{box-sizing:border-box;width:100%;font:12px monospace;word-break:break-all;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}#filerow{display:block;margin-top:8px}#filerow[hidden]{display:none}#savefile{max-width:100%}#fbdlg{width:min(360px,92vw)}#fbdlg h2{margin:0}#fbdlg label{display:block;margin-top:8px}#fbdlg select,#fbdlg textarea,#fbdlg input{display:block;box-sizing:border-box;width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body,button,dialog,canvas,input,select,textarea,summary{touch-action:manipulation}</style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="fx" role="status" hidden><i></i><span></span></div>
 <h1>The Initiation</h1><dialog id="news" aria-labelledby="newstitle"><h2 id="newstitle"></h2><div id="newslist"></div><form method="dialog"><button autofocus>Close</button></form></dialog><div id="ev" class="box" hidden></div>
 <div id="play" hidden>
 <div class="box"><h2 id="who" style="margin:0"></h2><div id="race"></div><div class="line"><span id="clv"></span><div class="bar"><i id="cbar"></i></div></div><div id="prow" class="line" hidden><span id="plv"></span><div class="bar"><i id="pbar"></i></div></div><div id="hrow" class="line" hidden><span id="hlv"></span><div class="bar"><i id="hbar"></i></div></div><div id="sum" class="m"></div></div>
@@ -1260,7 +1261,27 @@ el('exportbtn').onclick=()=>openSave('out');el('importbtn').onclick=()=>openSave
 el('savetext').oninput=()=>{const go=el('savego');if(go.dataset.sure){delete go.dataset.sure;go.textContent='Load this save'}};
 // ================= what's new =================
 // newest first. Add an entry here with every update; the number must go up by one
+// ---------- hold a button to keep buying ----------
+const HOLD=/^(Forge |Make \(|Upgrade \(|\+\d)|\+\d+% \(/;
+// screens are rebuilt after every buy, so find the same button again by where it is and what it does
+const holdKey=b=>{const box=b.closest('[id]'),group=b.closest('.hist,.row'),clean=t=>t.replace(/\(.*?\)/g,'').replace(/\d+/g,'').trim();return box.id+'|'+(group?clean(group.firstChild.textContent):'')+'|'+(b.textContent.startsWith('Forge')?'Forge':clean(b.textContent))};
+let held=null,noClick=0;
+function holdStop(){if(!held)return;clearTimeout(held.timer);if(held.fired)noClick=Date.now()+600;held=null}
+function holdStep(){const h=held;if(!h)return;const b=[...document.querySelectorAll('button')].find(x=>HOLD.test(x.textContent)&&holdKey(x)===h.key);
+ if(!b||b.disabled)return holdStop();
+ if(!h.fired){h.fired=true;try{document.documentElement.setPointerCapture(h.id)}catch(e){}}
+ b.onclick();h.timer=setTimeout(holdStep,120)}
+document.addEventListener('pointerdown',e=>{holdStop();noClick=0;const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||e.button||!HOLD.test(b.textContent))return;
+ held={key:holdKey(b),id:e.pointerId,x:e.clientX,y:e.clientY,fired:false,timer:setTimeout(holdStep,400)};
+ // listen on the button too: it may be replaced while the finger is still down
+ for(const t of['pointerup','pointercancel','touchend','touchcancel'])e.target.addEventListener(t,holdStop,{once:true})});
+for(const t of['pointerup','pointercancel','touchend','touchcancel','blur'])addEventListener(t,holdStop);
+document.addEventListener('visibilitychange',holdStop);
+addEventListener('pointermove',e=>{if(held&&Math.hypot(e.clientX-held.x,e.clientY-held.y)>12)holdStop()});
+addEventListener('click',e=>{if(e.detail&&Date.now()<noClick){noClick=0;e.stopPropagation();e.preventDefault()}},true);
+addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('button'))e.preventDefault()});
 const NEWS=[
+ [11,'24 December','Hold to keep buying',['Hold down Forge, Make, Upgrade, Brew, Cook or a stat + button to keep going until you let go']],
  [10,'24 December','No more zooming',['Tapping quickly, such as when crafting, no longer zooms the screen in and out']],
  [9,'24 December','Feedback and notifications',['Send requests, suggestions, complaints and bugs with the Feedback button','Tap Notify me to hear about new updates','The game has its own home screen icon']],
  [8,'23 December','Easier save loading',['Load a save straight from a file','Pasted codes are more forgiving','The What\'s new button now sits next to the save buttons']],
