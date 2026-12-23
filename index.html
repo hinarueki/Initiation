@@ -630,7 +630,8 @@ function drawHero(c,x,ground,t,look,pose){
  c.rotate(lean);
  const sway=Math.sin(t*3)*5+(p.wind||0),sh=-58+br;
  // cloak
- if(has('Cloak')){const q=Q('Cloak'),col=mix(st==='Melee'?'#8a2a2a':st==='Archer'?'#3a5a34':'#34286a',tone('Cloak'),q/8),long=st==='Archer'?-14:-4;
+ if(look.uniq&&look.uniq.Cloak==='phoenix')drawPhoenix(c,t,sh,sway,st);
+ else if(has('Cloak')){const q=Q('Cloak'),col=mix(st==='Melee'?'#8a2a2a':st==='Archer'?'#3a5a34':'#34286a',tone('Cloak'),q/8),long=st==='Archer'?-14:-4;
   c.save();glow(c,q,tone('Cloak'));
   const pts=[[-9,sh-4],[-20-sway*.5,-38],[-30-sway*1.6,long]];if(st==='Archer')pts.push([-24-sway,long-8],[-21-sway,long+3],[-15-sway*.6,long-7],[-10,long]);else pts.push([-18-sway,long-4+Math.sin(t*4)*2],[-6,long+1]);pts.push([4,sh-2]);
   poly(c,pts,col,trim('Cloak'));c.restore();
@@ -1103,12 +1104,22 @@ let usig='';
 function drawUniq(){if(S.tab!=='journal')return;const sig=JSON.stringify([S.found,S.raids]);if(sig===usig)return;usig=sig;const B=el('uniques');B.textContent='';
  line(B,Object.keys(S.found).length+' of '+Object.keys(UNI).length+' uniques found. Bosses slain: '+S.raids+'.','m');
  Object.entries(UNI).forEach(([u,x])=>{const d=line(B,'','hist');if(S.found[u]){line(d,x[0]+' ('+x[1]+')');line(d,POWER[x[4]](x[5]),'m')}else line(d,'??? ('+x[1]+')','m')})}
+// the Phoenix Mantle: a long cloak of layered feathers that sheds embers, tinted to sit with your armour
+function drawPhoenix(c,t,sh,sway,st){const deep=mix(MAT[st],'#5a0e14',.75),flick=i=>Math.sin(t*3+i*1.3)*1.6;
+ const hem=[[-12,-3],[-21,-1],[-30,-3],[-39,-7],[-47,-15]].map(([x,y],i)=>[x-sway*(.7+i*.18),y+flick(i)]);
+ // feather tips along the hem, outer row first
+ hem.forEach(([x,y],i)=>{poly(c,[[x-6,y-13],[x+6,y-10],[x-3,y+8]],i%2?'#e8641c':'#f08a22','#8a2a10')});
+ const g=c.createLinearGradient(0,sh,0,0);g.addColorStop(0,deep);g.addColorStop(.6,'#8a1c18');g.addColorStop(1,'#c8401a');
+ poly(c,[[-9,sh-5],[-22-sway*.3,sh+1],[-34-sway*.8,-38],...hem.slice().reverse().map(([x,y])=>[x,y-4]),[-4,-6],[4,sh-2]],g,'#e8b040');
+ // two rows of small feathers, then a short shoulder ruff
+ for(const[y,x0,n,col]of[[-22,-15,4,'#b83018'],[-36,-17,3,'#a42618']])for(let i=0;i<n;i++){const x=x0-i*8-sway*(y>-30?.6:.35);poly(c,[[x-4,y-6],[x+3,y-6],[x-2,y+5+flick(i)*.4]],col,'#e8b04088')}
+ for(let i=0;i<4;i++){const x=-8-i*5,y=sh-5+i*3.2;poly(c,[[x+4,y-4],[x-12-sway*.15,y-3+flick(i)*.5],[x+1,y+5]],['#ffd050','#f8a830','#e8701c','#c83c18'][i],'#7a2a10')}
+ for(let i=0;i<7;i++){const u=(t*.55+i/7)%1,[x,y]=hem[i%5];c.globalAlpha=(1-u)*.9;dot(c,x+Math.sin(t*2+i)*4-u*8,y-u*30,1.5*(1-u)+.5,i%2?'#ffd860':'#ff7a20')}c.globalAlpha=1}
 // how each unique looks on your hunter
 function drawUnique(c,U,t,sh,hy,hx,hhy,bh){
  if(!U)return;const has=k=>Object.values(U).includes(k);c.save();
  const glowDot=(x,y,r,col,b=10)=>{c.shadowColor=col;c.shadowBlur=b;dot(c,x,y,r,col);c.shadowBlur=0};
  if(has('dusk')){const f=Math.sin(t*4)*6;for(const d of[-1,1]){c.globalAlpha=.8;poly(c,[[-8,sh+4],[-8+d*30,sh-22+f],[-8+d*42,sh-6+f],[-8+d*30,sh-6+f*.5],[-8+d*32,sh+8],[-8+d*18,sh+2],[-8+d*14,sh+14]],'#2a1844','#a070ff')}c.globalAlpha=1}
- if(has('phoenix')){for(const d of[-1,1])for(let i=0;i<4;i++){const f=Math.sin(t*5+i)*3;c.globalAlpha=.75;poly(c,[[-8,sh+6+i*3],[-8+d*(38-i*5),sh-24+i*11+f],[-8+d*14,sh+10+i*4]],['#ffdf40','#ffa020','#ff6a20','#e83a20'][i])}c.globalAlpha=1}
  if(has('stag')){c.strokeStyle='#e8dcc0';c.lineWidth=2.6;c.shadowColor='#ff7a2a';c.shadowBlur=8;for(const d of[-1,1]){c.beginPath();c.moveTo(1+d*7,hy-9);c.quadraticCurveTo(1+d*20,hy-18,1+d*16,hy-34);c.moveTo(1+d*15,hy-20);c.lineTo(1+d*24,hy-27);c.moveTo(1+d*17,hy-27);c.lineTo(1+d*10,hy-35);c.stroke()}c.shadowBlur=0}
  if(has('mask')){poly(c,[[0,hy-8],[13,hy-6],[12,hy+6],[5,hy+10],[0,hy+2]],'#f4f2ea','#4a3a8a');seg(c,[4,hy-1],[11,hy-2],2,'#201838');glowDot(8,hy-7,1.6,'#b08aff')}
  if(has('ember')){const g=.6+.4*Math.sin(t*4);c.globalAlpha=g;glowDot(0,sh+14,5,'#ff6a20',18);c.globalAlpha=1;c.strokeStyle='#ffa030';c.lineWidth=1.3;for(const d of[-1,1]){c.beginPath();c.moveTo(0,sh+14);c.lineTo(d*6,sh+8);c.lineTo(d*11,sh+10);c.moveTo(0,sh+14);c.lineTo(d*5,sh+22);c.stroke()}}
@@ -1397,6 +1408,7 @@ function islandLook(){const d=new Date(Date.now()-216e5),part=d.getHours()<12?'d
  islandArt(el('isle'),k);const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 islandLook();setInterval(islandLook,30000);document.addEventListener('visibilitychange',islandLook);
 const NEWS=[
+ [14,'24 December','Phoenix Mantle redesigned',['The Phoenix Mantle is now a feathered cloak that sits with your armour and sheds embers']],
  [13,'24 December','Island days and nights',['The game now looks like Tutorial Island, with three day scenes and three night scenes','Day runs from 6am to 6pm on your phone, and a random scene is picked at each change','Battles happen under the stars at night']],
  [12,'24 December','A new beginning',['New characters now meet the Warden, give their name, choose how to fight and are sent to Tutorial Island','Watch it any time with Replay intro at the bottom of the screen. It will not change your character']],
  [11,'24 December','Hold to keep buying',['Hold down Forge, Make, Upgrade, Brew, Cook or a stat + button to keep going until you let go']],
