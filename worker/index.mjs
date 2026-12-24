@@ -13,7 +13,8 @@ async function setup(db) {
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, sent INTEGER)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, at TEXT, kind TEXT, name TEXT, message TEXT, who TEXT)')
+    db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, at TEXT, kind TEXT, name TEXT, message TEXT, who TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS raid (week INTEGER, pid TEXT, name TEXT, dmg INTEGER, last INTEGER, who TEXT, PRIMARY KEY (week, pid))')
   ]);
 }
 const get = async (db, k) => (await db.prepare('SELECT v FROM meta WHERE k = ?').bind(k).first())?.v;
@@ -85,6 +86,7 @@ async function handle(request, env) {
   if (request.method === 'GET' && (url.pathname === '/inbox' || url.pathname === '/inbox/list')) return inbox(request, env, url.pathname);
   await setup(db);
   if (request.method === 'GET' && url.pathname === '/key') return reply({ key: (await keys(db)).pub });
+  if (request.method === 'GET' && url.pathname === '/boss') return reply(await board(db, url.searchParams.get('pid')));
   if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== SITE) return reply({ error: 'Not allowed' }, 403);
   const raw = await request.text();
@@ -103,6 +105,8 @@ async function handle(request, env) {
     return reply({ ok: true });
   }
 
+  if (url.pathname === '/boss') return attack(request, db, data);
+
   if (url.pathname === '/feedback') {
     const message = String(data?.message || '').trim(), name = String(data?.name || '').trim().slice(0, 30);
     if (!KINDS.includes(data?.kind) || message.length < 3 || message.length > 1000) return reply({ error: 'Write between 3 and 1000 characters' }, 400);
@@ -116,6 +120,45 @@ async function handle(request, env) {
     return reply({ ok: true });
   }
   return reply({ error: 'Not found' }, 404);
+}
+
+// each boss lasts a week (from Monday 00:00 UTC) with one attack a day. Scores come from the game itself,
+// so this limits abuse but can't prove them
+const today = () => Math.floor(Date.now() / 864e5);
+const weekOf = day => Math.floor((day + 3) / 7);
+const sha = async s => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).slice(0, 22);
+const validId = p => typeof p === 'string' && /^[0-9a-f]{32}$/.test(p);
+
+async function board(db, pid) {
+  const week = weekOf(today()), me = validId(pid) ? await sha(pid) : '';
+  const all = async w => (await db.prepare('SELECT pid, name, dmg FROM raid WHERE week = ? ORDER BY dmg DESC, pid').bind(w).all()).results;
+  const now = await all(week), before = await all(week - 1);
+  const at = now.findIndex(r => r.pid === me), was = before.findIndex(r => r.pid === me);
+  return {
+    week, players: now.length,
+    top: now.slice(0, 10).map(r => ({ name: r.name, dmg: r.dmg, you: r.pid === me })),
+    you: at < 0 ? null : { rank: at + 1, dmg: now[at].dmg },
+    prev: was < 0 ? null : { week: week - 1, rank: was + 1, players: before.length }
+  };
+}
+
+async function attack(request, db, data) {
+  const now = today(), week = weekOf(now), damage = Math.round(Number(data?.damage)), day = data?.day;
+  const name = String(data?.name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 24);
+  if (!validId(data?.pid) || !name || !(damage > 0 && damage < 1e13)) return reply({ error: 'Bad request' }, 400);
+  // a score that could not be sent yesterday still counts, as long as it is the same boss
+  if (data.week !== week || (day !== now && day !== now - 1) || weekOf(day) !== week) return reply({ error: 'That boss has left' }, 409);
+  const me = await sha(data.pid), who = await sha(week + (request.headers.get('CF-Connecting-IP') || ''));
+  const mine = await db.prepare('SELECT last FROM raid WHERE week = ? AND pid = ?').bind(week, me).first();
+  if (mine && mine.last >= day) return reply({ error: 'One attack a day' }, 429);
+  if (!mine) {
+    const same = await db.prepare('SELECT COUNT(*) AS n FROM raid WHERE week = ? AND who = ?').bind(week, who).first();
+    const all = await db.prepare('SELECT COUNT(*) AS n FROM raid WHERE week = ?').bind(week).first();
+    if (same.n >= 10 || all.n >= 500) return reply({ error: 'Full for this week' }, 429);
+  }
+  await db.prepare('INSERT INTO raid (week, pid, name, dmg, last, who) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(week, pid) DO UPDATE SET dmg = dmg + excluded.dmg, last = excluded.last, name = excluded.name').bind(week, me, name, damage, day, who).run();
+  await db.prepare('DELETE FROM raid WHERE week < ?').bind(week - 3).run();
+  return reply({ ok: true });
 }
 
 // every few minutes: has the live game gained a new update? If so, tell subscribers
