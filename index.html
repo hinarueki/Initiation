@@ -730,7 +730,7 @@ function drawCons(mat){
  const add=(box,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;box.append(e);return e};
  const pic=(box,id,locked)=>{const i=add(box,'img');i.src=consIcon(id,locked);i.alt='';i.draggable=false;return i};
  const bank=add(C,'div','bank');pic(bank,'mats');const bt=add(bank,'div');add(bt,'div','m','Your materials');add(bt,'b','',Math.floor(mat).toLocaleString());
- if(S.prof)add(bank,'span','m',S.prof+' level '+PL());
+ if(S.prof==='Alchemist'||S.prof==='Smith')add(bank,'span','m',S.prof+' level '+PL());
  const mine=CONS.filter(x=>(x[2]==='any'||x[2]===S.prof)&&!OLDCONS.includes(x[0])),open=mine.filter(x=>conLevel(x)>=x[3]),best={};
  open.forEach(x=>best[FAMILY[x[0]]||x[0]]=x);
  const list=CONS.filter(x=>best[FAMILY[x[0]]||x[0]]===x||S.pouch[x[0]]),nx=mine.filter(x=>conLevel(x)<x[3]&&!S.pouch[x[0]]).sort((a,b)=>a[3]-b[3])[0];
@@ -741,7 +741,8 @@ function drawCons(mat){
   pic(d,sel[0],locked);const side=add(d,'div','bside');add(side,'div','m',sel[5].replace(/^./,c=>c.toUpperCase())+'.');
   add(side,'div','m',locked?'Unlocks at '+(sel[2]==='any'?'combat':sel[2])+' level '+sel[3]+'.':'You have '+n+'.');
   const row=add(side,'div','res');if(open.includes(sel)){const k=conCost(sel);btn(row,'Make ('+k+')',()=>{bsel=sel[0];craftCon(sel)},'',mat<k)}if(n)btn(row,'Use',()=>{bsel=sel[0];useCon(sel)},'go')}
- if(!S.prof)add(C,'div','m','A profession at F-grade unlocks more recipes.');
+ if(!S.prof)add(C,'div','m','Alchemists and Smiths get extra recipes, from F-grade.');
+ else if(S.prof!=='Alchemist'&&S.prof!=='Smith')add(C,'div','m','These are basic supplies anyone can make. Extra recipes belong to Alchemists and Smiths.');
 }
 // outline art, 100x80, facing left toward the player: [path, eyeX, eyeY]
 
