@@ -212,7 +212,12 @@ async function attack(request, db, data) {
 // who is playing. The game checks in while it is open; anyone who hides is removed
 const ONLINE = 5 * 60e3, KEEP_DAYS = 60;
 const num = (x, max) => Math.min(max, Math.max(0, Math.floor(Number(x) || 0)));
+// only these words can ever appear beside a name
+const CHOICES = { style: ['Melee', 'Archer', 'Mage'], tier: ['Low', 'Mid', 'High'], path: ['Slayer', 'Seeker', 'Artisan'], prof: ['Alchemist', 'Smith', 'Beast Tamer', 'Enchanter'], spec: ['Brewmaster', 'Transmuter', 'Armourer', 'Reforger', 'Packmaster', 'Whisperer', 'Runecaster', 'Timeweaver'] };
+const pick = data => Object.fromEntries(Object.entries(CHOICES).filter(([k, ok]) => ok.includes(data[k])).map(([k]) => [k, data[k]]));
 async function players(request, db, data) {
+  // added after the list first went live, so older tables need the column
+  try { await db.prepare('ALTER TABLE players ADD COLUMN info TEXT').run(); } catch { /* already there */ }
   if (!validId(data?.pid)) return reply({ error: 'Bad request' }, 400);
   const me = await sha(data.pid), now = Date.now();
   const name = String(data.name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 24);
@@ -229,10 +234,11 @@ async function players(request, db, data) {
       room = same.n < 10 && all.n < 500;
     }
     if (room) await db.prepare('INSERT INTO players (pid, name, grade, race, combat, kills, bosses, pets, seen, who) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET name = excluded.name, grade = excluded.grade, race = excluded.race, combat = excluded.combat, kills = excluded.kills, bosses = excluded.bosses, pets = excluded.pets, seen = excluded.seen')
-      .bind(me, name, num(data.grade, 8), num(data.race, 600), num(data.combat, 100000), num(data.kills, 1e12), num(data.bosses, 1e9), num(data.pets, 40), now, who).run();
+      .bind(me, name, num(data.grade, 8), num(data.race, 600), 0, 0, 0, 0, now, who).run();
+    if (room) await db.prepare('UPDATE players SET info = ? WHERE pid = ?').bind(JSON.stringify(pick(data)), me).run();
   }
-  const { results } = await db.prepare('SELECT pid, name, grade, race, combat, kills, bosses, pets, seen FROM players ORDER BY seen DESC LIMIT 100').all();
-  return reply({ players: results.map(({ pid, seen, ...r }) => ({ ...r, online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) });
+  const { results } = await db.prepare('SELECT pid, name, grade, info, seen FROM players ORDER BY seen DESC LIMIT 100').all();
+  return reply({ players: results.map(({ pid, seen, info, ...r }) => ({ ...r, ...JSON.parse(info || '{}'), online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) });
 }
 
 // every few minutes: has the live game gained a new update? If so, tell subscribers
