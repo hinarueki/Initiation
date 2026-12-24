@@ -15,6 +15,7 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS owner (endpoint TEXT PRIMARY KEY)'),
     db.prepare('CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, sent INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, at TEXT, kind TEXT, name TEXT, message TEXT, who TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS players (pid TEXT PRIMARY KEY, name TEXT, grade INTEGER, race INTEGER, combat INTEGER, kills INTEGER, bosses INTEGER, pets INTEGER, seen INTEGER, who TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS raid (week INTEGER, pid TEXT, name TEXT, dmg INTEGER, last INTEGER, who TEXT, PRIMARY KEY (week, pid))')
   ]);
 }
@@ -150,6 +151,7 @@ async function handle(request, env, ctx) {
   }
 
   if (url.pathname === '/boss') return attack(request, db, data);
+  if (url.pathname === '/players') return players(request, db, data);
 
   if (url.pathname === '/feedback') {
     const message = String(data?.message || '').trim(), name = String(data?.name || '').trim().slice(0, 30);
@@ -205,6 +207,32 @@ async function attack(request, db, data) {
   await db.prepare('INSERT INTO raid (week, pid, name, dmg, last, who) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(week, pid) DO UPDATE SET dmg = dmg + excluded.dmg, last = excluded.last, name = excluded.name').bind(week, me, name, damage, day, who).run();
   await db.prepare('DELETE FROM raid WHERE week < ?').bind(week - 3).run();
   return reply({ ok: true });
+}
+
+// who is playing. The game checks in while it is open; anyone who hides is removed
+const ONLINE = 5 * 60e3, KEEP_DAYS = 60;
+const num = (x, max) => Math.min(max, Math.max(0, Math.floor(Number(x) || 0)));
+async function players(request, db, data) {
+  if (!validId(data?.pid)) return reply({ error: 'Bad request' }, 400);
+  const me = await sha(data.pid), now = Date.now();
+  const name = String(data.name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 24);
+  await db.prepare('DELETE FROM players WHERE seen < ?').bind(now - KEEP_DAYS * 864e5).run();
+  if (data.hide === true) await db.prepare('DELETE FROM players WHERE pid = ?').bind(me).run();
+  else if (name) {
+    // a scrambled network address, only to stop one person filling the list
+    const who = await sha('players' + (request.headers.get('CF-Connecting-IP') || ''));
+    const known = await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first();
+    let room = true;
+    if (!known) {
+      const same = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE who = ?').bind(who).first();
+      const all = await db.prepare('SELECT COUNT(*) AS n FROM players').first();
+      room = same.n < 10 && all.n < 500;
+    }
+    if (room) await db.prepare('INSERT INTO players (pid, name, grade, race, combat, kills, bosses, pets, seen, who) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET name = excluded.name, grade = excluded.grade, race = excluded.race, combat = excluded.combat, kills = excluded.kills, bosses = excluded.bosses, pets = excluded.pets, seen = excluded.seen')
+      .bind(me, name, num(data.grade, 8), num(data.race, 600), num(data.combat, 100000), num(data.kills, 1e12), num(data.bosses, 1e9), num(data.pets, 40), now, who).run();
+  }
+  const { results } = await db.prepare('SELECT pid, name, grade, race, combat, kills, bosses, pets, seen FROM players ORDER BY seen DESC LIMIT 100').all();
+  return reply({ players: results.map(({ pid, seen, ...r }) => ({ ...r, online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) });
 }
 
 // every few minutes: has the live game gained a new update? If so, tell subscribers
