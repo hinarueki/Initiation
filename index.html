@@ -91,12 +91,12 @@ html,body,button,dialog,canvas,input,select,textarea,summary{touch-action:manipu
 #craft .slot i{position:absolute;top:2px;right:4px;background:var(--c);color:#fff;border-radius:20px;padding:0 7px;font:700 12px system-ui;pointer-events:none}
 #craft .bench{display:grid;grid-template-columns:84px 1fr;gap:4px 10px;align-items:start;border-top:0;padding-bottom:0}#craft .bhead{grid-column:1/-1;font:700 18px Georgia,serif}#craft .bench>img{width:84px;height:84px}
 #craft .bside .res{display:flex;flex-direction:column;gap:6px}#craft .bside .res button{width:100%;margin:0;padding:10px}
-</style><style id="lookcss"></style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="room" hidden><canvas></canvas><button id="roomx">Back</button><div id="talk" role="dialog" aria-live="polite"></div></div><div id="fx" role="status" hidden><i></i><span></span></div>
+.later{display:none!important}#tip{position:fixed;left:10px;right:10px;bottom:10px;margin:0 auto;max-width:460px;z-index:40;border:2px solid var(--sys);font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.35)}#tip[hidden]{display:none}#tip button{margin-top:8px;width:100%}#feed .det{font-size:12px;padding:5px 12px;margin-top:4px}</style><style id="lookcss"></style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="room" hidden><canvas></canvas><button id="roomx">Back</button><div id="talk" role="dialog" aria-live="polite"></div></div><div id="fx" role="status" hidden><i></i><span></span></div>
 <h1>The Initiation</h1><canvas id="isle" width="1100" height="330" aria-hidden="true"></canvas><dialog id="freed"><div></div><button class="go">See what it is</button></dialog><dialog id="news" aria-labelledby="newstitle"><h2 id="newstitle"></h2><div id="newslist"></div><form method="dialog"><button autofocus>Close</button></form></dialog><div id="ev" class="box" hidden></div>
 <div id="play" hidden>
 <div class="box"><h2 id="who" style="margin:0"></h2><div id="race"></div><div class="line"><span id="clv"></span><div class="bar"><i id="cbar"></i></div></div><div id="prow" class="line" hidden><span id="plv"></span><div class="bar"><i id="pbar"></i></div></div><div id="hrow" class="line" hidden><span id="hlv"></span><div class="bar"><i id="hbar"></i></div></div><div id="sum" class="m"></div></div>
 <div id="choose" class="box" hidden></div><div id="enc" class="box" hidden></div><div id="result" class="box" hidden></div>
-<nav id="tabs"></nav>
+<div id="tip" class="box" hidden></div><nav id="tabs"></nav>
 <section data-tab="island"><div id="map"></div><div id="dilemma" class="box" hidden></div><div id="quest" class="box"></div><h2 id="shoph" hidden></h2><div id="shop" class="box" hidden></div><h2>World boss</h2><div id="wboss" class="box"></div></section><section data-tab="hunt"><div id="lurk" class="box" hidden></div><div class="box goal"><div id="goal"></div><div id="gbtn"></div></div><h2>Hunting grounds</h2><div id="hunts"></div><div id="boldbox"></div><div id="foe" class="box" hidden><b id="fn"></b><div id="fm" class="m"></div><canvas id="arena" role="img" aria-label="Battle scene"></canvas><div id="fh"></div><div class="bar hp" id="fhp"><i id="fbar"></i></div><div id="ftime" hidden><b id="ftl"></b><div class="bar"><i id="ftbar"></i></div></div><div id="dhud"></div><div id="feed" class="m"></div></div><div id="skills"></div><div id="quick"></div><div id="dwrap" hidden><h2>Dungeons</h2><div id="dungeons" class="box"></div></div></section>
 <section data-tab="gather"><h2>Gathering</h2><div class="m">Gathering runs instead of hunting, and carries on while you are away.</div><canvas id="jobview" role="img" aria-label="Gathering" hidden></canvas><div id="gather"></div><div id="larder" class="box"></div></section>
 <section data-tab="bounty"><div id="bwrap" hidden><h2>Bounty board</h2><div id="bounty" class="box"></div></div></section>
@@ -129,8 +129,8 @@ const boost=k=>{const x=S[k];return x<=25?x:25*(1+Math.log(x/25))};
 const dur=sec=>Math.round(sec*(1+.1*boost('bt'))*(1+perk('forage')));
 const GODS=[['The Ashen Stag','bd',8],['The Silent Archivist','bx',8],['The Laughing Coin','bl',6],['The Storm Mother','bs',6],['The Hollow Gardener','bm',8]];
 const INFO={Agility:'Gives a chance to strike twice.',Wisdom:'Increases the experience you earn from kills.',Willpower:'Makes Power strike and openings hit harder, and skills recharge faster.',Damage:'Raises your power, so beasts and guardians fall faster.',Perception:'Your luck. Helps you find rarer beasts, which give more XP and better materials.'};
-const fresh=()=>({perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
-let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{})}catch(e){}
+const fresh=()=>({ob:1,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
+let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{});if(stored&&stored.name&&stored.ob===undefined)S.vet=true}catch(e){}
 const gi=r=>TH.filter(t=>r>=t).length-1;
 // long-haul progression: every grade's levels cost many times more than the one before
 const STRETCH=[1,36,55,310,1600,6000,11000,20000,30000];
@@ -440,7 +440,7 @@ function draw(force){
  const rk=k=>RARE.indexOf(k.split(' ')[0]);
  const items=Object.entries(S.bag).sort((a,b)=>rk(b[0])-rk(a[0])||b[1].v-a[1].v||a[0].localeCompare(b[0]));el('bag').hidden=!items.length;
  const sig=JSON.stringify([S.res.mine,S.gview,pickSlot,S.grade,S.bl,S.seek,S.luckT>0,race(),S.pouch,CL(),S.tab,!!S.world,need,S.equip,S.spare.length,S.tonic>0,S.bd,S.slay,PL(),S.breaker,S.grade,S.zone,S.hunting,!!S.boss,ready,S.free,S.st,S.prof,S.art,mat,amt]);
- drawIsland();drawShop();drawChoice();drawBold(); // these keep track of their own changes, and the boss timer ticks every second
+ drawSteps();drawIsland();drawShop();drawChoice();drawBold(); // these keep track of their own changes, and the boss timer ticks every second
  if(!force&&sig===shown)return;shown=sig;
  el('items').innerHTML=items.map(([k,v])=>`<div class="item">${k}<b>${v.n}</b></div>`).join('');
  const gb=el('gbtn');gb.textContent='';if(ready&&need)btn(gb,'Join '+EVENTS[g],()=>{startWorld()},'go');else if(ready)btn(gb,'Challenge '+(onIsle?AREAS[S.area].boss:'the guardian'),challenge,'go');
@@ -457,12 +457,12 @@ let asig='';
 let qsig='';
 function drawActive(){
  const active=S.hunting||timed(),list=active?loadout():[],open=opening();
- const sig=JSON.stringify([open,active,S.auto,S.style,list.map(id=>[id,S.cd[id]||0,S.skills[id]])]);
+ const sig=JSON.stringify([open,active,CL()>=3,S.auto,S.style,list.map(id=>[id,S.cd[id]||0,S.skills[id]])]);
  if(sig!==asig){asig=sig;const K=el('skills');K.textContent='';
   if(open)btn(K,S.world?'Grab the treasure! +2 points':'Strike the opening!',()=>{if(!opening())return;const t=timed();t.used=Math.floor(t.time/12);if(S.world)t.pts+=2;else{FX.skill('slash',S.style,'#ffdf4a');if(S.delve)S.delve.stun=3;hit(8)}},'go opening');
   const bar=document.createElement('div');bar.className='skillbar';K.append(bar);
   list.forEach(id=>{const w=S.cd[id]||0,q=S.skills[id],full=Math.ceil(skCd(id,q)*cdMult());btn(bar,SK[id][0]+(w?' '+w+'s':''),()=>cast(id),'sk b'+q,w>0);const b=bar.lastChild;b.style.setProperty('--cd',(100*w/full)+'%');b.title=skText(id,q)});
-  if(active)btn(K,'Auto-cast skills: '+(S.auto?'on':'off'),()=>S.auto=!S.auto,S.auto?'on':'')}
+  if(active&&(CL()>=3||S.vet||S.lives>0||S.area>=5))btn(K,'Auto-cast skills: '+(S.auto?'on':'off'),()=>S.auto=!S.auto,S.auto?'on':'')}
  const Q=el('quick'),spent=!!((S.delve||S.wb)||{}).item,have=CONS.filter(x=>S.pouch[x[0]]),k2=JSON.stringify([spent,active,have.map(x=>S.pouch[x[0]])]);
  if(k2!==qsig){qsig=k2;Q.textContent='';if(active)have.forEach(x=>btn(Q,x[1]+' ('+S.pouch[x[0]]+')',()=>useCon(x),'con',spent));if(active&&spent&&have.length)line(Q,'Item used for this fight.','m')}
 }
@@ -500,12 +500,65 @@ const TABS={hunt:'Hunt',bounty:'Bounty',gear:'Gear',hero:'Character',journal:'Jo
 const TAB_ORDER=['island','hunt','gather','bounty','gear','hero','journal'];TABS.gather='Gather';TABS.island='Island';TABS.hero='Hero';
 let tsig='';
 const rows=(box,list)=>{box.textContent='';list.forEach(([a,b,c])=>{const d=document.createElement('div');d.className='row2';const l=document.createElement('span');l.textContent=a;const v=document.createElement('b');v.textContent=b;d.append(l,v);if(c){const n=document.createElement('small');n.textContent=c;d.append(n)}box.append(d)})};
+// ---------- one thing at a time: new players meet the game in stages ----------
+const STEPS=[
+ // key, reached?, tip, tab that gets a dot
+ ['start',()=>true,'Slay beasts to finish the Warden\u2019s quest. You fight on your own, and your skill button hits harder.',null],
+ ['hero',()=>CL()>=1||race()>=1||S.free>0,'You levelled up. Spend your stat points on the new Hero tab.','hero'],
+ ['gear',()=>S.drops>0||S.spare.length>0||Object.keys(S.equip).length>0,'You found gear. See it on the new Gear tab.','gear'],
+ ['skills',()=>CL()>=3,'Skills are open. Choose new ones as you level, and turn on auto-cast to use them for you.','hero'],
+ ['boss1',()=>S.area>=1,'New: bounties, your journal, crafting supplies and the weekly world boss.','journal'],
+ ['full',()=>S.area>=2,'New: bold hunting, and your full list of bonuses on the Hero tab.','hero']];
+function steps(){
+ const all=S.vet||S.lives>0||S.area>=5,U={};
+ for(const[k,got,tip,tab]of STEPS){
+  if(!S.un[k]&&(all||got())){S.un[k]=1;if(!all){S.tips.push(tip);if(tab&&S.tab!==tab)S.newTab[tab]=1}}
+  U[k]=!!S.un[k]}
+ return U}
+// a quick pop-up the first time each thing turns up: [key, on screen now?, tip, had it before this update?]
+const TIPS=[
+ ['rarebeast',()=>S.foe&&S.foe.q>=1,'A better beast. Its name colour shows its rarity. Rarer beasts have more health and give better rewards.',()=>S.kills>0],
+ ['enc',()=>S.enc&&!S.enc.r&&!S.enc.god,'Random encounter. Pick an option for the reward written under it. If you wait, the first one is picked for you.',()=>S.history.length>0],
+ ['rareenc',()=>S.enc&&S.enc.r&&!S.enc.god,'Rare encounter. Better rewards than usual, and it waits until you choose.',()=>S.history.some(x=>x.rare)],
+ ['god',()=>S.enc&&S.enc.god,'A god encounter, the rarest thing there is. It can give you a blessing.',()=>S.god],
+ ['lurk',()=>S.lurk||S.raid,'A roaming boss has been sighted. Fight it for experience, materials, armour and a chance of unique gear, or let it go.',()=>S.raids>0],
+ ['ready',()=>tasksDone(),'Quest done. The area boss is ready to challenge. Beating it moves you further across the island.',()=>S.area>0],
+ ['boss',()=>S.boss,'Boss fight. You have 60 seconds, so use your skills. If you lose, it is weaker next time.',()=>S.area>0],
+ ['boon',()=>S.boons>0,'You have a boon. Choose one title, and its bonus is yours to keep.',()=>S.earned.length>0],
+ ['dilemma',()=>S.pend.length>0&&!S.departed,'A choice is waiting on the Island tab. Each option shows what you get.',()=>S.area>1],
+ ['pet',()=>petCount()>0,'You found a pet. Pets add bonus experience, and your collection is in the Journal.',()=>petCount()>0],
+ ['unique',()=>Object.keys(S.found).length>0,'Unique gear. It has a special power that normal gear does not.',()=>Object.keys(S.found).length>0],
+ ['bounty',()=>S.tab==='bounty','Bounties are extra jobs. Take one, finish it, then claim the reward.',()=>S.done>0||S.bounty],
+ ['craft',()=>S.tab==='gear'&&S.gview==='craft','Supplies are potions, meals and tonics made from materials. They give short boosts.',()=>S.vet&&S.area>0],
+ ['gather',()=>S.tab==='gather','Gathering collects resources for supplies. You stop hunting while you gather.',()=>S.res&&Object.values(S.res).some(x=>x>0)],
+ ['dungeon',()=>S.grade>=2,'Dungeons are open on the Hunt tab. Five rooms on one health bar, and each run uses a key.',()=>Object.keys(S.clears).length>0],
+ ['worldboss',()=>S.wb,'World boss. One attack a day, and your damage adds up over the week for a reward.',()=>S.wbDay],
+ ['world',()=>S.world,'World event. Kill as much as you can before time runs out. The more you score, the better the reward.',()=>S.worlds>0],
+ ['shop',()=>S.area>=5,'The shop is open on the Worlds tab. Spend carefully, because you cannot afford everything.',()=>S.departed],
+ ['rebirth',()=>S.grade>=3,'You can now start a new life from the Hero tab, keeping souls that make the next climb stronger.',()=>S.lives>0]];
+function tips(){
+ if(!S.name||!S.style)return;
+ if(!S.toldOld){S.toldOld=true;for(const[k,now,,had]of TIPS)if(had()||S.vet&&now())S.told[k]=1}
+ for(const[k,now,text]of TIPS)if(!S.told[k]&&now()){S.told[k]=1;S.tips.push(text)}}
+let tipsig='';
+function drawSteps(){
+ const U=steps(),off=(id,hide,head)=>{const e=el(id);if(!e)return;e.classList.toggle('later',hide);if(head!==false&&e.previousElementSibling&&e.previousElementSibling.tagName==='H2')e.previousElementSibling.classList.toggle('later',hide)};
+ off('wboss',!U.boss1);off('boldbox',!U.full,false);
+ off('gsw',!U.boss1,false);if(!U.boss1&&S.gview==='craft'){S.gview='wear';el('gwear').hidden=false;el('gcraft').hidden=true}
+ off('skillbook',!U.skills);off('totals',!U.full);
+ off('godbox',!S.god);off('titles',!S.earned.length);
+ off('boons',!Object.keys(BOONS).some(k=>Math.round(S[k]-S.earned.reduce((a,t)=>a+(t.k===k?SCALE[t.q]:0),0)-(S.god&&S.god.k===k?S.god.u:0))>0));
+ off('uniques',!Object.keys(S.found).length);off('pets',!petCount());off('mastery',!Object.keys(S.mast).length);off('history',!S.history.length);off('log',!S.log.length);
+ if(S.newTab[S.tab])delete S.newTab[S.tab];
+ tips();
+ const tip=S.style&&S.tips[0]||'';if(tip!==tipsig){tipsig=tip;const B=el('tip');B.textContent='';B.hidden=!tip;if(tip){line(B,tip);btn(B,'Got it',()=>{S.tips.shift()},'go')}}}
 function drawTabs(){
- const bountyOn=CL()>=2,b=S.bounty;if(S.tab==='bounty'&&!bountyOn)S.tab='hunt';
+ const U=steps(),bountyOn=CL()>=2&&U.boss1,b=S.bounty,shut=k=>k==='hero'&&!U.hero||k==='gear'&&!U.gear||k==='journal'&&!U.boss1;if(S.tab==='bounty'&&!bountyOn||shut(S.tab))S.tab='hunt';
  const dot={island:S.pend.length>0||(S.area<5&&bossReady()),hunt:!!S.lurk||S.area>=5&&S.grade<8&&race()>=cap()&&!S.boss,bounty:bountyOn&&(!b||b.have>=b.n),gear:material()>=cost(120*Math.pow(S.grade+1,2)),hero:S.free>0||S.boons>0};
  if(S.tab==='gather'&&S.grade<1&&!S.lives)S.tab='hunt';
- const sig=JSON.stringify([S.tab,dot,bountyOn,S.grade>0||S.lives>0,S.area>=5]);
- if(sig!==tsig){tsig=sig;const N=el('tabs');N.textContent='';TAB_ORDER.forEach(k=>{const n=TABS[k];if(k==='bounty'&&!bountyOn||k==='gather'&&S.grade<1&&!S.lives)return;btn(N,k==='island'&&S.area>=5?'Worlds':n,()=>S.tab=k,'t-'+k+(S.tab===k?' on':'')+(dot[k]?' dot':''))})}
+ for(const k in S.newTab)dot[k]=true;
+ const sig=JSON.stringify([S.tab,dot,U.hero,U.gear,U.boss1,bountyOn,S.grade>0||S.lives>0,S.area>=5]);
+ if(sig!==tsig){tsig=sig;const N=el('tabs');N.textContent='';TAB_ORDER.forEach(k=>{const n=TABS[k];if(shut(k)||k==='bounty'&&!bountyOn||k==='gather'&&S.grade<1&&!S.lives)return;btn(N,k==='island'&&S.area>=5?'Worlds':n,()=>S.tab=k,'t-'+k+(S.tab===k?' on':'')+(dot[k]?' dot':''))})}
  document.querySelectorAll('section[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==S.tab);
 }
 let rsig='';
@@ -1510,9 +1563,10 @@ function drawDrops(t){const B=el('feed'),f=!timed()&&t;let rows;
   rows=[['XP',killXp(f).toLocaleString()],[onIsland()?'Tutorial points':'Gold',onIsland()?'+'+(+killPoints(f).toFixed(2))+(first?' and +'+first+' first kill':''):'+'+(+killGold(f).toFixed(1))],
    ['Can drop',main+' chance of gear'],['Gear',o.map((w,i)=>w?RARE[i]+' '+chanceText(w):'').filter(Boolean).reverse().join(', ')],['Also',CREATURES[f.c][1]+' materials, '+CREATURES[f.c][0].toLowerCase()+' pet (very rare)']]}
  else rows=[['Reward',S.boss?(S.area<5?'Stat points, gear and '+200*(S.area+1)+' tutorial points':'Your next grade'):S.delve?'Materials, XP, gear and a chance of a unique':S.raid?'XP, materials, armour and a chance of a unique':S.wb?'Adds to your total for the week.':'Materials, stat points and gear for your rank']];
+ const more=f&&!S.details?rows.filter(r=>r[0]!=='XP'&&r[0]!=='Can drop'):[];if(more.length)rows=rows.filter(r=>!more.includes(r));
  if(S.last)rows.push(['Last drop',S.last]);
- const sig=JSON.stringify(rows);if(sig===drsig&&B.firstChild)return;drsig=sig;B.textContent='';
- rows.forEach(([k,v])=>{const d=line(B,'','drow');const a=document.createElement('b');a.textContent=k+': ';d.append(a,v)})}
+ const sig=JSON.stringify([rows,!!f,S.details]);if(sig===drsig&&B.firstChild)return;drsig=sig;B.textContent='';
+ rows.forEach(([k,v])=>{const d=line(B,'','drow');const a=document.createElement('b');a.textContent=k+': ';d.append(a,v)});if(f)btn(B,S.details?'Hide details':'Details',()=>{S.details=!S.details},'det')}
 // ---------- the Warden's choices: one after each area ----------
 const reward_=(tp,note)=>{S.tp+=tp;return note||'+'+tp.toLocaleString()+' tutorial points'};
 const gamble=(tp,lose)=>Math.random()<.5?reward_(tp):lose||'Nothing. The gamble failed.';
@@ -1653,7 +1707,7 @@ function drawLurk(){const B=el('lurk'),l=S.lurk,sig=JSON.stringify([l,!!timed()]
 let usig='';
 function drawUniq(){if(S.tab!=='journal')return;const sig=JSON.stringify([S.found,S.raids]);if(sig===usig)return;usig=sig;const B=el('uniques');B.textContent='';
  line(B,Object.keys(S.found).length+' of '+Object.keys(UNI).length+' uniques found. Bosses slain: '+S.raids+'.','m');
- Object.entries(UNI).forEach(([u,x])=>{const d=line(B,'','hist');if(S.found[u]){line(d,x[0]+' ('+x[1]+')');line(d,POWER[x[4]](x[5]),'m')}else line(d,'??? ('+x[1]+')','m')})}
+ Object.entries(UNI).forEach(([u,x])=>{const d=line(B,'','hist');if(S.found[u]){line(d,x[0]+' ('+x[1]+')');line(d,POWER[x[4]](x[5]),'m')}else{d.remove()}})}
 // the Phoenix Mantle: a long cloak of layered feathers that sheds embers, tinted to sit with your armour
 function drawPhoenix(c,t,sh,sway,st){const deep=mix(MAT[st],'#5a0e14',.75),flick=i=>Math.sin(t*3+i*1.3)*1.6;
  const hem=[[-12,-3],[-21,-1],[-30,-3],[-39,-7],[-47,-15]].map(([x,y],i)=>[x-sway*(.7+i*.18),y+flick(i)]);
@@ -1821,7 +1875,7 @@ function openSave(mode){const out=mode==='out',box=el('savetext'),go=el('savego'
    try{navigator.clipboard.writeText(box.value).then(done,manual)}catch(e){manual()}return}
   const d=readCode(box.value);if(!d){el('savemsg').textContent='That code did not load. The box holds '+box.value.length+' characters. Copy all of it again, or use Load from file.';delete go.dataset.sure;go.textContent='Load this save';return}
   if(S.name&&!go.dataset.sure){go.dataset.sure=1;go.textContent='Tap again to replace '+S.name+' with '+d.name;return}
-  S=Object.assign(fresh(),d);S.t=Date.now();evShown='';asig=xsig=tsig=rsig=qsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;lastXp=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);el('savedlg').close();scrollTo(0,0)};
+  S=Object.assign(fresh(),d);if(d.ob===undefined)S.vet=true;tipsig='';S.t=Date.now();evShown='';asig=xsig=tsig=rsig=qsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;lastXp=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);el('savedlg').close();scrollTo(0,0)};
  el('savedlg').showModal()}
 el('savefile').onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{el('savetext').value=rd.result;el('savetext').oninput();el('savego').click()};rd.readAsText(f)};
 el('exportbtn').onclick=()=>openSave('out');el('importbtn').onclick=()=>openSave('in');
@@ -1962,10 +2016,10 @@ function islandLook(){const d=new Date(Date.now()-216e5),part=d.getHours()<12?'d
  el('lookcss').textContent=THEMES[k]+'html{background:var(--bg)}body{background:transparent !important}body::before{content:"";position:fixed;inset:0;z-index:-1;background:'+(part==='day'?'linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 80%,var(--line)))':'radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--line) 45%,var(--bg)),var(--bg) 60%)')+'}';
  islandArt(el('isle'),k);const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 islandLook();setInterval(islandLook,30000);document.addEventListener('visibilitychange',islandLook);
-const NEWS=[[19,'A workbench for your supplies','Crafting now has a shelf with a picture for every item, and your materials are shown at the top. Tap an item to make or use it.'],
-[18,'A new look for fights','Your hunter, every beast and the island bosses have been redrawn, and your gear shows in more detail. Damage now lands with the blow, and bosses get an entrance, a rage and a proper ending. Tap the fight to skip an entrance.'],
-
- [17,'24 December','Boss fight fixes',['Boss fights now show the boss’s own name and health under the battle','Timed fights have a countdown there too']],
+const NEWS=[[20,'24 December','A gentler start',['New players now meet the game one step at a time','A short tip pops up the first time something new appears','Fight screens show the basics, with the rest behind Details','If you were already playing, everything is still there']],
+[19,'24 December','A workbench for your supplies',['Crafting now has a shelf with a picture for every item','Your materials are shown at the top','Tap an item to make or use it']],
+[18,'24 December','A new look for fights',['Your hunter, every beast and the island bosses have been redrawn','Your gear shows in more detail','Damage now lands with the blow','Bosses get an entrance and a bigger finish']],
+[17,'24 December','Boss fight fixes',['Boss fights now show the boss’s own name and health under the battle','Timed fights have a countdown there too']],
  [16,'24 December','Tutorial Island',['Everyone starts fresh on a new island map, with the Warden\'s quests and five area bosses','Beat the Island Heart to be released into the universe','A weekly world boss: attack once a day and compete with everyone for rewards','Two new rarities, Mythic and Ancient, between Legendary and God','Each grade now has Early, Mid, Late and Peak stages','Gear now drops from beasts instead of being crafted','Tutorial points: earn them on the island through your hunting, choices and feats. What are they for? You will find out','The hardest dungeon difficulty is now called Nightmare']],
  [15,'24 December','Tougher dungeons',['Dungeon runs now use a key. Hold up to 3, and one comes back every 4 hours','Heroic and Mythic are much harder','Only one item can be used per dungeon run, so skill recharges can no longer be spammed','Chests now cost 25 health, and a struck opening staggers for 3 seconds instead of 6','Dungeon gear is no longer guaranteed Legendary or God. God pieces are now very rare','The Duskwing Cloak has a new night-sky design']],
  [14,'24 December','Phoenix Mantle redesigned',['The Phoenix Mantle is now a feathered cloak that sits with your armour and sheds embers']],
