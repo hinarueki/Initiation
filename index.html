@@ -91,20 +91,20 @@ html,body,button,dialog,canvas,input,select,textarea,summary{touch-action:manipu
 #craft .slot i{position:absolute;top:2px;right:4px;background:var(--c);color:#fff;border-radius:20px;padding:0 7px;font:700 12px system-ui;pointer-events:none}
 #craft .bench{display:grid;grid-template-columns:84px 1fr;gap:4px 10px;align-items:start;border-top:0;padding-bottom:0}#craft .bhead{grid-column:1/-1;font:700 18px Georgia,serif}#craft .bench>img{width:84px;height:84px}
 #craft .bside .res{display:flex;flex-direction:column;gap:6px}#craft .bside .res button{width:100%;margin:0;padding:10px}
-.later{display:none!important}#tip{position:fixed;left:10px;right:10px;bottom:10px;margin:0 auto;max-width:460px;z-index:40;border:2px solid var(--sys);font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.35)}#tip[hidden]{display:none}#profbox .ph{font-weight:700;margin-top:10px}#tip button{margin-top:8px;width:100%}#feed .det{font-size:12px;padding:5px 12px;margin-top:4px}</style><style id="lookcss"></style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="room" hidden><canvas></canvas><button id="roomx">Back</button><div id="talk" role="dialog" aria-live="polite"></div></div><div id="fx" role="status" hidden><i></i><span></span></div>
+.later{display:none!important}#tip{position:fixed;left:10px;right:10px;bottom:10px;margin:0 auto;max-width:460px;z-index:40;border:2px solid var(--sys);font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.35)}#tip[hidden]{display:none}.gcard{display:flex;gap:12px;align-items:center;margin-bottom:6px}.gcard>div{flex:1;min-width:0}.gn{font-weight:700}button.gpick{position:relative;text-align:left;padding-left:64px;min-height:66px}button.gpick svg{position:absolute;left:10px;top:10px}.skhead{margin-bottom:8px}.skbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:4px 0 12px}.skslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:78px;padding:6px 2px;border:2px dashed var(--line);border-radius:10px;font-size:11px;font-weight:700;text-align:center;line-height:1.15}.skslot.on{border-style:solid}.skcard{display:flex;gap:10px;padding:10px;margin-top:8px;border:1px solid var(--line);border-left:6px solid;border-radius:10px}.skcard.on{background:color-mix(in srgb,var(--c) 10%,transparent)}.skbody{flex:1;min-width:0}.skfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}.chip{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:2px 10px}.skfoot button{margin:0}.skic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px}.skic svg{width:28px;height:28px;fill:#ffffff55;stroke:#1c1a22;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#campdlg{max-width:340px;border-radius:12px}#campdlg p{line-height:1.5}#campdlg button{width:100%}#profbox .ph{font-weight:700;margin-top:10px}#tip button{margin-top:8px;width:100%}#feed .det{font-size:12px;padding:5px 12px;margin-top:4px}</style><style id="lookcss"></style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="room" hidden><canvas></canvas><button id="roomx">Back</button><div id="talk" role="dialog" aria-live="polite"></div></div><div id="fx" role="status" hidden><i></i><span></span></div>
 <h1>The Initiation</h1><canvas id="isle" width="1100" height="330" aria-hidden="true"></canvas><dialog id="freed"><div></div><button class="go">See what it is</button></dialog><dialog id="news" aria-labelledby="newstitle"><h2 id="newstitle"></h2><div id="newslist"></div><form method="dialog"><button autofocus>Close</button></form></dialog><div id="ev" class="box" hidden></div>
 <div id="play" hidden>
 <div class="box"><h2 id="who" style="margin:0"></h2><div id="race"></div><div class="line"><span id="clv"></span><div class="bar"><i id="cbar"></i></div></div><div id="prow" class="line" hidden><span id="plv"></span><div class="bar"><i id="pbar"></i></div></div><div id="hrow" class="line" hidden><span id="hlv"></span><div class="bar"><i id="hbar"></i></div></div><div id="sum" class="m"></div></div>
 <div id="choose" class="box" hidden></div><div id="enc" class="box" hidden></div><div id="result" class="box" hidden></div>
 <div id="tip" class="box" hidden></div><nav id="tabs"></nav>
 <section data-tab="island"><div id="map"></div><div id="dilemma" class="box" hidden></div><div id="quest" class="box"></div><h2 id="shoph" hidden></h2><div id="shop" class="box" hidden></div><h2>World boss</h2><div id="wboss" class="box"></div></section><section data-tab="hunt"><div id="lurk" class="box" hidden></div><div class="box goal"><div id="goal"></div><div id="gbtn"></div></div><h2>Hunting grounds</h2><div id="hunts"></div><div id="boldbox"></div><div id="foe" class="box" hidden><b id="fn"></b><div id="fm" class="m"></div><canvas id="arena" role="img" aria-label="Battle scene"></canvas><div id="fh"></div><div class="bar hp" id="fhp"><i id="fbar"></i></div><div id="ftime" hidden><b id="ftl"></b><div class="bar"><i id="ftbar"></i></div></div><div id="dhud"></div><div id="feed" class="m"></div></div><div id="skills"></div><div id="quick"></div><div id="dwrap" hidden><h2>Dungeons</h2><div id="dungeons" class="box"></div></div></section>
-<section data-tab="gather"><h2>Gathering</h2><div class="m">Gathering runs instead of hunting, and carries on while you are away.</div><canvas id="jobview" role="img" aria-label="Gathering" hidden></canvas><div id="gather"></div><div id="larder" class="box"></div></section>
+<section data-tab="gather"><h2>Camp</h2><div id="campbox" class="box"></div><h2>Wren gathers</h2><canvas id="jobview" hidden></canvas><div id="gather"></div><h2>Camp fire</h2><div id="larder" class="box"></div></section>
 <section data-tab="bounty"><div id="bwrap" hidden><h2>Bounty board</h2><div id="bounty" class="box"></div></div></section>
 <section data-tab="gear"><div id="gsw" class="res"></div><div id="gwear"><div class="box"><canvas id="doll" role="img" aria-label="Your hunter wearing your equipped gear"></canvas><div id="gtotal" class="m"></div></div><div id="slots"></div><div id="slotinfo" class="box" hidden></div><div id="gacts"></div><details><summary>Set bonuses</summary><div id="sets" class="box"></div></details></div><div id="gcraft" hidden><div id="craft" class="box"></div><details id="bag"><summary>Materials</summary><div id="items"></div></details></div></section>
 <section data-tab="hero"><div id="boon" class="box" hidden></div><div id="rwrap" hidden><h2>Rebirth</h2><div id="rebirth" class="box"></div></div><div id="profwrap" hidden><h2>Profession</h2><div id="profbox" class="box"></div></div><h2>Skills</h2><div id="skillbook" class="box"></div><h2>Stats</h2><div id="stats" class="box"></div><h2>Total bonuses</h2><div id="totals" class="box"></div><h2>Divine blessing</h2><div id="godbox" class="box"></div><h2>Titles</h2><div id="titles" class="box"></div><h2>Boons</h2><div id="boons" class="box"></div></section>
 <section data-tab="journal"><h2>Goals</h2><div id="goals" class="box"></div><h2>Unique gear</h2><div id="uniques" class="box"></div><h2>Pets</h2><div id="pets" class="box"></div><h2>Beast mastery</h2><div id="mastery" class="box"></div><h2>Encounter outcomes</h2><div id="history" class="box"></div><h2>System messages</h2><div id="log" class="box m"></div></section>
 </div>
-<div class="saves"><button id="introbtn">Replay intro</button><button id="newsbtn">What's new</button><button id="fbbtn">Feedback</button><button id="notifybtn" aria-pressed="false">Notify me</button><button id="exportbtn">Export save</button><button id="importbtn">Import save</button></div><p id="notifymsg" class="m" role="status" hidden></p><button id="reset">Start a new life</button><dialog id="fbdlg" aria-labelledby="fbtitle"><h2 id="fbtitle">Feedback</h2><p class="m">Goes privately to the game's maker. Please leave out personal details.</p><label>Type<select id="fbkind"><option>Request</option><option>Suggestion</option><option>Complaint</option><option>Bug</option></select></label><label>Your message<textarea id="fbtext" rows="5" maxlength="1000"></textarea></label><label>Name (optional)<input id="fbname" maxlength="30"></label><p id="fbstatus" class="m" role="status"></p><div class="saves"><button id="fbsend">Send</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="savedlg" aria-labelledby="savetitle"><h2 id="savetitle"></h2><p id="savemsg" class="m" role="status"></p><textarea id="savetext" rows="6" aria-label="Save code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><label id="filerow" class="m">Load from file: <input id="savefile" type="file" accept=".txt,text/plain"></label><div class="saves"><button id="savego"></button><form method="dialog"><button>Close</button></form></div></dialog></main>
+<div class="saves"><button id="introbtn">Replay intro</button><button id="newsbtn">What's new</button><button id="fbbtn">Feedback</button><button id="notifybtn" aria-pressed="false">Notify me</button><button id="exportbtn">Export save</button><button id="importbtn">Import save</button></div><p id="notifymsg" class="m" role="status" hidden></p><button id="reset">Start a new life</button><dialog id="campdlg" aria-labelledby="camph"><h2 id="camph">Someone in the trees</h2><p id="campt"></p><div id="campb"></div></dialog><dialog id="fbdlg" aria-labelledby="fbtitle"><h2 id="fbtitle">Feedback</h2><p class="m">Goes privately to the game's maker. Please leave out personal details.</p><label>Type<select id="fbkind"><option>Request</option><option>Suggestion</option><option>Complaint</option><option>Bug</option></select></label><label>Your message<textarea id="fbtext" rows="5" maxlength="1000"></textarea></label><label>Name (optional)<input id="fbname" maxlength="30"></label><p id="fbstatus" class="m" role="status"></p><div class="saves"><button id="fbsend">Send</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="savedlg" aria-labelledby="savetitle"><h2 id="savetitle"></h2><p id="savemsg" class="m" role="status"></p><textarea id="savetext" rows="6" aria-label="Save code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><label id="filerow" class="m">Load from file: <input id="savefile" type="file" accept=".txt,text/plain"></label><div class="saves"><button id="savego"></button><form method="dialog"><button>Close</button></form></div></dialog></main>
 <script>
 const KEY='initiation10',G=['G','F','E','D','C','B','A','S','God'],TH=[0,10,25,50,200,300,400,500,600];
 const CREATURES='Wolf:fang,Boar:tusk,Bear:pelt,Badger:claw,Stag:antler,Hawk:feather,Viper:venom,Stalker:quill,Ape:sinew,Fox:tail,Wisp:essence,Serpent:scale,Shaman:bone,Hare:horn,Spider:silk,Toad:gland,Lynx:whisker,Raven:eye,Beetle:shell,Lizard:hide,Bat:wing,Crab:pincer,Ram:horn,Panther:pelt,Scorpion:stinger,Moth:dust,Golem:core,Drake:heartscale,Troll:blood,Wraith:shroud,Mantis:blade,Rhino:plate,Owl:talon,Eel:spark,Hydra:tooth,Griffin:plume,Basilisk:fang,Ogre:knuckle,Phoenix:ember,Kraken:ink'.split(',').map(x=>x.split(':'));
@@ -129,7 +129,7 @@ const boost=k=>{const x=S[k];return x<=25?x:25*(1+Math.log(x/25))};
 const dur=sec=>Math.round(sec*(1+.1*boost('bt'))*(1+perk('forage')));
 const GODS=[['The Ashen Stag','bd',8],['The Silent Archivist','bx',8],['The Laughing Coin','bl',6],['The Storm Mother','bs',6],['The Hollow Gardener','bm',8]];
 const INFO={Agility:'Gives a chance to strike twice.',Wisdom:'Increases the experience you earn from kills.',Willpower:'Makes Power strike and openings hit harder, and skills recharge faster.',Damage:'Raises your power, so beasts and guardians fall faster.',Perception:'Your luck. Helps you find rarer beasts, which give more XP and better materials.'};
-const fresh=()=>({ob:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
+const fresh=()=>({ob:1,camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
 let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{});if(stored&&stored.name&&stored.ob===undefined)S.vet=true}catch(e){}
 const gi=r=>TH.filter(t=>r>=t).length-1;
 // long-haul progression: every grade's levels cost many times more than the one before
@@ -233,7 +233,7 @@ const isLive=()=>location.hostname==='hinarueki.github.io';
 const AREAS=[
  {n:'Landing Beach',boss:'The Tide Crab',up:false,title:'First Steps',story:'You arrived with nothing. Show me you can stand on your own.',t:[['kill',10,'Slay beasts'],['loot',1,'Find gear from a beast']]},
  {n:'Whisper Jungle',boss:'The Stalker',up:true,title:'Eyes in the Trees',story:'Three hunters went in before you. None came out. Follow their tracks, then face what took them.',t:[['kill',25,'Hunt for tracks'],['rare',3,'Slay Uncommon or better beasts']]},
- {n:'Sunken Ruins',boss:'The Drowned Keeper',up:false,title:'What the Tide Left',story:'Those who built these ruins failed their Initiation. Gather what they left, and do not join them.',t:[['gather',20,'Gather resources (Gather tab)'],['kill',40,'Clear the ruins']]},
+ {n:'Sunken Ruins',boss:'The Drowned Keeper',up:false,title:'What the Tide Left',story:'Those who built these ruins failed their Initiation. Gather what they left, and do not join them.',t:[['gather',20,'Supplies gathered at camp'],['kill',40,'Clear the ruins']]},
  {n:'Ember Peak',boss:'The Cinder Tyrant',up:true,title:'The Burning Climb',story:'Something on the peak has grown fat on hunters. Climb, and take work from the board on your way.',t:[['kill',60,'Climb the peak'],['bounty',1,'Claim a bounty (Bounty tab)']]},
  {n:'The Island Heart',boss:'The Heart of the Island',up:true,title:'The Last Door',story:'The island has one final question. Answer it, and the universe is yours.',t:[['dungeon',1,'Clear the Sunken Crypt (Hunt tab)'],['kill',100,'Gather your strength']]}];
 const WORLDS=['Ashen World','Drowned Moon','Storm Reaches','Glass Expanse','Void Frontier','Throne of Stars'];
@@ -242,7 +242,7 @@ const bossReady=()=>tasksDone()&&!timed()&&(!AREAS[S.area].up||race()>=cap());
 function quest(type){if(S.area>=5)return;const a=AREAS[S.area],was=tasksDone();a.t.forEach(([k,n],i)=>{if(k===type&&(S.prog[i]||0)<n)S.prog[i]=(S.prog[i]||0)+1});if(!was&&tasksDone()){const pts=100*(S.area+1);S.tp+=pts;say('Quest complete: +'+pts+' tutorial points. '+a.boss+' is next.')}}
 function questLine(){const a=AREAS[S.area];if(tasksDone())return a.up&&race()<cap()?'Reach race level '+cap()+' to challenge '+a.boss+'.':a.boss+' is waiting. You have 60 seconds, so use skills and openings.';
  return a.n+': '+a.t.map(([,n,l],i)=>l+' '+(S.prog[i]||0)+'/'+n).join(', ')+'.'}
-function challenge(){if(timed())return;let h=bossHp();if(S.area<5&&!AREAS[S.area].up)h=Math.ceil(h*.6);S.job=null;S.boss={hp:h,full:h,time:60};S.hunting=true;S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),60)}
+function challenge(){if(timed())return;let h=bossHp();if(S.area<5&&!AREAS[S.area].up)h=Math.ceil(h*.6);S.boss={hp:h,full:h,time:60};S.hunting=true;S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),60)}
 function areaDone(){const i=S.area,a=AREAS[i],pts=10*(i+1),tp=200*(i+1),got=[pts+' stat points',tp+' tutorial points'];S.free+=pts;S.tp+=tp;
  if(i===1){const c=makeGear('Cloak','hunter',2);addGear(c);got.push(gname(c))}else got.push(gift(Math.min(4,1+Math.floor((i+1)/2))));
  S.pend.push(i);S.area++;S.prog=[0,0];S.result={scene:a.n,label:a.boss+' defeated',got:got.join(', '),rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);say(a.boss+' defeated');if(S.area===5)setTimeout(released,600);if(S.area<5){S.hunting=false;S.foe=null;if(FX.foe&&S.tab==='hunt'){FX.hold=true;setTimeout(()=>{FX.hold=false;if(S.tab==='hunt'){S.tab='island';draw(true)}},3600)}else S.tab='island'}}
@@ -271,13 +271,13 @@ function drawIsland(){if(S.tab!=='island')return;drawBoard();
  const next=a.t.find(([,n],i)=>(S.prog[i]||0)<n),to=next?next[0]:'';
  if(to==='dungeon')line(Q,'The dungeon costs '+dcost(2,0)+' materials and one key. You have '+Math.floor(material())+'.','m');
  if(bossReady())btn(Q,'Challenge '+a.boss,challenge,'go');
- else{const go={gather:['Go gathering',()=>S.tab='gather'],bounty:['Go to the bounty board',()=>S.tab='bounty'],dungeon:['Go to dungeons',()=>{S.tab='hunt';setTimeout(()=>el('dwrap').scrollIntoView({behavior:'smooth'}),60)}]}[to]||['Go hunting',()=>{S.tab='hunt';S.hunting=true;S.job=null;S.zone=S.grade;if(!S.foe)spawn()}];btn(Q,go[0],go[1],'go',!!timed())}}
+ else{const go={gather:['Go to camp',()=>S.tab='gather'],bounty:['Go to the bounty board',()=>S.tab='bounty'],dungeon:['Go to dungeons',()=>{S.tab='hunt';setTimeout(()=>el('dwrap').scrollIntoView({behavior:'smooth'}),60)}]}[to]||['Go hunting',()=>{S.tab='hunt';S.hunting=true;S.zone=S.grade;if(!S.foe)spawn()}];btn(Q,go[0],go[1],'go',!!timed())}}
 function released(){const d=el('freed');d.firstChild.innerHTML='<h2>Tutorial complete</h2><p>You are released into the universe. But first, the Warden has something to show you.</p>'+universeMap();d.querySelector('button').onclick=()=>{d.close();S.tab='island';save();draw(true)};if(!d.open&&d.showModal)d.showModal()}
 // ---------- world boss: one a week, shared by everyone, one attack a day ----------
 const WB_NAMES=['The Leviathan of Tides','The Ashfall Colossus','The Thousand-Eyed Serpent','The Stormwing Tyrant','The Hollow King','The Frost Maw','The Devouring Star'];
 const wbToday=()=>Math.floor(Date.now()/864e5),wbWeek=()=>Math.floor((wbToday()+3)/7),wbEndsAt=()=>((wbWeek()+1)*7-3)*864e5,wbName=w=>WB_NAMES[w%WB_NAMES.length];
 const wbLeft=()=>S.wbDay===wbToday()?0:1;
-function wbStart(){if(timed()||!wbLeft())return;const day=wbToday(),week=wbWeek();S.wbDay=day;S.job=null;S.wb={week,day,time:60,full:1e15,hp:1e15,used:-1,c:week%40,q:5};S.foe=null;S.dot=null;S.burn=null;S.cd={};FX.foe=null;FX.ghost=null;S.hunting=true;S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),60)}
+function wbStart(){if(timed()||!wbLeft())return;const day=wbToday(),week=wbWeek();S.wbDay=day;S.wb={week,day,time:60,full:1e15,hp:1e15,used:-1,c:week%40,q:5};S.foe=null;S.dot=null;S.burn=null;S.cd={};FX.foe=null;FX.ghost=null;S.hunting=true;S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),60)}
 function wbEnd(){const w=S.wb,dmg=Math.round(w.full-w.hp);S.wb=null;if(dmg>0)S.wbSend.push({week:w.week,day:w.day,damage:dmg});S.result={scene:'World boss',label:wbName(w.week),got:'You dealt '+dmg.toLocaleString()+' damage.'+(isLive()?' Check your place on the Island tab.':' Scores only count in the live game.'),rare:true};say(wbName(w.week)+': '+dmg.toLocaleString()+' damage');spawn();setTimeout(wbSync,300)}
 let board=null,boardAt=0,syncing=false,bsig='';
 const myId=()=>{if(!S.pid){S.pid=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}return S.pid};
@@ -435,7 +435,7 @@ function draw(force){
  if(S.raid){const d=S.raid;el('foe').hidden=false;el('foe').dataset.q=d.q;el('fn').className='q'+d.q;el('fn').textContent=raidName(d);el('fm').textContent=TIER[d.tier]+' boss, level '+d.lvl;el('fh').textContent='Health '+Math.ceil(d.hp)+' / '+d.full;width('fbar',d.hp/d.full)}
  else if(S.delve){const d=S.delve;el('foe').hidden=false;el('foe').dataset.q=d.q;el('fn').className='q'+d.q;el('fn').textContent=(d.room===5?'Dungeon lord: ':'')+CREATURES[d.c][0];el('fm').textContent=DIFF[d.diff||0]+', room '+d.room+' of 5';el('fh').textContent='Health '+Math.ceil(d.hp)+' / '+d.full;width('fbar',d.hp/d.full)}
  else if(f&&!timed()){el('fn').textContent=RARE[f.q]+' '+beastName(f);el('fm').textContent=RARE[f.q]+', level '+f.lvl+', mastery '+mastery(f.c);el('foe').dataset.q=f.q;el('fn').className='q'+f.q;el('fh').textContent='Health '+Math.ceil(f.hp)+' / '+f.full;width('fbar',f.hp/f.full)}
- drawClock();drawSkills();drawArena();drawActive();drawBounty();drawGather();drawLarder();drawDungeons();drawDelve();drawLurk();drawUniq();drawGoals();drawRebirth();drawProf();drawExtra();drawTabs();drawInfo();
+ drawClock();drawSkills();drawArena();drawActive();drawBounty();drawCamp();drawGather();drawLarder();drawDungeons();drawDelve();drawLurk();drawUniq();drawGoals();drawRebirth();drawProf();drawExtra();drawTabs();drawInfo();
  el('log').innerHTML=S.log.join('<br>')||'Nothing yet.';
  drawMastery();
  const rk=k=>RARE.indexOf(k.split(' ')[0]);
@@ -498,7 +498,7 @@ function paint(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT
   const f=document.createDocumentFragment();parts.forEach((x,i)=>{if(i%2){const m=document.createElement('span');m.className='q'+['common','uncommon','rare','epic','legendary','mythic','ancient','god'].indexOf(x.toLowerCase());m.textContent=x;f.append(m)}else f.append(x)});t.replaceWith(f)}}
 new MutationObserver(()=>paint(el('play'))).observe(el('play'),{childList:true,subtree:true,characterData:true});
 const TABS={hunt:'Hunt',bounty:'Bounty',gear:'Gear',hero:'Character',journal:'Journal'};
-const TAB_ORDER=['island','hunt','gather','bounty','gear','hero','journal'];TABS.gather='Gather';TABS.island='Island';TABS.hero='Hero';
+const TAB_ORDER=['island','hunt','gather','bounty','gear','hero','journal'];TABS.gather='Camp';TABS.island='Island';TABS.hero='Hero';
 let tsig='';
 const rows=(box,list)=>{box.textContent='';list.forEach(([a,b,c])=>{const d=document.createElement('div');d.className='row2';const l=document.createElement('span');l.textContent=a;const v=document.createElement('b');v.textContent=b;d.append(l,v);if(c){const n=document.createElement('small');n.textContent=c;d.append(n)}box.append(d)})};
 // ---------- one thing at a time: new players meet the game in stages ----------
@@ -531,7 +531,7 @@ const TIPS=[
  ['unique',()=>Object.keys(S.found).length>0,'Unique gear. It has a special power that normal gear does not.',()=>Object.keys(S.found).length>0],
  ['bounty',()=>S.tab==='bounty','Bounties are extra jobs. Take one, finish it, then claim the reward.',()=>S.done>0||S.bounty],
  ['craft',()=>S.tab==='gear'&&S.gview==='craft','Supplies are potions, meals and tonics made from materials. They give short boosts.',()=>S.vet&&S.area>0],
- ['gather',()=>S.tab==='gather','Gathering collects resources for supplies. You stop hunting while you gather.',()=>S.res&&Object.values(S.res).some(x=>x>0)],
+ ['camp',()=>S.tab==='gather','This is your camp. Choose what Wren collects. She works while you fight, and even while you are away.',()=>false],
  ['dungeon',()=>S.grade>=2,'Dungeons are open on the Hunt tab. Five rooms on one health bar, and each run uses a key.',()=>Object.keys(S.clears).length>0],
  ['worldboss',()=>S.wb,'World boss. One attack a day, and your damage adds up over the week for a reward.',()=>S.wbDay],
  ['world',()=>S.world,'World event. Kill as much as you can before time runs out. The more you score, the better the reward.',()=>S.worlds>0],
@@ -557,10 +557,10 @@ function drawSteps(){
 function drawTabs(){
  const U=steps(),bountyOn=CL()>=2&&U.boss1,b=S.bounty,shut=k=>k==='hero'&&!U.hero||k==='gear'&&!U.gear||k==='journal'&&!U.boss1;if(S.tab==='bounty'&&!bountyOn||shut(S.tab))S.tab='hunt';
  const dot={island:S.pend.length>0||(S.area<5&&bossReady()),hunt:!!S.lurk||S.area>=5&&S.grade<8&&race()>=cap()&&!S.boss,bounty:bountyOn&&(!b||b.have>=b.n),gear:material()>=cost(120*Math.pow(S.grade+1,2)),hero:S.free>0||S.boons>0};
- if(S.tab==='gather'&&S.grade<1&&!S.lives)S.tab='hunt';
+ if(S.tab==='gather'&&!S.camp)S.tab='hunt';
  for(const k in S.newTab)dot[k]=true;
- const sig=JSON.stringify([S.tab,dot,U.hero,U.gear,U.boss1,bountyOn,S.grade>0||S.lives>0,S.area>=5]);
- if(sig!==tsig){tsig=sig;const N=el('tabs');N.textContent='';TAB_ORDER.forEach(k=>{const n=TABS[k];if(shut(k)||k==='bounty'&&!bountyOn||k==='gather'&&S.grade<1&&!S.lives)return;btn(N,k==='island'&&S.area>=5?'Worlds':n,()=>S.tab=k,'t-'+k+(S.tab===k?' on':'')+(dot[k]?' dot':''))})}
+ const sig=JSON.stringify([S.tab,dot,U.hero,U.gear,U.boss1,bountyOn,S.camp,S.grade>0||S.lives>0,S.area>=5]);
+ if(sig!==tsig){tsig=sig;const N=el('tabs');N.textContent='';TAB_ORDER.forEach(k=>{const n=TABS[k];if(shut(k)||k==='bounty'&&!bountyOn||k==='gather'&&!S.camp)return;btn(N,k==='island'&&S.area>=5?'Worlds':n,()=>S.tab=k,'t-'+k+(S.tab===k?' on':'')+(dot[k]?' dot':''))})}
  document.querySelectorAll('section[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==S.tab);
 }
 let rsig='';
@@ -611,6 +611,51 @@ const better=(a,b)=>b&&b.u&&!a.u?false:!b||a.q>b.q||(a.q===b.q&&a.set===b.set&&g
 const nextSlot=()=>SLOTS.find(k=>!S.equip[k])||[...SLOTS].sort((a,b)=>!!S.equip[a].u-!!S.equip[b].u).filter((k,n,all)=>!S.equip[k].u||S.equip[all[0]].u).sort((a,b)=>S.equip[a].q-S.equip[b].q||S.equip[a].g-S.equip[b].g||gval(S.equip[a])-gval(S.equip[b]))[0];
 function equipBest(){for(const k of SLOTS){const top=S.spare.filter(x=>x.slot===base(k)).sort((a,b)=>b.q-a.q||gval(b)-gval(a))[0];if(top&&better(top,S.equip[k]))equip(top,k)}}
 const line=(box,text,cls)=>{const d=document.createElement('div');d.textContent=text;if(cls)d.className=cls;box.append(d);return d};
+// ---------- pictures of gear: one for every piece of every set, trimmed in its rarity colour ----------
+const GBODY={hunter:['#9aa7b4','#5d6b7a','#6a4a30'],seeker:['#5f8a58','#3b5c3a','#7a5532'],scholar:['#5a6fc0','#38468a','#8a6a44']};
+// each shape: m main, d dark, w wood or leather, t rarity trim, g gem
+const GSHAPE={
+ hunter:{Head:'<path class="m" d="M14 42V30C14 16 22 9 32 9s18 7 18 21v12l-9 4V32H23v14z"/><path class="t" d="M29 9h6v24h-6z"/><path class="d" d="M23 33h18v4H23z"/>',
+  Chest:'<path class="m" d="M18 12l8 5h12l8-5 10 10-8 8-2-2v26H18V28l-2 2-8-8z"/><path class="t" d="M30 19h4v33h-4zM18 46h28v5H18z"/><circle class="g" cx="32" cy="30" r="4"/>',
+  Legs:'<path class="m" d="M17 10h30l4 46H38l-6-28-6 28H13z"/><path class="t" d="M17 10h30v6H17zM15 36h10v5H15zM39 36h10v5H39z"/>',
+  Feet:'<path class="m" d="M14 12h14v30l8 6v7H12V46zM38 12h14v30l6 6v7H38V42z"/><path class="t" d="M14 12h14v6H14zM38 12h14v6H38zM12 50h24v5H12zM38 50h20v5H38z"/>',
+  Hands:'<path class="m" d="M16 54V30l-6-8 5-4 6 7V12h6v14h2V9h6v17h2V12h6v16h2V17h6v27l-8 10z"/><path class="t" d="M16 46h29v8H16z"/>',
+  'Main hand':'<path class="m" d="M45 6l13 0 0 13-28 28-13-13z"/><path class="t" d="M12 30l22 22-5 5-22-22z"/><path class="w" d="M15 43l6 6-9 9-6-6z"/>',
+  'Off hand':'<circle class="m" cx="32" cy="32" r="24"/><circle class="d" cx="32" cy="32" r="15"/><circle class="t" cx="32" cy="32" r="7"/><path class="t" d="M30 8h4v8h-4zM30 48h4v8h-4zM8 30h8v4H8zM48 30h8v4h-8z"/>',
+  Cloak:'<path class="m" d="M20 10h24l12 46-9-5-7 7-8-8-8 8-7-7-9 5z"/><path class="t" d="M18 8h28l-3 9H21z"/><circle class="g" cx="32" cy="13" r="4"/>',
+  Necklace:'<path class="c" d="M12 8c0 20 10 28 20 28s20-8 20-28"/><path class="m" d="M26 34h12l-6 24z"/><path class="t" d="M24 31h16v7H24z"/>',
+  Ring:'<circle class="c" cx="32" cy="38" r="16"/><path class="t" d="M24 24l8-12 8 12-8 5z"/>'},
+ seeker:{Head:'<path class="m" d="M32 6C18 12 12 24 12 40l8 16h24l8-16C52 24 46 12 32 6z"/><path class="d" d="M32 20c-9 2-12 10-12 18l6 12h12l6-12c0-8-3-16-12-18z"/><path class="t" d="M20 52h24v5H20z"/>',
+  Chest:'<path class="m" d="M19 10l13 8 13-8 9 12-6 6v28H16V28l-6-6z"/><path class="w" d="M17 14l30 36-5 4-30-36zM16 44h32v6H16z"/><path class="t" d="M29 43h8v8h-8z"/>',
+  Legs:'<path class="m" d="M19 10h26l3 46H37l-5-30-5 30H16z"/><path class="w" d="M19 10h26v7H19z"/><path class="t" d="M17 40h11v4H17zM36 40h11v4H36z"/>',
+  Feet:'<path class="w" d="M16 14h12v30l10 6v6H14V44zM40 14h12v30l8 6v6H40V44z"/><path class="m" d="M14 14h16v9H14zM38 14h16v9H38z"/><path class="t" d="M16 30h12v4H16zM40 30h12v4H40z"/>',
+  Hands:'<path class="w" d="M18 54V32l-7-9 5-4 6 7V14h6v13h2V11h6v16h2V14h6v15h2V20h5v24l-8 10z"/><path class="m" d="M18 42h26v12H18z"/><path class="t" d="M18 42h26v4H18z"/>',
+  'Main hand':'<path class="b" d="M18 6C52 14 52 50 18 58"/><path class="s" d="M18 6v52"/><path class="t" d="M39 24h6v16h-6z"/><path class="s" d="M8 32h48"/><path class="m" d="M52 27l10 5-10 5z"/>',
+  'Off hand':'<path class="c" d="M24 14c0-10 16-10 16 0"/><path class="d" d="M18 16h28l-4 6H22zM20 50h24l4 7H16z"/><path class="g" d="M22 22h20l3 28H19z"/><path class="t" d="M30 22h4v28h-4z"/>',
+  Cloak:'<path class="m" d="M22 8h20l10 50-10-8-4 9-6-10-6 10-4-9-10 8z"/><path class="d" d="M26 12h12l3 30-9-6-9 6z"/><path class="t" d="M20 6h24v7H20z"/>',
+  Necklace:'<path class="c" d="M12 8c0 20 10 28 20 28s20-8 20-28"/><path class="m" d="M14 46q18-16 36 0-18 16-36 0z"/><circle class="g" cx="32" cy="46" r="6"/>',
+  Ring:'<circle class="c" cx="32" cy="36" r="18"/><path class="c" d="M19 24q13 12 26 0"/><circle class="g" cx="32" cy="18" r="6"/>'},
+ scholar:{Head:'<path class="t" d="M10 40q22-12 44 0v8q-22-12-44 0z"/><path class="m" d="M16 36l4-18 7 12 5-20 5 20 7-12 4 18q-16-7-32 0z"/><circle class="g" cx="32" cy="38" r="5"/>',
+  Chest:'<path class="m" d="M22 8h20l14 20-8 6-5-7 7 31H14l7-31-5 7-8-6z"/><path class="t" d="M28 8h8l-4 14zM30 22h4v36h-4zM20 32h24v5H20z"/>',
+  Legs:'<path class="m" d="M20 12h24l10 40H10z"/><path class="t" d="M20 12h24v7H20zM11 47h42v5H11z"/><path class="d" d="M24 19h4l-4 28h-6zM36 19h4l6 28h-6z"/>',
+  Feet:'<path class="w" d="M10 40h22v12H10zM36 40h22v12H36z"/><path class="c" d="M13 40q8-22 16 0M39 40q8-22 16 0M21 22v18M47 22v18"/><path class="t" d="M10 48h22v4H10zM36 48h22v4H36z"/>',
+  Hands:'<path class="m" d="M18 56V32l-6-10 5-3 6 8V14h6v12h2V11h6v15h2V14h6v15h2V21h5v22l-8 13z"/><path class="c" d="M18 38l24 6M18 46l24 6M42 36l-24 12"/>',
+  'Main hand':'<path class="w" d="M38 20l6 6-30 34-6-6z"/><circle class="g" cx="45" cy="18" r="10"/><path class="t" d="M32 16q2-12 16-12-10 4-9 9zM48 32q12-2 12-16-4 10-9 9z"/>',
+  'Off hand':'<path class="m" d="M12 12q10-6 20 2 10-8 20-2v40q-10-6-20 2-10-8-20-2z"/><path class="s" d="M18 22h8M18 30h8M38 22h8M38 30h8"/><path class="t" d="M30 14h4v40h-4z"/><circle class="g" cx="42" cy="42" r="4"/>',
+  Cloak:'<path class="m" d="M21 10h22q16 18 9 46H12Q5 28 21 10z"/><path class="t" d="M12 49h40v7H12zM22 8h20v8H22z"/><path class="d" d="M28 16h8l5 33H23z"/>',
+  Necklace:'<path class="c" d="M12 8c0 20 10 28 20 28s20-8 20-28"/><circle class="t" cx="32" cy="46" r="13"/><circle class="g" cx="32" cy="46" r="7"/>',
+  Ring:'<circle class="c" cx="32" cy="40" r="15"/><path class="t" d="M22 16h20v14H22z"/><circle class="g" cx="32" cy="23" r="5"/>'}};
+let gid=0;
+function gearPic(i,size){const[m,d,w]=GBODY[i.set],q=QC[i.q],id='gp'+(++gid),t=i.q===7?'url(#'+id+')':q,g=i.q>=3?q:'#dfe6ee';
+ const css={m:'fill:'+m,d:'fill:'+d,w:'fill:'+w,t:'fill:'+t,g:'fill:'+g,c:'fill:none;stroke:'+t+';stroke-width:5',b:'fill:none;stroke:'+w+';stroke-width:6',s:'fill:none;stroke:#2a2a30;stroke-width:2'};
+ const shape=GSHAPE[i.set][base(i.slot)].replace(/class="(\w)" d="/g,(a,k)=>'style="'+css[k]+'" d="').replace(/class="(\w)" /g,(a,k)=>'style="'+css[k]+'" ');
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;pointer-events:none;stroke:#1c1a22;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round'+(i.q>=4?';filter:drop-shadow(0 0 3px '+q+')':'')+'">'
+ +(i.q===7?'<defs><linearGradient id="'+id+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#7a8cf5"/><stop offset=".5" stop-color="#8a4fe8"/><stop offset="1" stop-color="#12c393"/></linearGradient></defs>':'')
+ +shape+(i.u?'<path style="fill:#ffd54a" d="M52 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/>':'')+'</svg>'}
+function gearCard(box,i){const d=line(box,'','gcard');d.innerHTML=gearPic(i,76);const t=line(d,'');line(t,gname(i),'gn');return t}
+// ---------- pictures for skills ----------
+const SKIC={hit:'M30 4h6v6L18 28l-6-6zM9 21l10 10M12 28l-7 7',exec:'M20 5c-9 0-14 6-14 13 0 5 3 7 5 9v6h18v-6c2-2 5-4 5-9 0-7-5-13-14-13zM13 18h4M23 18h4M17 33v-5M23 33v-5',dot:'M20 4c6 9 11 14 11 20a11 11 0 0 1-22 0c0-6 5-11 11-20z',buff:'M20 5l12 13h-7v17H15V18H8z',vuln:'M20 4v32M6 12l28 16M6 28l28-16',track:'M12 17a3 4 0 1 0 0 .1M28 17a3 4 0 1 0 0 .1M20 11a3 4 0 1 0 0 .1M20 22c-7 0-11 10-5 12l5-2 5 2c6-2 2-12-5-12z',harvest:'M14 6h12l-4 7c10 4 12 22 6 22H12C6 35 8 17 18 13z',xp:'M20 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z'};
+const skPic=id=>'<span class="skic" style="background:'+SK[id][6]+'"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="'+SKIC[SK[id][2]]+'"/></svg></span>';
 function drawGear(mat){
  const craft=S.gview==='craft';el('gwear').hidden=craft;el('gcraft').hidden=!craft;
  const V=el('gsw');V.textContent='';[['wear','Equipment'],['craft','Supplies']].forEach(([k,n])=>btn(V,n,()=>S.gview=k,(craft?'craft':'wear')===k?'on':''));
@@ -618,12 +663,12 @@ function drawGear(mat){
  el('gtotal').textContent=bits.length?bits.join(', '):'Nothing equipped yet. Beasts drop gear when you slay them.';
  const G2=el('slots');G2.innerHTML=BODY;
  SLOTS.forEach(k=>{const i=S.equip[k],b=document.createElement('button'),up=S.spare.some(x=>x.slot===base(k)&&better(x,i));
-  b.className='slot'+(i?' has b'+i.q:'')+(pickSlot===k?' sel':'')+(up?' dot':'');b.style.gridArea=AREA[k];b.setAttribute('aria-label',k+': '+(i?gname(i):'empty'));b.innerHTML=icon(k)+'<small>'+(k.startsWith('Ring')?'Ring':k)+(i&&i.up?' +'+i.up:'')+'</small>';b.onclick=()=>{pickSlot=pickSlot===k?null:k;draw(true)};G2.append(b)});
+  b.className='slot'+(i?' has b'+i.q:'')+(pickSlot===k?' sel':'')+(up?' dot':'');b.style.gridArea=AREA[k];b.setAttribute('aria-label',k+': '+(i?gname(i):'empty'));b.innerHTML=(i?gearPic(i,42):icon(k))+'<small>'+(k.startsWith('Ring')?'Ring':k)+(i&&i.up?' +'+i.up:'')+'</small>';b.onclick=()=>{pickSlot=pickSlot===k?null:k;draw(true)};G2.append(b)});
  const P=el('slotinfo'),i=pickSlot&&S.equip[pickSlot];P.textContent='';P.hidden=!pickSlot;
- if(pickSlot){const h=document.createElement('b');h.textContent=i?gname(i):pickSlot+': empty';P.append(h);
-  if(i){const set=SETS[i.set],n=setCount(i.set),next=AT.find(a=>a>n);line(P,gtext(i));line(P,set.n+' set, '+n+' worn'+(next?'. Next bonus at '+next:'. All bonuses active'),'m');
+ if(pickSlot){if(i)gearCard(P,i);else line(P,pickSlot+': empty','gn');
+  if(i){const set=SETS[i.set],n=setCount(i.set),next=AT.find(a=>a>n);line(P.firstChild.lastChild,gtext(i));line(P,set.n+' set, '+n+' worn'+(next?'. Next bonus at '+next:'. All bonuses active'),'m');
    const row=line(P,'','res'),c=cost(40*(i.q+1)*(i.up+1)*(i.g+1));const o=upOre(i);if(i.up<upMax())btn(row,'Upgrade ('+(o?o.k+' '+rname('mine',o.n):c+' materials')+')',()=>{if(o){if(stock('mine',o.n)<o.k)return;addRes('mine',o.n,-o.k)}else{if(material()<c)return;spend(c)}i.up++;progress('craft');if(isProf('Smith'))levels(()=>{S.px+=Math.round(c*3/(S.grade+1))})},'',o?stock('mine',o.n)<o.k:mat<c);if(isProf('Smith')&&PL()>=5&&i.q>=2&&!i.u)btn(row,'Reroll bonuses ('+rerollCost(i)+' materials)',()=>reroll(i),'',mat<rerollCost(i));btn(row,'Unequip',()=>{S.spare.push(i);delete S.equip[pickSlot]})}
-  S.spare.filter(x=>x.slot===base(pickSlot)).sort((a,b)=>b.q-a.q||gval(b)-gval(a)).slice(0,3).forEach(x=>{btn(P,'Equip '+gname(x),()=>equip(x,pickSlot),'pick');const d=line(P.lastChild,gtext(x),'rw')})}
+  S.spare.filter(x=>x.slot===base(pickSlot)).sort((a,b)=>b.q-a.q||gval(b)-gval(a)).slice(0,3).forEach(x=>{btn(P,'Equip '+gname(x),()=>equip(x,pickSlot),'pick gpick');const d=line(P.lastChild,gtext(x),'rw');P.lastChild.insertAdjacentHTML('afterbegin',gearPic(x,44))})}
  const A=el('gacts');A.textContent='';
  if(SLOTS.some(k=>S.spare.some(x=>x.slot===base(k)&&better(x,S.equip[k]))))btn(A,'Equip best gear',equipBest,'go');
  const junk=S.spare.filter(x=>x.q<3&&!better(x,S.equip[freeSlot(x)||x.slot]));
@@ -1480,10 +1525,10 @@ function drawSkills(){
    S.skillPick.forEach(o=>{const have=S.skills[o.id];btn(C,RARE[o.q]+' '+SK[o.id][0]+(have!==undefined?' (upgrade from '+RARE[have]+')':' (new)'),()=>{if(earnedPicks()<=S.skillTaken)return;learn(o.id,o.q);S.skillTaken++;S.skillPick=null;say('Skill learned: '+RARE[o.q]+' '+SK[o.id][0])},'pick');const d=document.createElement('span');d.className='rw';d.textContent=skText(o.id,o.q).replace(/^./,c=>c.toUpperCase())+'. Recharge '+skCd(o.id,o.q)+'s.'+(o.pc?' ('+o.pc+'% chance)':'');C.lastChild.append(d)})}}
  if(S.tab!=='hero')return;
  const k2=JSON.stringify([S.skills,S.load,S.style,boost('bt'),CL()]);if(k2===ksig)return;ksig=k2;const B=el('skillbook');B.textContent='';
- const st=document.createElement('div');st.textContent='Fighting style: '+(S.style||'not chosen');B.append(st);
- const lo=loadout(),info=document.createElement('div');info.className='m';info.textContent=lo.length+' of 4 skill slots used. Next skill choice at combat level '+(MILE.find(x=>x>CL())||30+12*(Math.floor(Math.max(0,CL()-30)/12)+1))+'.';B.append(info);
- Object.entries(S.skills).sort((a,b)=>b[1]-a[1]).forEach(([id,q])=>{const d=document.createElement('div');d.className='hist';const n=document.createElement('b');n.textContent=RARE[q]+' '+SK[id][0];const v=document.createElement('div');v.className='m';v.textContent=(usable(id)?'':SK[id][1]+' only. ')+skText(id,q).replace(/^./,c=>c.toUpperCase())+'. Recharge '+skCd(id,q)+'s.';d.append(n,v);
-  if(usable(id)){const on=lo.includes(id);btn(d,on?'Unequip':'Equip',()=>{if(on)S.load=S.load.filter(x=>x!==id);else{const others=S.load.filter(x=>x!==id&&S.skills[x]!==undefined&&!usable(x));S.load=[...lo.slice(1-slots()),id,...others]}},on?'on':'')}B.append(d)});
+ const lo=loadout(),head=line(B,'','skhead');line(head,(S.style||'No')+' fighter','gn');line(head,'Next new skill at combat level '+(MILE.find(x=>x>CL())||30+12*(Math.floor(Math.max(0,CL()-30)/12)+1)),'m');
+ line(B,'Equipped '+lo.length+' of '+slots(),'m');const bar=line(B,'','skbar');for(let n=0;n<slots();n++){const id=lo[n],c=line(bar,'','skslot'+(id?' on':''));if(id){c.innerHTML=skPic(id);line(c,SK[id][0])}else line(c,'Empty','m')}
+ Object.entries(S.skills).sort((a,b)=>lo.includes(b[0])-lo.includes(a[0])||b[1]-a[1]).forEach(([id,q])=>{const on=lo.includes(id),d=line(B,'','skcard'+(on?' on':''));d.style.borderLeftColor=QC[q];d.innerHTML=skPic(id);const t=line(d,'','skbody');line(t,RARE[q]+' '+SK[id][0],'gn');line(t,(usable(id)?'':SK[id][1]+' only. ')+skText(id,q).replace(/^./,c=>c.toUpperCase())+'.','m');
+  const f=line(t,'','skfoot');line(f,'Recharge '+skCd(id,q)+'s','chip');if(usable(id))btn(f,on?'Unequip':'Equip',()=>{if(on)S.load=S.load.filter(x=>x!==id);else{const others=S.load.filter(x=>x!==id&&S.skills[x]!==undefined&&!usable(x));S.load=[...lo.slice(1-slots()),id,...others]}},on?'on':'')});
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 el('reset').onclick=function(){if(this.dataset.sure){S=fresh();S.hx=0;jsig=dsig=gsig=rsig2=lsig=usig=lsig2=hsig='';evShown='';asig='';xsig='';tsig='';rsig='';qsig='';csig='';ksig='';FX.foe=null;delete el('bounty').dataset.k;save();draw(true);this.dataset.sure='';this.textContent='Start a new life'}else{this.dataset.sure=1;this.textContent='Tap again to erase your save'}};
@@ -1497,8 +1542,8 @@ const NODE_LV=[1,15,30,45,60,75,90],NODE_XP=[10,25,40,65,100,140,200];
 const GXP=[0,0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*Math.pow(2,l/7));GXP.push(Math.floor(p/4))}}
 const glv=k=>{const x=S.gx[k]||0;let a=1;while(a<99&&x>=GXP[a+1])a++;return a};
 const perk=k=>glv(k)>1?JOBS[k].per*glv(k)/100:0;
-function gatherTick(){if(S.hunting||timed()){S.job=null;return}if(++S.jt<6)return;S.jt=0;const{s,n}=S.job,before=glv(s);
- S.gx[s]=(S.gx[s]||0)+Math.round(NODE_XP[n]*(1+uni('gather')));addRes(s,n,1);quest('gather');gainTp(1);
+function gatherTick(){if(++S.jt<campNow()[1])return;S.jt=0;const{s,n}=S.job,before=glv(s);
+ S.gx[s]=(S.gx[s]||0)+Math.round(NODE_XP[n]*(1+uni('gather')));const got=Math.random()<campNow()[2]?2:1;addRes(s,n,got);quest('gather');if(Math.random()<.2)gainTp(1);
  if(S.prof)levels(()=>S.px+=2+n*2);
  if(Math.random()<1/250){const v=60*(n+1)*(S.grade+1);addMat(v);say('Lucky find while '+JOBS[s].n.toLowerCase()+': a gem worth '+v+' materials')}
  if(glv(s)>before){say(JOBS[s].n+' level '+glv(s));JOBS[s].nodes.forEach((x,i)=>{if(NODE_LV[i]===glv(s))say('Unlocked: '+x)})}}
@@ -1507,8 +1552,38 @@ function drawGather(){if(S.tab!=='gather')return;const sig=JSON.stringify([S.job
  Object.entries(JOBS).forEach(([k,j])=>{const l=glv(k),d=document.createElement('div');d.className='box';const h=document.createElement('b');h.textContent=j.n+' '+l;d.append(h);
   const bar=document.createElement('div');bar.className='bar';const f=document.createElement('i');f.style.width=(l<99?100*((S.gx[k]||0)-GXP[l])/(GXP[l+1]-GXP[l]):100)+'%';bar.append(f);d.append(bar);
   line(d,'+'+(100*perk(k)).toFixed(1)+'% '+j.perk,'m');
-  const row=line(d,'','res');j.nodes.forEach((x,i)=>{if(l>=NODE_LV[i]){const on=S.job&&S.job.s===k&&S.job.n===i;btn(row,x+' '+stock(k,i)+(on?' (working)':''),()=>{if(on)S.job=null;else{catchUp();S.job={s:k,n:i};S.jt=0;S.t=Date.now();S.hunting=false;S.foe=null;setTimeout(()=>el('jobview').scrollIntoView({behavior:'smooth',block:'nearest'}),60)}},on?'on':'')}});
+  const row=line(d,'','res');j.nodes.forEach((x,i)=>{if(l>=NODE_LV[i]){const on=S.job&&S.job.s===k&&S.job.n===i;btn(row,x+' '+stock(k,i)+(on?' (working)':''),()=>{if(on)S.job=null;else{S.job={s:k,n:i};S.jt=0}},on?'on':'')}});
   const nx=NODE_LV.findIndex(v=>v>l);if(nx>0)line(d,j.nodes[nx]+' at level '+NODE_LV[nx],'m');B.append(d)})}
+// ---------- the camp: Wren, the hunter you found, gathers while you fight ----------
+const STORY=[['Someone in the trees','You are tracking a beast when you hear someone calling from under a fallen tree.','Go and look'],
+ ['A stranger','A woman, about your age, is pinned there with a badly hurt leg. \u201cI thought the next thing to find me would have teeth,\u201d she says.','Lift the tree'],
+ ['By the fire','You carry her to dry ground, bind the leg and build a fire. For three nights you keep watch. On the fourth she sits up. \u201cMy name is Wren.\u201d','Keep listening'],
+ ['A deal','\u201cI can\u2019t fight on this leg, but I know ore, plants and fish. You keep the beasts off this camp, and I\u2019ll keep you supplied.\u201d','Make camp']];
+// [name, seconds per find, chance of two, materials, of each resource, what Wren says]
+const CAMP=[['Campfire',12,0,0,0,'\u201cIt\u2019s not much. It\u2019s warm.\u201d'],['Tent',10,0,500,25,'\u201cA roof. I\u2019d forgotten how well you sleep under one.\u201d'],['Drying racks',8,.1,2000,80,'\u201cMy leg held all day. Don\u2019t make a fuss.\u201d'],['Storehouse',7,.2,6000,200,'\u201cI lost my last camp. I won\u2019t lose this one.\u201d'],['Lodge',6,.3,15000,400,'\u201cI could walk out of here now. I\u2019m choosing not to.\u201d']];
+const campNow=()=>CAMP[(S.campLv||1)-1];
+const resTotal=k=>(S.res[k]||[]).reduce((a,b)=>a+b,0);
+const campCost=x=>cost(x[3]);
+const campCan=x=>material()>=campCost(x)&&Object.keys(JOBS).every(k=>resTotal(k)>=x[4]);
+function campUp(){const x=CAMP[S.campLv];if(!x||!campCan(x))return;spend(campCost(x));for(const k in JOBS){let n=x[4];(S.res[k]||[]).forEach((have,i)=>{const t=Math.min(have,n);S.res[k][i]-=t;n-=t})}S.campLv++;say('Camp upgraded: '+x[0])}
+let story=0;
+function campStory(){const d=el('campdlg');if(S.camp||!S.name||!S.style||!(S.grade>=1||S.lives>0)||event()||timed()||document.querySelector('dialog[open]'))return;story=0;storyPage();d.showModal()}
+function storyPage(){const[h,t,b]=STORY[story],B=el('campb');el('camph').textContent=h;el('campt').textContent=t;B.textContent='';
+ btn(B,b,()=>{if(++story<STORY.length)return storyPage();el('campdlg').close();S.camp=1;S.campLv=1;if(!S.job){S.job={s:'mine',n:0};S.jt=0}S.hunting=true;S.newTab.gather=1},'go')}
+function campScene(l){const tree=x=>'<path d="M'+x+' 92l16-52 16 52z" fill="#2f6b45"/>';
+ return '<svg viewBox="0 0 320 140" role="img" aria-label="Your camp" style="width:100%;border-radius:8px;display:block"><rect width="320" height="140" fill="#24395c"/><circle cx="272" cy="26" r="11" fill="#f4ecc8"/>'+tree(4)+tree(30)+tree(284)+'<rect y="90" width="320" height="50" fill="#4a7a48"/>'
+ +(l>=5?'<path d="M40 96V62l42-26 42 26v34z" fill="#8a5a36"/><path d="M34 64l48-32 48 32" stroke="#5a3820" stroke-width="7" fill="none"/><rect x="72" y="70" width="18" height="26" fill="#3a2416"/><rect x="100" y="68" width="14" height="12" fill="#ffd36a"/>':l>=2?'<path d="M44 100l36-48 36 48z" fill="#c9a86a"/><path d="M80 100l-10 0 10-28 10 28z" fill="#5a4428"/>':'<rect x="52" y="96" width="52" height="9" rx="4" fill="#b08a5a"/>')
+ +(l>=3?'<g stroke="#8a5a36" stroke-width="4"><path d="M222 104V72M262 104V72M218 76h48"/></g><g fill="#d8b060"><path d="M230 78l4 14 4-14zM244 78l4 18 4-18z"/></g>':'')
+ +(l>=4?'<rect x="272" y="86" width="30" height="24" fill="#8a5a36"/><path d="M272 98h30M287 86v24" stroke="#5a3820" stroke-width="3"/>':'')
+ +'<path d="M148 114l32 6M180 114l-32 6" stroke="#6a4428" stroke-width="6" stroke-linecap="round"/><path d="M164 88q16 16 8 26h-16q-8-10 8-26z" fill="#ff9a3a"><animate attributeName="opacity" values="1;.75;1" dur=".7s" repeatCount="indefinite"/></path><path d="M164 100q8 8 3 14h-6q-5-6 3-14z" fill="#ffe27a"/>'
+ +'<g transform="translate(200 82)"><path d="M-9 12q9-6 18 0l5 24h-28z" fill="#7a4a8a"/><circle cy="3" r="9" fill="#e8b890"/><path d="M-10 4q0-15 10-13t10 12l-4-6-12 1z" fill="#8a3a1a"/><circle cx="-3" cy="4" r="1.3" fill="#222"/>'+(l<5?'<path d="M6 36h14" stroke="#e8e0d0" stroke-width="5" stroke-linecap="round"/>':'')+'</g></svg>'}
+let cpsig='';
+function drawCamp(){campStory();if(!S.camp||S.tab!=='gather')return;const l=S.campLv,now=campNow(),nx=CAMP[l],sig=JSON.stringify([l,!!nx&&campCan(nx),nx&&Object.keys(JOBS).map(resTotal),S.job]);
+ if(sig!==cpsig){cpsig=sig;const B=el('campbox');B.innerHTML=campScene(l);line(B,now[0]+', camp level '+l+' of 5');line(B,'Wren: '+now[5],'m');
+  line(B,S.job?'Collecting '+JOBS[S.job.s].nodes[S.job.n]+', one every '+now[1]+'s'+(now[2]?', sometimes two':''):'Wren is resting. Pick something for her below.','m');
+  const bar=line(B,'','bar');bar.innerHTML='<i id="wbar"></i>';
+  if(nx){line(B,'Next: '+nx[0]+'. She collects every '+nx[1]+'s'+(nx[2]?' with a '+Math.round(nx[2]*100)+'% chance of two':'')+'.');line(B,'Needs '+campCost(nx)+' materials, and '+nx[4]+' each of ore, plants and fish (you have '+Object.keys(JOBS).map(resTotal).join(', ')+').','m');btn(B,'Build '+nx[0],campUp,'go',!campCan(nx))}}
+ const f=el('wbar');if(f)f.style.width=S.job?Math.min(100,100*S.jt/now[1])+'%':'0'}
 // ---- dungeons: five rooms and a boss ----
 const DUNGEONS=[[2,'The Sunken Crypt'],[3,'Thornwood Hollow'],[4,'The Ember Forge'],[5,'Crystal Depths'],[6,'The Void Spire'],[7,'The Drowned Palace'],[8,'Throne of the First God']];
 const DIFF=['Normal','Heroic','Nightmare'],DCOST=[1,1.5,2.5],DSECS=[1.45,2.2,2.5],DHURT=[.42,.65,.8],DMAT=[1,1.6,2.5],DUNI=[.02,.05,.12],ROOM_SECS=[28,32,37,42,75],DBURST=[.0045,.005,.006];
@@ -1527,7 +1602,7 @@ function room(){const d=S.delve,boss=d.room===5,f=d.diff,keys=Object.keys(MODS),
  const p=power()/(S.tonic>0?1.5:1)/buffDmg()*(1+dbl()),lvl=d.z<8?TH[d.z]+10:600,weak=Math.max(.72,1-.07*(S.dfail[d.z+':'+f]||0));
  const full=Math.round(Math.max(foePow(lvl)*30,p*1.2*ROOM_SECS[d.room-1]*DSECS[f]*(1+DBURST[f]*burst()))*weak*(mods.includes('hasty')?.75:1));
  Object.assign(d,{full,hp:full,mods,time:boss?100:mods.includes('hasty')?40:60,used:-1,choice:0,stun:0,q:boss?4:Math.min(3,d.room-1),c:(d.z*7+d.room*3)%40});S.foe=null;S.dot=null}
-function enter(z){const f=Math.min(dfsel,dbest(z),2),k=dcost(z,f);if(timed()||material()<k||!dkeys())return;spend(k);if(S.keys===keyMax())S.keyT=Date.now();S.keys--;S.job=null;S.delve={z,diff:f,room:1,life:100,edge:0,loot:0};room();S.hunting=true;S.zone=Math.min(z,S.grade);S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
+function enter(z){const f=Math.min(dfsel,dbest(z),2),k=dcost(z,f);if(timed()||material()<k||!dkeys())return;spend(k);if(S.keys===keyMax())S.keyT=Date.now();S.keys--;S.delve={z,diff:f,room:1,life:100,edge:0,loot:0};room();S.hunting=true;S.zone=Math.min(z,S.grade);S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
 function delveFail(why){const d=S.delve,k=d.z+':'+d.diff;S.dfail[k]=(S.dfail[k]||0)+1;S.delve=null;const name=DUNGEONS.find(x=>x[0]===d.z)[1];
  S.result={scene:name,label:name+' ('+DIFF[d.diff]+') failed in room '+d.room,got:why+' You learned its ways, so it will be a little weaker next time.',rare:false};say(why);spawn()}
 // one second of a dungeon fight
@@ -1690,9 +1765,9 @@ function drawGoals(){if(S.tab!=='journal')return;const data=GOALS.map(([id,n,val
  const P=el('pets');P.textContent='';line(P,petCount()+' of 40 pets found (+'+petCount()+'% experience). Any kill can drop that beast\u2019s pet; rarer beasts drop it more often.','m');
  const row=line(P,'','res');Object.keys(S.pets).map(Number).forEach(c=>btn(row,CREATURES[c][0]+(S.pet===c?' (following)':''),()=>S.pet=S.pet===c?null:c,S.pet===c?'on':''))}
 // ---- rebirth ----
-const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
+const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
 let rsig2='',sure=false;
-function rebirth(){if(S.grade<3)return;const gain=SOULS[S.grade],keep=Object.fromEntries(KEEP.map(k=>[k,S[k]]));S=Object.assign(fresh(),keep);S.souls+=gain;S.lives++;S.hx=0;S.tab='hunt';evShown='';asig=xsig=tsig=rsig=qsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;say('Reborn with '+S.souls+' soul power')}
+function rebirth(){if(S.grade<3)return;const gain=SOULS[S.grade],keep=Object.fromEntries(KEEP.map(k=>[k,S[k]]));S=Object.assign(fresh(),keep);S.souls+=gain;S.lives++;S.hx=0;S.tab='hunt';evShown='';asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;say('Reborn with '+S.souls+' soul power')}
 function drawRebirth(){const open=S.grade>=3||S.souls>0;el('rwrap').hidden=!open;if(!open||S.tab!=='hero')return;const sig=JSON.stringify([S.grade,S.souls,sure]);if(sig===rsig2)return;rsig2=sig;const B=el('rebirth');B.textContent='';
  line(B,'Soul power '+S.souls+': +'+2*S.souls+'% damage and experience.');
  if(S.grade<3){line(B,'Reach D-grade again to be reborn once more.','m');return}
@@ -1731,7 +1806,7 @@ const raidName=l=>NAMES[l.n]+' the '+CREATURES[l.c][0];
 const uniChance=l=>Math.min(.9,UNI_PC[l.tier]*(1+.25*(l.q-2)));
 const raidXp=l=>Math.round(24*(l.lvl+CL()/4+2)*RAID_XP[l.tier]*(1+.3*(l.q-2))*(1+wis())*legacyXp());
 function fight(){const l=S.lurk;if(!l||timed())return;const p=power()/(S.tonic>0?1.5:1)/buffDmg(),full=Math.round(p*1.2*RAID_SECS[l.tier]*(1+.12*(l.q-2))*(1+.0065*burst()));
- S.job=null;S.raid={...l,full,hp:full,time:60,used:-1};S.lurk=null;S.foe=null;S.hunting=true;S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
+ S.raid={...l,full,hp:full,time:60,used:-1};S.lurk=null;S.foe=null;S.hunting=true;S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
 function unique(q){const all=Object.keys(UNI).filter(x=>!SHOPU.includes(x)),fresh2=all.filter(x=>!S.found[x]),pool=fresh2.length&&Math.random()<.7?fresh2:all,u=pool[Math.floor(Math.random()*pool.length)],[,slot,set]=UNI[u];
  const it={id:S.nid++,u,slot,set,q,g:S.grade,up:0,aff:UNI[u][3].slice()};S.found[u]=1;addGear(it);say('Unique found: '+UNI[u][0]);return gname(it)}
 function settleRaid(){const r=S.raid;if(r.hp>0)return;S.raid=null;const x=raidXp(r),m=RAID_MAT[r.tier]*(S.grade+1)*(S.grade+1);S.cx+=x;addMat(m);S.raids++;gainTp(150*(r.tier+1));
@@ -1837,7 +1912,7 @@ function drawJob(c,job,P,t){
 }
 const jobP=()=>((S.jt+Math.max(0,Date.now()-S.t)/1000)/6)%1;
 let lastXp=null,pop=null;
-function drawJobView(){const cv=el('jobview');cv.hidden=!S.job;if(!S.job){lastXp=null;pop=null;return}const c=ctx(cv,340,200);if(!c)return;
+function drawJobView(){const cv=el('jobview');cv.hidden=true;return;const c=ctx(cv,340,200);if(!c)return;
  const{s,n}=S.job,P=jobP(),t=FX.t,name=JOBS[s].nodes[n],xp=S.gx[s]||0;
  if(lastXp&&lastXp.s===s&&xp>lastXp.xp)pop={at:t,text:'+'+(xp-lastXp.xp)+' XP, +1 '+name+(s==='mine'?' ore':s==='fish'?' fish':'')};lastXp={s,xp};
  c.lineCap=c.lineJoin='round';drawJob(c,S.job,P,t);
@@ -1914,7 +1989,7 @@ function openSave(mode){const out=mode==='out',box=el('savetext'),go=el('savego'
    try{navigator.clipboard.writeText(box.value).then(done,manual)}catch(e){manual()}return}
   const d=readCode(box.value);if(!d){el('savemsg').textContent='That code did not load. The box holds '+box.value.length+' characters. Copy all of it again, or use Load from file.';delete go.dataset.sure;go.textContent='Load this save';return}
   if(S.name&&!go.dataset.sure){go.dataset.sure=1;go.textContent='Tap again to replace '+S.name+' with '+d.name;return}
-  S=Object.assign(fresh(),d);if(d.ob===undefined)S.vet=true;tipsig='';S.t=Date.now();evShown='';asig=xsig=tsig=rsig=qsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;lastXp=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);el('savedlg').close();scrollTo(0,0)};
+  S=Object.assign(fresh(),d);if(d.ob===undefined)S.vet=true;tipsig='';S.t=Date.now();evShown='';asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;lastXp=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);el('savedlg').close();scrollTo(0,0)};
  el('savedlg').showModal()}
 el('savefile').onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{el('savetext').value=rd.result;el('savetext').oninput();el('savego').click()};rd.readAsText(f)};
 el('exportbtn').onclick=()=>openSave('out');el('importbtn').onclick=()=>openSave('in');
@@ -2055,7 +2130,9 @@ function islandLook(){const d=new Date(Date.now()-216e5),part=d.getHours()<12?'d
  el('lookcss').textContent=THEMES[k]+'html{background:var(--bg)}body{background:transparent !important}body::before{content:"";position:fixed;inset:0;z-index:-1;background:'+(part==='day'?'linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 80%,var(--line)))':'radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--line) 45%,var(--bg)),var(--bg) 60%)')+'}';
  islandArt(el('isle'),k);const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 islandLook();setInterval(islandLook,30000);document.addEventListener('visibilitychange',islandLook);
-const NEWS=[[21,'24 December','Four professions',['Alchemist, Smith, Beast Tamer and Enchanter, each with its own job','See everything yours unlocks on the Hero tab','A specialisation opens at D-grade','If you already had a profession, you get one free new pick']],
+const NEWS=[[23,'24 December','Skills and gear, redrawn',['Skills are now cards with their own pictures','Every piece of gear has a picture, trimmed in its rarity colour']],
+[22,'24 December','Make camp',['At F-grade you find someone who needs help','Wren gathers for you at camp while you keep fighting','Upgrade the camp so she collects faster']],
+[21,'24 December','Four professions',['Alchemist, Smith, Beast Tamer and Enchanter, each with its own job','See everything yours unlocks on the Hero tab','A specialisation opens at D-grade','If you already had a profession, you get one free new pick']],
 [20,'24 December','A gentler start',['New players now meet the game one step at a time','A short tip pops up the first time something new appears','Fight screens show the basics, with the rest behind Details','If you were already playing, everything is still there']],
 [19,'24 December','A workbench for your supplies',['Crafting now has a shelf with a picture for every item','Your materials are shown at the top','Tap an item to make or use it']],
 [18,'24 December','A new look for fights',['Your hunter, every beast and the island bosses have been redrawn','Your gear shows in more detail','Damage now lands with the blow','Bosses get an entrance and a bigger finish']],
