@@ -45,7 +45,7 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 - They need Node 22 or later. `playthrough.cjs` runs the real Worker against a temporary database, so nothing live is touched.
 - Both switch the Christmas gift off by changing its end date, because its full-screen window would cover the buttons.
 - A first-time tip (`#tip`) can also cover buttons. Clear it with `S.tips=[];el('tip').hidden=true`.
-- `midF()` in the page console jumps to a mid F-grade character. Outside the live site, Menu has a button for it.
+- `midF()` in the page console jumps to a mid F-grade character, and `jumpG(grade,true)` to a typical character on reaching a grade. Outside the live site, Menu has test shortcuts for both.
 
 ## How the code works
 
@@ -73,7 +73,7 @@ Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT
 - `KILLX` is the experience a beast is worth at each grade, so a higher number means faster levels. It is the main dial for pace.
 - `TPCAP` is the tutorial points each island area pays in full. After that they come at a tenth.
 - `QMAX` is the best gear rarity each grade can drop.
-- These were set by simulated players who hunt without stopping. Real players will be slower. If rewards change, check the pace again.
+- These were set by simulated players who hunt without stopping. In hours of non-stop play the island takes them about 20, and D, C, B, A and S about 60, 85, 130, 150 and 200. Real players will be slower. Enchanters came out clearly fastest. If rewards change, check the pace again.
 
 ## State on 25 December 2026
 
