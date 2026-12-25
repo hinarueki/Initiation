@@ -1,0 +1,71 @@
+# The Initiation: handover notes
+
+An idle RPG browser game with its own world and names. These notes let a new session pick the work up. Read them before changing anything. **This repository is public: never put keys, private links or personal details in it.**
+
+## Rules from the owner
+
+1. **Wait for the owner's go ahead before pushing to `main`.** Pushing makes a change live for every player within a couple of minutes. A go ahead covers only what was shown or asked for at that time. If a request itself says "go live with it", that counts.
+2. The owner works from a phone and is not a programmer. Write short, plain replies, with step-by-step instructions, and offer something to look at or try.
+3. Players' saves must survive every update. Never rename a saved field or change the save key without converting old saves.
+4. Keep screens calm. The most common complaint is "too busy". Put extra detail behind a tap, and fit new things into existing screens.
+5. Introduce new mechanics slowly to new players, with one short tip the first time.
+6. Long, slow progress is wanted, but with goals and choices along the way. Keep new rewards balanced.
+7. Do not reveal in the game, in update news or in notifications what tutorial points are for. Players find out at the end of the island.
+8. Combat style is chosen once at the start and cannot be changed. Skill choices never offer a skill the player already has, only an upgrade.
+9. Rarity order and colours: Common plain, Uncommon green, Rare blue, Epic purple, Legendary gold, Mythic red, Ancient brown, God a shifting pearl of blue, purple and green.
+10. The game is inspired by RuneScape, Skyrim, Melvor Idle and LitRPG novels. Keep every name, character and picture original.
+
+## What is here
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole game: styles, page and script in one file. No build step |
+| `worker/index.mjs`, `wrangler.jsonc` | Cloudflare Worker: notifications, feedback inbox, weekly world boss, player list. Uses a D1 database bound as `DB` |
+| `sw.js`, `manifest.webmanifest`, icons | Home screen app and notifications |
+| `tests/` | Automated checks (see below) |
+
+- Live game: https://hinarueki.github.io/Initiation/ (capital I), served by GitHub Pages from `main`.
+- Service: https://initiation.mmohinarueki.workers.dev, also deployed from `main` by Cloudflare.
+- The feedback inbox opens with a private link that only the owner has. The Worker stores just a hash of its key.
+
+## Making a change
+
+1. Edit `index.html`.
+2. Add an entry at the top of `const NEWS=[`: `[number,'25 December','Title',['point','point']],`. It needs all four parts, and the number goes up by one. This drives the "What's new" pop-up. Every five minutes the Worker checks for a higher number and notifies players, so skip the entry for changes players would not notice.
+3. Run the checks, and look at screenshots at phone size (390 wide).
+4. Show the owner a private version to try. It keeps its own separate save.
+5. After the go ahead, push to `main`, then confirm that the GitHub Pages and Cloudflare checks on the commit pass.
+
+## Checks
+
+    npm install playwright && npx playwright install chromium
+    node tests/screens.cjs       # opens every tab in several states. Expect "broken: 0"
+    node tests/playthrough.cjs   # plays from the start to a rebirth. Expect "errors []"
+
+- They need Node 22 or later. `playthrough.cjs` runs the real Worker against a temporary database, so nothing live is touched.
+- Both switch the Christmas gift off by changing its end date, because its full-screen window would cover the buttons.
+- A first-time tip (`#tip`) can also cover buttons. Clear it with `S.tips=[];el('tip').hidden=true`.
+- `midF()` in the page console jumps to a mid F-grade character. Outside the live site, Menu has a button for it.
+
+## How the code works
+
+- `S` is the whole save, kept in `localStorage` under `KEY`. `fresh()` holds the defaults and the stored save is laid over it, so a new field added to `fresh()` is safe for existing players.
+- `KEEP` lists what survives a rebirth. Anything not in it is reset.
+- `S.vet` marks players from before staged unlocks. They have everything opened already.
+- `tick()` runs once per second of play, including up to 24 hours away (48 with the bedroll). `draw()` updates the screen.
+- Most draw functions skip their work unless a signature string has changed. **When a screen starts depending on something new, add it to that signature**, or it will not update.
+- The script draws once before it finishes loading. A `const` or `let` that drawing needs must be declared above the `catchUp();draw(true);setInterval` line.
+- `btn(box,text,action,class,disabled)` makes a button that saves and redraws. `line(box,text,class)` adds text. `el(id)` finds an element. `say(text)` shows a short message.
+- Put new CSS before the first `</style>`. The second style block, `#lookcss`, is rewritten by the day and night themes.
+- `isLive()` is true only on the live site. Use it to keep test tools away from players.
+
+## Where things are in `index.html`
+
+Search for these: `AREAS` (Tutorial Island), `STEPS` and `TIPS` (staged unlocks and first-time tips), `jumpTo` (red dots), `ART2` (hunter, beast and boss drawings), `FX` (battle animation), `PROFS` (professions), `campStory` (Wren and the camp), `DUNGEONS`, `UNI` (unique gear), `GODS` and `bless` (god blessings), `DEPART` and `SHOP` (the two shops), `arrival` (the opening scene), `THEMES` (day and night looks), `christmas` (the gift scene).
+
+## State on 25 December 2026
+
+- Newest update: number 30, the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
+- Profession and recipe numbers are first guesses and have not been tuned from real play.
+- The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner.
+- Ideas raised but not agreed: more choices at each grade, showier combat moves.
