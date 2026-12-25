@@ -2,15 +2,26 @@ const {chromium}=require('playwright'),fs=require('fs'),{DatabaseSync}=require('
 (async()=>{const w=(await import('../worker/index.mjs')).default;
 const sql=new DatabaseSync(':memory:'),stmt=(q,a=[])=>({bind:(...x)=>stmt(q,x),first:async()=>sql.prepare(q).get(...a)??null,all:async()=>({results:sql.prepare(q).all(...a)}),run:async()=>sql.prepare(q).run(...a)});
 const env={DB:{prepare:q=>stmt(q),batch:async l=>{for(const s of l)await s.run()}}};
-const b=await chromium.launch(),ctx=await b.newContext({viewport:{width:390,height:780},serviceWorkers:'block'}),p=await ctx.newPage(),errs=[],shots=[];p.on('pageerror',e=>errs.push(e.message+' '+e.stack.split('\n').slice(1,5).join(' | ')));
-await ctx.route('https://hinarueki.github.io/**',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(__dirname+'/../index.html','utf8').replace('new Date(2027,0,7)','new Date(2020,0,7)')}));
-await ctx.route('https://initiation.mmohinarueki.workers.dev/**',async r=>{const q=r.request(),res=await w.fetch(new Request(q.url(),{method:q.method(),headers:{Origin:'https://hinarueki.github.io'},body:q.method()==='POST'?q.postData():undefined}),env);r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()})});
-const snap=async()=>{await p.waitForTimeout(500);shots.push((await p.screenshot({type:'jpeg'})).toString('base64'))};
+const b=await chromium.launch(),errs=[],shots=[],html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('new Date(2027,0,7)','new Date(2020,0,7)');
+// one part of the game in a browser of its own. The parts do not depend on each other, so they run at the same time
+const part=async(name,live,run)=>{const ctx=await b.newContext({viewport:{width:390,height:780},serviceWorkers:'block'}),p=await ctx.newPage(),lines=[],mine=[];p.on('pageerror',e=>errs.push(name+': '+e.message+' '+e.stack.split('\n').slice(1,5).join(' | ')));
+await ctx.route(/^https:\/\/(hinarueki\.github\.io|preview\.test)\//,r=>r.fulfill({contentType:'text/html',body:html}));
+await ctx.route('https://initiation.mmohinarueki.workers.dev/**',async r=>{if(!live)return r.abort();const q=r.request(),res=await w.fetch(new Request(q.url(),{method:q.method(),headers:{Origin:'https://hinarueki.github.io'},body:q.method()==='POST'?q.postData():undefined}),env);r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()})});
+const log=(...a)=>lines.push(a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')),snap=async()=>{await p.waitForTimeout(400);mine.push((await p.screenshot({type:'jpeg'})).toString('base64'))};
+// clicks through a story scene, taking the first answer when there is a choice, and says how many pages it had
+const through=async(skip)=>{let n=0;await p.waitForSelector('#talk button',{state:'visible',timeout:9000});while(n<60&&await p.evaluate(()=>!el('room').hidden&&!el('room').classList.contains('out')&&!!document.querySelector('#talk button'))){const go=p.locator('#talk button.go');await (await go.count()?go.first():p.locator('#talk button').first()).click({timeout:400}).catch(()=>{});n++;await p.waitForTimeout(20)}if(skip){await p.waitForTimeout(1500);await p.click('#roomx',{timeout:5000})}await p.waitForFunction(()=>el('room').hidden,null,{timeout:9000});return n};
+// answers grade-up choices waiting at the top of the screen
+const grow=async()=>{for(let i=0;i<12&&await p.evaluate(()=>event());i++){await p.evaluate(()=>{draw(true);el('ev').querySelector('button.pick').click()});await p.waitForTimeout(30);await p.evaluate(()=>{const f=el('fx');if(f)f.hidden=true;draw(true)});await p.waitForTimeout(60)}};
+// a character who has just reached the given grade, away from the live site
+const jump=g=>p.goto('https://preview.test/').then(()=>p.evaluate(g=>{midF();S.told=Object.fromEntries(TIPS.map(t=>[t[0],1]));S.tips=[];S.un=Object.fromEntries(STEPS.map(x=>[x[0],1]));Object.assign(S,{grade:g,zone:g,area:5,departed:true,tp:0,prof:'Smith',profv:1,path:'Slayer',evo:g-1,camp:1,campLv:1,hunting:false});while(race()<TH[g])levels(()=>{S.cx=Math.ceil(S.cx*1.05)+200;S.px=S.px*1.05+500});S.skillTaken=earnedPicks();S.result=null;draw(true)},g));
+try{await run({p,log,snap,through,grow,jump})}catch(e){errs.push(name+' stopped: '+e.message.slice(0,400))}
+await ctx.close();shots.push(...mine);console.log('== '+name+'\n'+lines.join('\n'))};
+const island=async({p,log,snap,through,grow})=>{
 await p.goto('https://hinarueki.github.io/Initiation/');await p.evaluate(()=>{localStorage.setItem('initiation9','{"name":"Old"}')});await p.reload();
-console.log('start note',(await p.textContent('#ev')).includes('starts again'));
+log('start note',(await p.textContent('#ev')).includes('starts again'));
 await p.click('#ev button');await p.click('#talk button');await p.fill('#talk input','Tester');await p.click('#talk button');await p.click('#talk button >> nth=0');await p.click('#talk button.go');await p.waitForTimeout(9000);
-console.log('news popup',await p.locator('#news').isVisible(),await p.evaluate(()=>[S.tab,S.area,S.style]+''));await snap();await p.evaluate(()=>el('quest').scrollIntoView());await snap();
-const log=await p.evaluate(()=>{const out=[];const strong=()=>{S.st.Damage=Math.max(S.st.Damage,4000*(S.grade+1));S.encT=1e9;S.lurkT=1e9};
+log('news popup',await p.locator('#news').isVisible(),await p.evaluate(()=>[S.tab,S.area,S.style]+''));await snap();await p.evaluate(()=>el('quest').scrollIntoView());await snap();
+const done=await p.evaluate(()=>{const out=[];const strong=()=>{S.st.Damage=Math.max(S.st.Damage,4000*(S.grade+1));S.encT=1e9;S.lurkT=1e9};
  for(let a=0;a<5;a++){strong();let k=0;S.enc=null;
 
   while(!tasksDone()&&k++<5000){const t=AREAS[S.area].t.find(([,n],i)=>(S.prog[i]||0)<n)[0];
@@ -20,14 +31,40 @@ const log=await p.evaluate(()=>{const out=[];const strong=()=>{S.st.Damage=Math.
   if(AREAS[a].up){let n=0;while(race()<cap()&&n++<3000){levels(()=>{S.cx=Math.ceil(S.cx*1.05)+200;S.px+=500})}}
   challenge();if(!S.boss){out.push('NO BOSS '+a);break}S.boss.hp=0;levels(settle);out.push('beat '+a+' -> area '+S.area+' grade '+S.grade)}
  return out});
-console.log(log);await p.waitForTimeout(1200);console.log('release shown',await p.locator('#freed').isVisible());await snap();await p.click('#freed button');await p.evaluate(()=>scrollTo(0,0));await p.evaluate(()=>el('map').scrollIntoView());await snap();
+done.forEach(x=>log(x));
+await snap();log('farewell pages',await through());await p.evaluate(()=>{scrollTo(0,0);S.result=null;draw(true)});await snap();
+log('shelves',await p.evaluate(()=>{const had=S.tp;S.tp=6e4;draw(true);const b=[...el('shop').querySelectorAll('.hist')].find(x=>x.textContent.includes('Endless whetstone')).querySelector('button');b.click();const ok=!!S.perks.whet&&S.tp===53000;S.tp=had;draw(true);return ok}));
+await p.evaluate(()=>[...el('shop').querySelectorAll('button')].pop().click());await p.evaluate(()=>[...el('shop').querySelectorAll('button')].pop().click());log('goodbye pages',await through(true),'departed',await p.evaluate(()=>S.departed&&S.tp===0&&S.gold>0));
+await grow();
 // world boss
 await p.evaluate(()=>{wbStart()});await p.waitForTimeout(700);await snap();await p.evaluate(()=>{for(let i=0;i<61;i++)tick();draw(true)});await p.waitForTimeout(900);
-await p.evaluate(()=>{S.tab='island';S.result=null;draw(true);el('wboss').scrollIntoView()});await p.waitForTimeout(900);await snap();console.log('board',await p.textContent('#wboss'));
-sql.prepare('UPDATE raid SET week=week-1').run();await p.evaluate(()=>wbSync());await p.waitForTimeout(500);await p.click('#wboss button:has-text("Claim")');console.log('claimed',await p.evaluate(()=>S.result.label+' | '+S.result.got));
+await p.evaluate(()=>{S.tab='island';S.result=null;draw(true);el('wboss').scrollIntoView()});await p.waitForTimeout(900);await snap();log('board',await p.textContent('#wboss'));
+sql.prepare('UPDATE raid SET week=week-1').run();await p.evaluate(()=>wbSync());await p.waitForTimeout(500);await p.click('#wboss button:has-text("Claim")');log('claimed',await p.evaluate(()=>S.result.label+' | '+S.result.got));
+};
+const worlds=(from,to,end)=>async o=>{const{p,log,snap,through,grow,jump}=o;await jump(from);await grow();
+// the six worlds: every chapter, every choice, every guardian
+for(let w=from;w<=to;w++){let pages=0;
+ for(let c=0;c<4;c++){await p.evaluate(()=>{S.st.Damage=1e6;S.encT=S.lurkT=1e9;S.enc=S.lurk=S.result=null;S.tab='island';if(S.grade<8)while(race()<cap())levels(()=>{S.cx=Math.ceil(S.cx*1.05)+200;S.px=S.px*1.05+500});draw(true);talk()});pages+=await through();
+  await p.evaluate(()=>{const q=tale(),ch=q.ch;for(const[k,n]of TALES[q.w].ch[ch][2])for(let i=0;i<n;i++)levels(()=>quest(k));draw(true)})}
+ const won=await p.evaluate(w=>{const out=[taleDone()];if(S.grade<8){startWorld();for(let i=0;i<200&&S.world;i++)tick()}S.lurk=null;S.enc=null;challenge();if(!S.boss)return'NO GUARDIAN '+w;const b=S.boss,name=bossName();
+  // it can be answered, it hurts when it is not, and it ends in a win
+  let right=0,hurt=0;b.full=b.hp=1e30;for(let i=0;i<50&&S.boss;i++){tick();if(b.mv&&b.mv.t<3){if(right<2){respond(answerFor(b,b.mv.k));right++}else{const l=b.life;bossLand(b);if(b.life<l)hurt++;b.life=100}}}
+  if(!S.boss)return'LOST '+name;b.hp=0;levels(settle);out.push(name,right,hurt,S.grade,S.wc[w]);FX.finale=0;return out},w);
+ await p.evaluate(()=>{FX.finale=0;draw(true)});log('world',w,'pages',pages,JSON.stringify(won),'ending',await through());await grow()}
+if(end)await end(o)};
+const god=async({p,log})=>{
+log('talents',await p.evaluate(()=>Object.keys(S.tal).length),'won',await p.evaluate(()=>S.won));
 // every tab, rarities, save round trip, rebirth
-console.log(await p.evaluate(()=>{for(const sl of SLOTS){const i=makeGear(sl,'hunter',5+Math.floor(Math.random()*3));addGear(i)}const c=[0,0,0,0,0,0,0,0];for(let i=0;i<300000;i++)c[rollOdds(GEAR_ODDS).q]++;
+log(await p.evaluate(()=>{for(const sl of SLOTS){const i=makeGear(sl,'hunter',5+Math.floor(Math.random()*3));addGear(i)}const c=[0,0,0,0,0,0,0,0];for(let i=0;i<300000;i++)c[rollOdds(GEAR_ODDS).q]++;
  for(const t of['island','hunt','gather','bounty','gear','hero','journal']){S.tab=t;draw(true)}S.tab='gear';S.gview='craft';draw(true);for(let q=5;q<8;q++){S.zone=S.grade;S.hunting=true;spawn(0);S.foe.q=q;S.tab='hunt';draw(true)}
- S.pick=null;S.skillTaken=0;draw(true);const n=readCode(saveCode());rebirth();return{rarity:c.map(x=>(x/3000).toFixed(3)).join(),import:!!n,rebirth:[S.grade,S.area,!!S.pid].join()}}));
-await p.waitForTimeout(800);console.log('errors',[...new Set(errs)]);
+ S.pick=null;S.skillTaken=0;draw(true);const n=readCode(saveCode()),before=[S.inv.arms,S.town].join();rebirth();return{kept:before===[S.inv.arms,S.town].join(),fresh:!S.wq&&!Object.keys(S.tal).length,rarity:c.map(x=>(x/3000).toFixed(3)).join(),import:!!n,rebirth:[S.grade,S.area,!!S.pid].join()}}));
+};
+const camp=async({p,log,snap,through,grow,jump})=>{await jump(5);await grow();await snap();
+// the camp grows, people arrive, and Wren has things to say
+const met=[];for(let l=2;l<=10;l++){await p.evaluate(l=>{S.campLv=l;S.tab='gather';S.result=null;draw(true)},l);for(let i=0;i<4&&await p.evaluate(()=>campCalls());i++){await p.evaluate(()=>[...el('campbox').querySelectorAll('button.go')][0].click());met.push(await through())}}
+log('camp scenes',met.length,await p.evaluate(()=>[Object.keys(S.folk).length,S.wren,S.town]+''));await snap();
+log('gold shop',await p.evaluate(()=>{S.gold=1e12;let n=0;for(const[id,,,price,buy,out]of SHOP().flatMap(x=>x[1]))if(!(out&&out())){levels(buy);n++}for(const d of DEALS)if(!(d[5]&&d[5]())){levels(d[4]);n++}S.tab='island';draw(true);return n}));
+};
+await Promise.all([part('island',true,island),part('worlds 3 to 5',false,worlds(3,5)),part('worlds 6 to 8',false,worlds(6,8,god)),part('camp and shop',false,camp)]);
+console.log('errors',[...new Set(errs)]);
 const q=await b.newPage({viewport:{width:1600,height:1580}});await q.setContent('<body style="margin:0;display:flex;flex-wrap:wrap;gap:10px">'+shots.map(s=>`<img width=390 src="data:image/jpeg;base64,${s}">`).join('')+'</body>');await q.screenshot({path:require('os').tmpdir()+'/playthrough.png'});await b.close()})();

@@ -40,7 +40,7 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 
     npm install playwright && npx playwright install chromium
     node tests/screens.cjs       # opens every tab in several states. Expect "broken: 0"
-    node tests/playthrough.cjs   # plays from the start to a rebirth. Expect "errors []"
+    node tests/playthrough.cjs   # plays from the start to a rebirth in four parts at once. Expect "errors []"
 
 - They need Node 22 or later. `playthrough.cjs` runs the real Worker against a temporary database, so nothing live is touched.
 - Both switch the Christmas gift off by changing its end date, because its full-screen window would cover the buttons.
@@ -57,15 +57,28 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 - The script draws once before it finishes loading. A `const` or `let` that drawing needs must be declared above the `catchUp();draw(true);setInterval` line.
 - `btn(box,text,action,class,disabled)` makes a button that saves and redraws. `line(box,text,class)` adds text. `el(id)` finds an element. `say(text)` shows a short message.
 - Put new CSS before the first `</style>`. The second style block, `#lookcss`, is rewritten by the day and night themes.
+- Full-screen story scenes go through `playScene({bg, cast, pages, pick, end})`. One that must not be missed is put in `S.scenes`, which is saved, and `runScenes()` plays it when nothing else is open.
+- A boss waits while a first-time tip is open, because the tip can cover the answer buttons.
 - `isLive()` is true only on the live site. Use it to keep test tools away from players.
 
 ## Where things are in `index.html`
 
 Search for these: `AREAS` (Tutorial Island), `STEPS` and `TIPS` (staged unlocks and first-time tips), `jumpTo` (red dots), `ART2` (hunter, beast and boss drawings), `FX` (battle animation), `PROFS` (professions), `campStory` (Wren and the camp), `DUNGEONS`, `UNI` (unique gear), `GODS` and `bless` (god blessings), `DEPART` and `SHOP` (the two shops), `arrival` (the opening scene), `THEMES` (day and night looks), `christmas` (the gift scene).
 
+Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT` and `bossTick` (what each boss does and how it is answered), `TAL` (a talent at each grade), `FOLK`, `WREN` and `CAMP` (the settlement and Wren's story), `INV` and `DEALS` (lasting works and daily deals in the gold shop), `farewell`, `goodbye` and `voyage` (leaving the island), `person` and `wardenArt` (drawing people).
+
+## Balance
+
+- `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
+- `KILLX` is the experience a beast is worth at each grade, so a higher number means faster levels. It is the main dial for pace.
+- `TPCAP` is the tutorial points each island area pays in full. After that they come at a tenth.
+- `QMAX` is the best gear rarity each grade can drop.
+- These were set by simulated players who hunt without stopping. Real players will be slower. If rewards change, check the pace again.
+
 ## State on 25 December 2026
 
-- Newest update: number 30, the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
+- Newest update: number 31, the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, and a full rebalance. Rebirth moved from D-grade to God grade.
+- Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner.
 - Ideas raised but not agreed: more choices at each grade, showier combat moves.
