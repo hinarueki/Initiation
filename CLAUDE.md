@@ -86,7 +86,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## State on 25 December 2026
 
-- Newest update: number 31, the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, a full rebalance, the grade-up scene, body marks, ultimates, strange beasts and 24 more skills. **Not live yet: it waits for the owner's go ahead.** Rebirth moved from D-grade to God grade.
+- Newest update: number 31, the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, a full rebalance, the grade-up scene, body marks, ultimates, strange beasts and 24 more skills. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner.
