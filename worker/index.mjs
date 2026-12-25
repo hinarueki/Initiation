@@ -16,7 +16,14 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, sent INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, at TEXT, kind TEXT, name TEXT, message TEXT, who TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS players (pid TEXT PRIMARY KEY, name TEXT, grade INTEGER, race INTEGER, combat INTEGER, kills INTEGER, bosses INTEGER, pets INTEGER, seen INTEGER, who TEXT)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS raid (week INTEGER, pid TEXT, name TEXT, dmg INTEGER, last INTEGER, who TEXT, PRIMARY KEY (week, pid))')
+    db.prepare('CREATE TABLE IF NOT EXISTS raid (week INTEGER, pid TEXT, name TEXT, dmg INTEGER, last INTEGER, who TEXT, PRIMARY KEY (week, pid))'),
+    // the hunter others meet and duel, the duel ladder, what each hunter has done today, messages between hunters, and the shared weekly goal
+    db.prepare('CREATE TABLE IF NOT EXISTS heroes (pid TEXT PRIMARY KEY, data TEXT, at INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS ladder (week INTEGER, pid TEXT, name TEXT, pts INTEGER, wins INTEGER, losses INTEGER, PRIMARY KEY (week, pid))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS daily (pid TEXT, day INTEGER, what TEXT, n INTEGER, PRIMARY KEY (pid, day, what))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS mail (id INTEGER PRIMARY KEY, dest TEXT, src TEXT, name TEXT, kind TEXT, x TEXT, at INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS tally (week INTEGER, pid TEXT, n INTEGER, at INTEGER, PRIMARY KEY (week, pid))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS goals (week INTEGER PRIMARY KEY, kind INTEGER, target INTEGER, people INTEGER, scale REAL)')
   ]);
 }
 const get = async (db, k) => (await db.prepare('SELECT v FROM meta WHERE k = ?').bind(k).first())?.v;
@@ -152,6 +159,7 @@ async function handle(request, env, ctx) {
 
   if (url.pathname === '/boss') return attack(request, db, data);
   if (url.pathname === '/players') return players(request, db, data);
+  if (url.pathname === '/social') return social(db, data);
 
   if (url.pathname === '/feedback') {
     const message = String(data?.message || '').trim(), name = String(data?.name || '').trim().slice(0, 30);
@@ -222,7 +230,11 @@ async function players(request, db, data) {
   const me = await sha(data.pid), now = Date.now();
   const name = String(data.name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 24);
   await db.prepare('DELETE FROM players WHERE seen < ?').bind(now - KEEP_DAYS * 864e5).run();
-  if (data.hide === true) await db.prepare('DELETE FROM players WHERE pid = ?').bind(me).run();
+  await db.prepare('DELETE FROM heroes WHERE at < ?').bind(now - KEEP_DAYS * 864e5).run();
+  if (data.hide === true) {
+    // hiding takes the hunter out of everything others can see
+    await db.batch([db.prepare('DELETE FROM players WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me), db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me)]);
+  }
   else if (name) {
     // a scrambled network address, only to stop one person filling the list
     const who = await sha('players' + (request.headers.get('CF-Connecting-IP') || ''));
@@ -236,9 +248,197 @@ async function players(request, db, data) {
     if (room) await db.prepare('INSERT INTO players (pid, name, grade, race, combat, kills, bosses, pets, seen, who) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET name = excluded.name, grade = excluded.grade, race = excluded.race, combat = excluded.combat, kills = excluded.kills, bosses = excluded.bosses, pets = excluded.pets, seen = excluded.seen')
       .bind(me, name, num(data.grade, 8), num(data.race, 600), 0, 0, 0, 0, now, who).run();
     if (room) await db.prepare('UPDATE players SET info = ? WHERE pid = ?').bind(JSON.stringify(pick(data)), me).run();
+    // written at most every five minutes, because the free database allows only so many writes a day
+    const hero = room && cleanHero(data.hero, name);
+    if (hero) await db.prepare('INSERT INTO heroes (pid, data, at) VALUES (?, ?, ?) ON CONFLICT(pid) DO UPDATE SET data = excluded.data, at = excluded.at WHERE heroes.at < excluded.at - 300000').bind(me, JSON.stringify(hero), now).run();
   }
-  const { results } = await db.prepare('SELECT pid, name, grade, info, seen FROM players ORDER BY seen DESC LIMIT 100').all();
-  return reply({ players: results.map(({ pid, seen, info, ...r }) => ({ ...r, ...JSON.parse(info || '{}'), online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) });
+  const { results } = await db.prepare('SELECT players.pid, name, grade, info, seen, heroes.at AS hero FROM players LEFT JOIN heroes ON heroes.pid = players.pid ORDER BY seen DESC LIMIT 100').all();
+  const champ = (await db.prepare('SELECT pid FROM ladder WHERE week = ? AND pts > 0 ORDER BY pts DESC, wins DESC, pid LIMIT 1').bind(weekOf(today()) - 1).first())?.pid;
+  const out = { players: results.map(({ pid, seen, info, hero, ...r }) => ({ ...r, ...JSON.parse(info || '{}'), id: pid, ready: !!hero, champ: pid === champ, online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) };
+  // only newer versions of the game ask for these
+  if (data.v >= 32) { out.goal = await weekly(db, me, data.tally); out.mail = await post(db, me, data.got); }
+  return reply(out);
+}
+
+// <arena> these lines stand in both index.html and worker/index.mjs, and tests/arena.cjs checks that they match
+// a stance beats one other: [name, the one it beats, how it is described]
+const STANCE = { bold: ['Bold', 'patient', 'boldly'], patient: ['Patient', 'guarded', 'patiently'], guarded: ['Guarded', 'bold', 'with their guard up'] };
+// the shared goal of the week, in turn: [what counts, what it is called, how much each hunter is good for in a week]
+const WEEKLY = [['kill', 'Slay beasts', 90000], ['rare', 'Slay Uncommon or better beasts', 25000], ['gather', 'Gather supplies at camp', 20000]], STEPS_AT = [.25, .6, 1];
+// two hunters strike in turn until one falls. Power is measured against each hunter's own level, so any two can meet.
+// a, b: the hunters. sa, sb: their stances. Each line of the log is [who, kind, id, rarity, harm, lucky, healed, life of a, life of b, what happened]
+function spar(a, b, sa, sb, seed) {
+  let n = seed >>> 0;
+  const rnd = () => { n = (n + 0x6D2B79F5) >>> 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const side = (h, foe, st, other) => {
+    const all = [...h.mk, ...h.ta], has = k => all.includes(k);
+    const life = Math.round(100 + 11 * Math.max(0, foe.g - h.g) + (foe.ul && !h.ul ? 12 : 0) + 1.5 * all.length);
+    return { h, has, st, life, full: life, atk: Math.pow(Math.min(1.6, Math.max(.5, h.w)), .4) * (STANCE[st][1] === other ? 1.08 : 1) * (1 + .03 * ['drake', 'sun', 'arms8', 'giant', 'burn'].filter(has).length), luck: .08 + .35 * Math.min(.75, Math.max(0, h.d)), turn: 0, sk: 0, uc: 0, up: 0, ward: 0, open: 0, spent: false };
+  };
+  const A = side(a, b, sa, sb), B = side(b, a, sb, sa), log = [];
+  if (A.has('ambush')) B.life = Math.round(B.life * .9);
+  if (B.has('ambush')) A.life = Math.round(A.life * .9);
+  const start = [A.life, B.life];
+  let who = (sa === 'bold' ? .15 : 0) + rnd() >= (sb === 'bold' ? .15 : 0) + .5 ? 0 : 1;
+  for (let beat = 0; beat < 80 && A.life > 0 && B.life > 0; beat++, who = 1 - who) {
+    const me = who ? B : A, foe = who ? A : B, h = me.h;
+    let kind = 'a', id = '', q = 0, dmg = 9, heal = 0, note = '';
+    me.turn++; me.uc += 18 + (me.has('restless') ? 6 : 0);
+    if (h.ul && me.uc >= 100) { kind = 'u'; id = h.ul; dmg = me.has('cataclysm') ? 38 : 31; me.uc = 0; }
+    else if (h.sk.length && me.turn % 2 === 0) {
+      const s = h.sk[me.sk++ % h.sk.length]; kind = 's'; id = s[0]; q = s[2]; dmg = 14 * (1 + .05 * q);
+      if (s[1] === 'g') { dmg *= .75; note = 'ward'; } else if (s[1] === 'b') { dmg *= .45; note = 'up'; } else if (s[1] === 'w') { dmg *= .8; note = 'open'; } else if (s[1] === 'h') { dmg *= .4; heal = 9 + q; }
+      if (me.has('echo') && rnd() < .2) { dmg *= 1.6; note = note || 'echo'; }
+    }
+    const lucky = rnd() < me.luck;
+    dmg *= me.atk * (.85 + .3 * rnd()) * (lucky ? 1.5 : 1) * (1 + Math.max(0, beat - 18) * .08);
+    if (me.up > 0 && note !== 'up') { dmg *= 1.5; me.up--; }
+    if (foe.open > 0 && note !== 'open') { dmg *= 1.25; foe.open--; }
+    if (me.has('finish') && foe.life < foe.full * .25) dmg *= 1.3;
+    if (foe.ward > 0) { dmg *= .5; foe.ward--; }
+    if (note === 'ward') me.ward = 1;
+    if (note === 'up') me.up = 2;
+    if (note === 'open') foe.open = 2;
+    dmg = Math.max(1, Math.round(dmg)); heal = Math.min(heal, me.full - me.life);
+    me.life += heal; foe.life -= dmg; foe.uc += 5;
+    if (foe.life <= 0 && foe.has('undying') && !foe.spent) { foe.spent = true; foe.life = 14; note = 'undying'; }
+    log.push([who, kind, id, q, dmg, lucky ? 1 : 0, heal, Math.max(0, A.life), Math.max(0, B.life), note]);
+  }
+  return { win: A.life > 0 && (B.life <= 0 || A.life / A.full >= B.life / B.full), full: [A.full, B.full], start, log };
+}
+// the house keeps a few duelists, so the ring is never empty
+const SHADES = [
+  { n: 'Old Bracken', g: 1, r: 18, st: 'Melee', p: 'Slayer', w: .85, d: .05, sn: 'bold', q: 1, sk: ['cleave:s:1', 'whirl:s:0'], ul: '', mk: [], ta: [] },
+  { n: 'Sister Veil', g: 2, r: 40, st: 'Mage', p: 'Seeker', w: .9, d: .1, sn: 'patient', q: 2, sk: ['fire:s:2', 'ice:w:1', 'mirror:g:1'], ul: '', mk: ['shade'], ta: ['ambush'] },
+  { n: 'Ninepence', g: 3, r: 120, st: 'Archer', p: 'Artisan', w: .85, d: .15, sn: 'guarded', q: 3, sk: ['shot:s:2', 'smoke:g:2', 'rain:s:2'], ul: 'flock', mk: ['gale', 'frost'], ta: ['ambush', 'echo'] },
+  { n: 'The Toll Keeper', g: 4, r: 260, st: 'Melee', p: 'Slayer', w: .9, d: .15, sn: 'guarded', q: 4, sk: ['quake:s:3', 'riposte:g:3', 'cleave:s:4', 'whirl:s:3'], ul: 'titan', mk: ['ember', 'horns', 'drake'], ta: ['ambush', 'finish', 'giant'] },
+  { n: 'Marrow and Lace', g: 6, r: 440, st: 'Archer', p: 'Seeker', w: 1.3, d: .5, sn: 'bold', q: 5, sk: ['pierce:s:4', 'venom:s:4', 'split:s:4', 'smoke:g:4', 'rain:s:4'], ul: 'eclipse', mk: ['shade', 'halo', 'raven', 'rime', 'owl'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin'] },
+  { n: 'The Pale Examiner', g: 7, r: 540, st: 'Mage', p: 'Artisan', w: 1.6, d: .6, sn: 'patient', q: 6, sk: ['meteor:s:5', 'chain:s:5', 'mirror:g:5', 'chaos:s:5', 'ice:w:5', 'fire:s:5'], ul: 'hole', mk: ['gale', 'frost', 'blades', 'bloom', 'wyrm', 'moon'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin', 'undying'] }
+].map((s, i) => ({ ...s, id: 'house' + i, e: s.g, pr: '', sk: s.sk.map(x => { const [id, k, q] = x.split(':'); return [id, k, +q]; }), wn: Array(13).fill(s.q), uq: {} }));
+// what a duel is worth on the ladder
+const duelPoints = (win, mine, theirs, again, house) => win ? again ? 3 : house ? 5 : 10 + 3 * Math.min(4, Math.max(-2, theirs - mine)) : again ? 0 : 2;
+// </arena>
+
+// a hunter as others will see it. Anything unknown is dropped, and anything impossible is refused
+const MARK_IDS = [['ember', 'gale', 'shade'], ['horns', 'halo', 'frost'], ['drake', 'raven', 'blades'], ['burn', 'bloom', 'rime'], ['wolf', 'owl', 'wyrm'], ['sun', 'moon', 'swords'], ['worlds', 'arms8', 'stars']];
+const ULT_IDS = { Melee: ['fall', 'cuts', 'titan'], Archer: ['heart', 'flock', 'eclipse'], Mage: ['sky', 'zero', 'hole'] };
+const GRADE_AT = [0, 10, 25, 50, 200, 300, 400, 500, 600, 601];
+const SLOT_NAMES = ['Head', 'Chest', 'Legs', 'Feet', 'Hands', 'Main hand', 'Off hand', 'Cloak', 'Necklace', 'Ring 1', 'Ring 2', 'Ring 3', 'Ring 4'];
+const word = x => typeof x === 'string' && /^[a-z0-9]{2,12}$/.test(x);
+export function cleanHero(d, name) {
+  if (!d || typeof d !== 'object' || !ULT_IDS[d.st]) return null;
+  const list = x => Array.isArray(x) ? x : [], g = num(d.g, 8), r = num(d.r, 600);
+  if (r < GRADE_AT[g] || r > GRADE_AT[g + 1]) return null;
+  const part = (x, lo, hi) => Math.round(Math.min(hi, Math.max(lo, Number(x) || 0)) * 100) / 100, once = a => [...new Set(a)];
+  // one mark and one talent for each grade from E, an ultimate from D, and no more skills than there is room for
+  const mk = once(list(d.mk)).filter(x => MARK_IDS.slice(0, Math.max(0, g - 1)).some(o => o.includes(x))), ta = once(list(d.ta)).filter(word).slice(0, Math.max(0, g - 1));
+  if (mk.length > Math.max(0, g - 1) || MARK_IDS.some(o => o.filter(x => mk.includes(x)).length > 1)) return null;
+  const sk = list(d.sk).filter(s => Array.isArray(s) && word(s[0]) && 'sgbwh'.includes(s[1]) && s[1].length === 1).slice(0, 5 + (g >= 4) + (g >= 7)).map(s => [s[0], s[1], num(s[2], 5)]);
+  const uq = {};
+  if (d.uq && typeof d.uq === 'object') for (const k of SLOT_NAMES) if (word(d.uq[k])) uq[k] = d.uq[k];
+  return {
+    n: name, g, r, st: d.st, p: CHOICES.path.includes(d.p) ? d.p : '', pr: CHOICES.prof.includes(d.pr) ? d.pr : '', e: num(d.e, g), w: part(d.w, .5, 1.6), d: part(d.d, 0, .75), sk, mk, ta,
+    ul: g >= 3 && ULT_IDS[d.st].includes(d.ul) ? d.ul : '', wn: SLOT_NAMES.map((_, i) => { const q = Math.floor(Number(list(d.wn)[i] ?? -1)); return q >= 0 && q <= 7 ? q : -1; }), uq, pl: d.pl === true, sn: STANCE[d.sn] ? d.sn : 'bold'
+  };
+}
+
+// ---------- the shared goal: everyone's work adds up ----------
+// the target follows the number of hunters who played lately, and how last week's went
+async function weekly(db, me, mine) {
+  const now = Date.now(), week = weekOf(today()), start = (week * 7 - 3) * 864e5;
+  let goal = await db.prepare('SELECT * FROM goals WHERE week = ?').bind(week).first();
+  const last = await db.prepare('SELECT * FROM goals WHERE week = ?').bind(week - 1).first();
+  const sum = async w => (await db.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM tally WHERE week = ?').bind(w).first()).n;
+  if (!goal) {
+    const people = Math.max(3, (await db.prepare('SELECT COUNT(*) AS n FROM players WHERE seen > ?').bind(now - 7 * 864e5).first()).n), kind = week % WEEKLY.length;
+    const scale = last ? Math.min(6, Math.max(.1, last.scale * Math.min(1.6, Math.max(.4, await sum(week - 1) / last.target)))) : .5;
+    // a goal first seen in the middle of a week covers only the days that are left
+    const left = Math.min(1, Math.max(1 / 7, (start + 7 * 864e5 - now) / (7 * 864e5)));
+    await db.prepare('INSERT OR IGNORE INTO goals (week, kind, target, people, scale) VALUES (?, ?, ?, ?, ?)').bind(week, kind, Math.max(100, Math.round(WEEKLY[kind][2] * people * scale * left / 100) * 100), people, scale).run();
+    await db.prepare('DELETE FROM tally WHERE week < ?').bind(week - 2).run();
+    goal = await db.prepare('SELECT * FROM goals WHERE week = ?').bind(week).first();
+  }
+  const row = await db.prepare('SELECT n, at FROM tally WHERE week = ? AND pid = ?').bind(week, me).first();
+  let you = row?.n || 0;
+  // no hunter can have done more than two a second since they last said so
+  if (mine && mine.week === week && Number(mine.n) > you) {
+    const room = Math.ceil((now - Math.max(row?.at || 0, start, now - 2 * 864e5)) / 1000 * [2, 1.5, .5][goal.kind]) + 30;
+    you = Math.min(num(mine.n, 5e6), you + room);
+    await db.prepare('INSERT INTO tally (week, pid, n, at) VALUES (?, ?, ?, ?) ON CONFLICT(week, pid) DO UPDATE SET n = excluded.n, at = excluded.at').bind(week, me, you, now).run();
+  }
+  const was = last && await db.prepare('SELECT n FROM tally WHERE week = ? AND pid = ?').bind(week - 1, me).first();
+  const reached = async (g, w) => { const t = await sum(w); return STEPS_AT.filter(x => t >= g.target * x).length; };
+  return {
+    week, kind: goal.kind, target: goal.target, people: (await db.prepare('SELECT COUNT(*) AS n FROM tally WHERE week = ?').bind(week).first()).n, total: await sum(week), you,
+    last: was ? { week: week - 1, kind: last.kind, you: was.n, steps: await reached(last, week - 1) } : null
+  };
+}
+
+// ---------- messages: gifts, duels and greetings, all made of ready words ----------
+const send = async (db, dest, src, name, kind, x) => {
+  await db.prepare('INSERT INTO mail (dest, src, name, kind, x, at) VALUES (?, ?, ?, ?, ?, ?)').bind(dest, src, name, kind, x, Date.now()).run();
+  await db.prepare('DELETE FROM mail WHERE dest = ? AND id NOT IN (SELECT id FROM mail WHERE dest = ? ORDER BY id DESC LIMIT 20)').bind(dest, dest).run();
+};
+// messages stay here until the game says it has them
+async function post(db, me, got) {
+  if (Array.isArray(got)) for (const id of got.slice(0, 20)) if (Number.isInteger(id)) await db.prepare('DELETE FROM mail WHERE id = ? AND dest = ?').bind(id, me).run();
+  await db.prepare('DELETE FROM mail WHERE at < ?').bind(Date.now() - 14 * 864e5).run();
+  return (await db.prepare('SELECT id, src, name, kind, x FROM mail WHERE dest = ? ORDER BY id LIMIT 20').bind(me).all()).results;
+}
+// counts something a hunter may do a few times a day, and says how often it has been done. Nothing once the limit is reached
+const count = async (db, me, what, most) => (await db.prepare('INSERT INTO daily (pid, day, what, n) VALUES (?, ?, ?, 1) ON CONFLICT(pid, day, what) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n').bind(me, today(), what, most).first())?.n || 0;
+const done = async (db, me, what) => (await db.prepare('SELECT n FROM daily WHERE pid = ? AND day = ? AND what = ?').bind(me, today(), what).first())?.n || 0;
+
+const DUELS = 5, HELP = ['str', 'xp', 'mat'], WORDS = 4;
+async function standing(db, me) {
+  const week = weekOf(today()), all = async w => (await db.prepare('SELECT pid, name, pts, wins, losses FROM ladder WHERE week = ? ORDER BY pts DESC, wins DESC, pid').bind(w).all()).results;
+  const now = await all(week), before = (await all(week - 1)).filter(x => x.pts > 0), at = now.findIndex(x => x.pid === me), was = before.findIndex(x => x.pid === me);
+  return { week, left: DUELS - await done(db, me, 'duel'), top: now.slice(0, 10).map(x => ({ id: x.pid, name: x.name, pts: x.pts, wins: x.wins, losses: x.losses, you: x.pid === me })), you: at < 0 ? null : { rank: at + 1, pts: now[at].pts }, prev: was < 0 ? null : { week: week - 1, rank: was + 1, players: before.length } };
+}
+async function social(db, data) {
+  if (!validId(data?.pid)) return reply({ error: 'Bad request' }, 400);
+  const me = await sha(data.pid), week = weekOf(today());
+  const self = await db.prepare('SELECT name, data FROM players LEFT JOIN heroes ON heroes.pid = players.pid WHERE players.pid = ?').bind(me).first();
+  if (!self) return reply({ error: 'You are not on the list' }, 403);
+  if (data.act === 'ladder') return reply(await standing(db, me));
+  const house = SHADES.find(s => s.id === data.id), other = typeof data.id === 'string' && data.id !== me && !house && await db.prepare('SELECT name, data FROM players LEFT JOIN heroes ON heroes.pid = players.pid WHERE players.pid = ?').bind(data.id).first();
+  if (!house && !other) return reply({ error: 'That hunter has gone' }, 404);
+  const hero = house || (other.data ? { ...JSON.parse(other.data), n: other.name, id: data.id } : null);
+  if (data.act === 'hero') return hero ? reply({ hero, helped: await done(db, me, 'help') > 0 }) : reply({ error: 'That hunter has gone' }, 404);
+  if (data.act === 'duel') {
+    const mine = cleanHero(data.hero, self.name) || (self.data ? JSON.parse(self.data) : null);
+    if (!hero || !mine || !STANCE[data.stance]) return reply({ error: 'Bad request' }, 400);
+    const n = await count(db, me, 'duel', DUELS);
+    if (!n) return reply({ error: 'No ranked duels left today' }, 429);
+    const again = await count(db, me, 'duel:' + data.id, 99) > 1, seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    // the other hunter mostly keeps to the stance they like
+    const kinds = Object.keys(STANCE), theirs = seed % 100 < 60 ? hero.sn : kinds[seed % 3], res = spar(mine, hero, data.stance, theirs, seed), pts = duelPoints(res.win, mine.g, hero.g, again, !!house);
+    const add = (pid, name, p, w, l) => db.prepare('INSERT INTO ladder (week, pid, name, pts, wins, losses) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(week, pid) DO UPDATE SET pts = pts + excluded.pts, wins = wins + excluded.wins, losses = losses + excluded.losses, name = excluded.name').bind(week, pid, name, p, w, l).run();
+    await add(me, self.name, pts, res.win ? 1 : 0, res.win ? 0 : 1);
+    if (!house) {
+      // holding your ground while away is worth a little, a few times a day
+      const kept = !res.win && await count(db, data.id, 'kept', 5) ? 3 : 0;
+      if (kept) await add(data.id, other.name, kept, 0, 0);
+      if (await count(db, data.id, 'duelled', 8)) await send(db, data.id, me, self.name, 'duel', res.win ? 'lost' : 'won');
+    }
+    await db.batch([db.prepare('DELETE FROM ladder WHERE week < ?').bind(week - 2), db.prepare('DELETE FROM daily WHERE day < ?').bind(today() - 2)]);
+    return reply({ ...res, me: mine, foe: hero, theirs, pts, ...await standing(db, me) });
+  }
+  if (house) return reply({ error: 'Bad request' }, 400);
+  if (data.act === 'help') {
+    if (!HELP.includes(data.kind)) return reply({ error: 'Bad request' }, 400);
+    if (!await count(db, me, 'help', 1)) return reply({ error: 'One gift a day' }, 429);
+    await send(db, data.id, me, self.name, 'help', data.kind);
+    return reply({ ok: true });
+  }
+  if (data.act === 'met' || data.act === 'word') {
+    const x = data.act === 'word' ? num(data.x, WORDS - 1) : data.x === 'race' ? 'race' : 'hunt';
+    // at most a few a day, and one of each kind to any one hunter
+    if (!await count(db, me, data.act, 12) || await count(db, me, data.act + ':' + data.id, 99) > 1) return reply({ error: 'Enough for today' }, 429);
+    await send(db, data.id, me, self.name, data.act, String(x));
+    return reply({ ok: true });
+  }
+  return reply({ error: 'Bad request' }, 400);
 }
 
 // every few minutes: has the live game gained a new update? If so, tell subscribers

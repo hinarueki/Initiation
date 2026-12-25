@@ -20,7 +20,7 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole game: styles, page and script in one file. No build step |
-| `worker/index.mjs`, `wrangler.jsonc` | Cloudflare Worker: notifications, feedback inbox, weekly world boss, player list. Uses a D1 database bound as `DB` |
+| `worker/index.mjs`, `wrangler.jsonc` | Cloudflare Worker: notifications, feedback inbox, weekly world boss, player list, and everything between players (duels, ladder, weekly goal, gifts, messages). Uses a D1 database bound as `DB` |
 | `sw.js`, `manifest.webmanifest`, icons | Home screen app and notifications |
 | `tests/` | Automated checks (see below) |
 
@@ -41,8 +41,9 @@ An idle RPG browser game with its own world and names. These notes let a new ses
     npm install playwright && npx playwright install chromium
     node tests/screens.cjs       # opens every tab in several states. Expect "broken: 0"
     node tests/playthrough.cjs   # plays from the start to a rebirth in four parts at once. Expect "errors []"
+    node tests/together.cjs      # two players meeting through the real Worker, limits and cheating. Expect "errors []"
 
-- They need Node 22 or later. `playthrough.cjs` runs the real Worker against a temporary database, so nothing live is touched.
+- They need Node 22 or later. `playthrough.cjs` and `together.cjs` run the real Worker against a temporary database, so nothing live is touched.
 - Both switch the Christmas gift off by changing its end date, because its full-screen window would cover the buttons.
 - A first-time tip (`#tip`) can also cover buttons. Clear it with `S.tips=[];el('tip').hidden=true`.
 - `midF()` in the page console jumps to a mid F-grade character, and `jumpG(grade,true)` to a typical character on reaching a grade. Outside the live site, Menu has test shortcuts for both.
@@ -76,6 +77,20 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - `ENC` and `RENC` are encounters. A save remembers them by number, so only add at the end.
 - `big(n)` shortens long numbers (1.23M).
 
+## Other hunters (update 32)
+
+- `social` in the Worker answers `/social`; the check-in (`/players`) also carries the goal and messages for pages that send `v: 32`. Older pages still work.
+- A player is known to others only by a hash (`id`). The secret `pid` never leaves the Worker or the player's own save.
+- The lines between `// <arena>` and `// </arena>` (duel rules `spar`, house duelists `SHADES`, points, weekly goals) stand in both `index.html` and `worker/index.mjs`. **Change both together.** `together.cjs` checks that they match.
+- `cleanHero` in the Worker and `tidyHero` in the game drop anything unknown, so another player's data can never break or cheat a game. A new skill effect, mark, ultimate or gear slot may need adding to the lists in `cleanHero`.
+- `myHero()` is the copy of you others see. Its `w` is your power against the usual at your level, which is why grades matter little in a duel.
+- `duelScene` plays a finished duel from its log. Each side has an animation engine of its own, made by `fighter()` from `FX`. `actFx` and `shotFx` draw what a hunter leaves in the air, for the hunt and for duels.
+- `wkCount` counts towards the weekly goal, `WKGIFT` holds its gifts, `ldPrize` the ladder's. The target follows the number of recent players and how last week went.
+- `MEET` is the encounter with another player: `S.ally` hunts beside you, `S.race` is a race.
+- Away from the live site `pretend()` stands in for the service, with made-up hunters. New service answers need adding there too.
+- Players can only send ready-made words (`WORDS`). Keep it that way: open chat would need moderating.
+- Hiding (Menu, Players) removes a player from lists, duels, gifts and meetings.
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
@@ -86,8 +101,10 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## State on 25 December 2026
 
-- Newest update: number 31, the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, a full rebalance, the grade-up scene, body marks, ultimates, strange beasts and 24 more skills. Rebirth moved from D-grade to God grade.
+- Newest update: number 32, other hunters: duels with a weekly ladder, a goal everyone fills together, a daily gift, and meeting other players' hunters.
+- Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, a full rebalance, the grade-up scene, body marks, ultimates, strange beasts and 24 more skills. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner.
 - Marks, ultimates and the newer skills were balanced with simulated players only.
+- Duels were balanced by simulating them: even hunters win half, two grades up wins about two in three, and the right stance is worth about 20 points in a hundred. The size of the weekly goal is a first guess and corrects itself from week to week.
