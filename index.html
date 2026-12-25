@@ -2643,12 +2643,12 @@ function midF(){const d=fresh(),r=Math.ceil(TH[1]+.3*(TH[2]-TH[1]));let cx=0;for
  save();draw(true)}
 // a typical player on reaching a grade, for trying things out. Never offered on the live site
 function jumpG(g,left){const q=[1,2,3,3,4,4,5,5,5][g],name=S.name||'Tester',style=S.style||'Melee';
- const d=Object.assign(fresh(),{name,style,grade:g,zone:g,area:left?5:Math.min(4,g+2),departed:!!left,prof:'Smith',profv:1,path:'Slayer',evo:g,camp:1,campLv:Math.min(10,g+1),met:1,kills:4000*g,toldOld:true,boldw:1,ob:1});
- const pl=Math.round(TH[g]*(g<4?.7:.45));d.cx=d.px=10;
- const k=TYPD[g];d.st={Damage:Math.round(k),Perception:Math.round(k*.25),Agility:Math.round(k*.17),Wisdom:Math.round(k*.11),Willpower:Math.round(k*.11)};d.gold=left?3000*(g-2):0;
+ const d=Object.assign(fresh(),{name,style,grade:g,zone:g,area:left?5:Math.min(4,g+2),departed:!!left,prof:'Smith',profv:1,path:'Slayer',evo:g,camp:1,campLv:Math.min(10,g+1),met:1,kills:4000*g,toldOld:true,boldw:1,auto:true,ob:1});
+ const end=left?g:g+1,pl=Math.round(TH[end]*(g<4?.7:.45));d.cx=d.px=10;
+ const k=TYPD[end];d.st={Damage:Math.round(k),Perception:Math.round(k*.25),Agility:Math.round(k*.17),Wisdom:Math.round(k*.11),Willpower:Math.round(k*.11)};d.gold=left?3000*(g-2):0;
  d.un=Object.fromEntries(STEPS.map(x=>[x[0],1]));for(let i=2;i<g;i++)d.tal[TAL[i][0][0]]=i;for(const t of TIPS)if(!/^(duel|camp|shop)/.test(t[0]))d.told[t[0]]=1;
- loadData(d);while(PL()<pl)S.px=S.px*1.01+1;while(race()<TH[g])S.cx=S.cx*1.01+1;Object.keys(SK).filter(id=>SK[id][1]===S.style).slice(0,2+g).forEach(id=>learn(id,Math.min(5,q)));S.skillTaken=earnedPicks()-1;addMat(20000*4**(g-1));for(const s of SLOTS){const i=makeGear(s,'hunter',q);i.up=g;S.equip[s]=i}
- for(let n=0;n<200&&calmPow()<TYP[g];n++)for(const k in S.st)S.st[k]=Math.ceil(S.st[k]*1.04);for(let n=0;n<60&&calmPow()<TYP[g];n++)for(const s of SLOTS)S.equip[s].up++;
+ loadData(d);while(PL()<pl)S.px=S.px*1.01+1;while(race()<TH[end])S.cx=S.cx*1.01+1;Object.keys(SK).filter(id=>SK[id][1]===S.style).slice(0,2+g).forEach(id=>learn(id,Math.min(5,q)));S.skillTaken=earnedPicks()-1;addMat(20000*4**(g-1));for(const s of SLOTS){const i=makeGear(s,'hunter',q);i.up=g;S.equip[s]=i}
+ for(let n=0;n<200&&calmPow()<TYP[end];n++)for(const k in S.st)S.st[k]=Math.ceil(S.st[k]*1.04);for(let n=0;n<60&&calmPow()<TYP[end];n++)for(const s of SLOTS)S.equip[s].up++;
  if(left){S.tp=0;S.scenes=[]}else if(g===2){S.area=4;S.prog=AREAS[4].t.map(t=>t[1]);S.tp=30000}S.tab=left?'island':'hunt';save();evShown='';draw(true)}
 if(!isLive()){const box=document.createElement('details'),sum=document.createElement('summary');box.id='testbox';sum.textContent='Test shortcuts';box.append(sum);
  for(const[label,go]of[['Mid F-grade',midF],['The last island boss',()=>jumpG(2)],['First world (D-grade)',()=>jumpG(3,1)],['Third world (B-grade)',()=>jumpG(5,1)],['The end (God grade)',()=>jumpG(8,1)]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=label;go();box.closest('details.menu').open=false;scrollTo(0,0)}else{b.dataset.sure=1;b.textContent='Tap again to replace this save'}};box.append(b)}
