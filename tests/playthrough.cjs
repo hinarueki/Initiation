@@ -8,10 +8,14 @@ const part=async(name,live,run)=>{const ctx=await b.newContext({viewport:{width:
 await ctx.route(/^https:\/\/(hinarueki\.github\.io|preview\.test)\//,r=>r.fulfill({contentType:'text/html',body:html}));
 await ctx.route('https://initiation.mmohinarueki.workers.dev/**',async r=>{if(!live)return r.abort();const q=r.request(),res=await w.fetch(new Request(q.url(),{method:q.method(),headers:{Origin:'https://hinarueki.github.io'},body:q.method()==='POST'?q.postData():undefined}),env);r.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:await res.text()})});
 const log=(...a)=>lines.push(a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')),snap=async()=>{await p.waitForTimeout(400);mine.push((await p.screenshot({type:'jpeg'})).toString('base64'))};
-// clicks through a story scene, taking the first answer when there is a choice, and says how many pages it had
-const through=async(skip)=>{let n=0;await p.waitForSelector('#talk button',{state:'visible',timeout:9000});while(n<60&&await p.evaluate(()=>!el('room').hidden&&!el('room').classList.contains('out')&&!!document.querySelector('#talk button'))){const go=p.locator('#talk button.go');await (await go.count()?go.first():p.locator('#talk button').first()).click({timeout:400}).catch(()=>{});n++;await p.waitForTimeout(20)}if(skip){await p.waitForTimeout(1500);await p.click('#roomx',{timeout:5000})}await p.waitForFunction(()=>el('room').hidden,null,{timeout:9000});return n};
-// answers grade-up choices waiting at the top of the screen
-const grow=async()=>{for(let i=0;i<12&&await p.evaluate(()=>event());i++){await p.evaluate(()=>{draw(true);el('ev').querySelector('button.pick').click()});await p.waitForTimeout(30);await p.evaluate(()=>{const f=el('fx');if(f)f.hidden=true;draw(true)});await p.waitForTimeout(60)}};
+// goes through one grade-up scene, taking the first choice each time
+let risen=0;const inRise=()=>p.evaluate(()=>!!stageOff&&el('talk').classList.contains('asc'));
+const ceremony=async()=>{for(let n=0;n<150&&await inRise();n++){await p.evaluate(()=>{const c=document.querySelector('#talk button.ascc'),b=document.querySelector('#talk.asc button.go');if(c&&b&&b.disabled)c.click();if(b&&!b.disabled)b.click();else el('room').querySelector('canvas').click()});await p.waitForTimeout(risen?60:200)}
+ if(await inRise())throw Error('the grade-up scene did not end');if(!risen++)await snap();await p.waitForTimeout(700)};
+// clicks through a story scene, taking the first answer when there is a choice, and says how many pages it had. After a guardian the grade-up scene comes first
+const through=async(skip)=>{let n=0;await p.waitForSelector('#talk button',{state:'visible',timeout:9000});if(await inRise()){await ceremony();await p.waitForSelector('#talk button',{state:'visible',timeout:9000})}while(n<60&&await p.evaluate(()=>!el('room').hidden&&!el('room').classList.contains('out')&&!!document.querySelector('#talk button'))){const go=p.locator('#talk button.go');await (await go.count()?go.first():p.locator('#talk button').first()).click({timeout:400}).catch(()=>{});n++;await p.waitForTimeout(20)}if(skip){await p.waitForTimeout(1500);await p.click('#roomx',{timeout:5000})}await p.waitForFunction(()=>el('room').hidden,null,{timeout:9000});return n};
+// every grade-up that is waiting
+const grow=async()=>{for(let i=0;i<12&&await p.evaluate(()=>event());i++){if(!await inRise())await p.evaluate(()=>{draw(true);el('ev').querySelector('button.rise').click()});await ceremony();if(await p.evaluate(()=>!!stageOff))await through()}};
 // a character who has just reached the given grade, away from the live site
 const jump=g=>p.goto('https://preview.test/').then(()=>p.evaluate(g=>{midF();S.told=Object.fromEntries(TIPS.map(t=>[t[0],1]));S.tips=[];S.un=Object.fromEntries(STEPS.map(x=>[x[0],1]));Object.assign(S,{grade:g,zone:g,area:5,departed:true,tp:0,prof:'Smith',profv:1,path:'Slayer',evo:g-1,camp:1,campLv:1,hunting:false});while(race()<TH[g])levels(()=>{S.cx=Math.ceil(S.cx*1.05)+200;S.px=S.px*1.05+500});S.skillTaken=earnedPicks();S.result=null;draw(true)},g));
 try{await run({p,log,snap,through,grow,jump})}catch(e){errs.push(name+' stopped: '+e.message.slice(0,400))}
@@ -39,7 +43,7 @@ await grow();
 // world boss
 await p.evaluate(()=>{wbStart()});await p.waitForTimeout(700);await snap();await p.evaluate(()=>{for(let i=0;i<61;i++)tick();draw(true)});await p.waitForTimeout(900);
 await p.evaluate(()=>{S.tab='island';S.result=null;draw(true);el('wboss').scrollIntoView()});await p.waitForTimeout(900);await snap();log('board',await p.textContent('#wboss'));
-sql.prepare('UPDATE raid SET week=week-1').run();await p.evaluate(()=>wbSync());await p.waitForTimeout(500);await p.click('#wboss button:has-text("Claim")');log('claimed',await p.evaluate(()=>S.result.label+' | '+S.result.got));
+sql.prepare('UPDATE raid SET week=week-1').run();await p.evaluate(()=>wbSync());await p.waitForTimeout(500);await p.evaluate(()=>{for(let i=0;i<9&&el('campdlg').open;i++)el('campdlg').querySelector('button.go').click();S.tips=[];el('tip').hidden=true});await p.waitForTimeout(500);await p.click('#wboss button:has-text("Claim")',{timeout:5000});log('claimed',await p.evaluate(()=>S.result.label+' | '+S.result.got));
 };
 const worlds=(from,to,end)=>async o=>{const{p,log,snap,through,grow,jump}=o;await jump(from);await grow();
 // the six worlds: every chapter, every choice, every guardian
@@ -53,11 +57,11 @@ for(let w=from;w<=to;w++){let pages=0;
  await p.evaluate(()=>{FX.finale=0;draw(true)});log('world',w,'pages',pages,JSON.stringify(won),'ending',await through());await grow()}
 if(end)await end(o)};
 const god=async({p,log})=>{
-log('talents',await p.evaluate(()=>Object.keys(S.tal).length),'won',await p.evaluate(()=>S.won));
+log('talents and marks',await p.evaluate(()=>[Object.keys(S.tal).length,Object.keys(S.mk).length,S.ult,S.evo]+''),'won',await p.evaluate(()=>S.won));
 // every tab, rarities, save round trip, rebirth
 log(await p.evaluate(()=>{for(const sl of SLOTS){const i=makeGear(sl,'hunter',5+Math.floor(Math.random()*3));addGear(i)}const c=[0,0,0,0,0,0,0,0];for(let i=0;i<300000;i++)c[rollOdds(GEAR_ODDS).q]++;
  for(const t of['island','hunt','gather','bounty','gear','hero','journal']){S.tab=t;draw(true)}S.tab='gear';S.gview='craft';draw(true);for(let q=5;q<8;q++){S.zone=S.grade;S.hunting=true;spawn(0);S.foe.q=q;S.tab='hunt';draw(true)}
- S.pick=null;S.skillTaken=0;draw(true);const n=readCode(saveCode()),before=[S.inv.arms,S.town].join();rebirth();return{kept:before===[S.inv.arms,S.town].join(),fresh:!S.wq&&!Object.keys(S.tal).length,rarity:c.map(x=>(x/3000).toFixed(3)).join(),import:!!n,rebirth:[S.grade,S.area,!!S.pid].join()}}));
+ S.pick=null;S.skillTaken=0;draw(true);const n=readCode(saveCode()),before=[S.inv.arms,S.town].join();rebirth();return{kept:before===[S.inv.arms,S.town].join(),fresh:!S.wq&&!Object.keys(S.tal).length&&!Object.keys(S.mk).length&&!S.ult,rarity:c.map(x=>(x/3000).toFixed(3)).join(),import:!!n,rebirth:[S.grade,S.area,!!S.pid].join()}}));
 };
 const camp=async({p,log,snap,through,grow,jump})=>{await jump(5);await grow();await snap();
 // the camp grows, people arrive, and Wren has things to say

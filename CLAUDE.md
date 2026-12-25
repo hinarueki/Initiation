@@ -65,7 +65,16 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 
 Search for these: `AREAS` (Tutorial Island), `STEPS` and `TIPS` (staged unlocks and first-time tips), `jumpTo` (red dots), `ART2` (hunter, beast and boss drawings), `FX` (battle animation), `PROFS` (professions), `campStory` (Wren and the camp), `DUNGEONS`, `UNI` (unique gear), `GODS` and `bless` (god blessings), `DEPART` and `SHOP` (the two shops), `arrival` (the opening scene), `THEMES` (day and night looks), `christmas` (the gift scene).
 
-Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT` and `bossTick` (what each boss does and how it is answered), `TAL` (a talent at each grade), `FOLK`, `WREN` and `CAMP` (the settlement and Wren's story), `INV` and `DEALS` (lasting works and daily deals in the gold shop), `farewell`, `goodbye` and `voyage` (leaving the island), `person` and `wardenArt` (drawing people).
+Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT` and `bossTick` (what each boss does and how it is answered), `TAL` (five talents to choose from at each grade), `FOLK`, `WREN` and `CAMP` (the settlement and Wren's story), `INV` and `DEALS` (lasting works and daily deals in the gold shop), `farewell`, `goodbye` and `voyage` (leaving the island), `person` and `wardenArt` (drawing people).
+
+Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, choose, done). `ascDue()` gives the lowest grade that still owes the player something, and `ascSteps(g)` lists what is left to choose: path and profession at F, a talent (`TAL`) and a mark (`MARKS`, a lasting change to the body with a small bonus) at every grade from E, and an ultimate (`ULTS`) at D. `rise(g)` does the change itself. The scene opens by itself after a boss win through `ascWait` and `runScenes()`; otherwise a box at the top of every tab offers it. Players who passed a grade before update 31 get its choices the same way. Menu has a "See a grade-up" shortcut outside the live site.
+
+- `markBack` and `markFront` draw the marks around the hunter. `S.plain` hides them.
+- `ultNow`, `charge` and `unleash` run the ultimate. `S.uc` is its charge from 0 to 100. `ultWorth()` is counted in `dealt()`, which boss health is worked out from, so a new source of damage belongs in `dealt()` too.
+- `ODD` lists the strange beasts, held in `S.foe.v`.
+- Skills: a pick every 10 combat levels after 30 and one at each grade from E. Two more slots, at C and S. `ACTS` holds the timing of the newer animations.
+- `ENC` and `RENC` are encounters. A save remembers them by number, so only add at the end.
+- `big(n)` shortens long numbers (1.23M).
 
 ## Balance
 
@@ -77,8 +86,8 @@ Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT
 
 ## State on 25 December 2026
 
-- Newest update: number 31, the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, and a full rebalance. Rebirth moved from D-grade to God grade.
+- Newest update: number 31, the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, a full rebalance, the grade-up scene, body marks, ultimates, strange beasts and 24 more skills. **Not live yet: it waits for the owner's go ahead.** Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner.
-- Ideas raised but not agreed: more choices at each grade, showier combat moves.
+- Marks, ultimates and the newer skills were balanced with simulated players only.
