@@ -138,7 +138,10 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - `KILLX` is the experience a beast is worth at each grade, so a higher number means faster levels. It is the main dial for pace.
 - `TPCAP` is the tutorial points each island area pays in full. After that they come at a tenth.
 - `QMAX` is the best gear rarity each grade can drop.
-- These were set by simulated players who hunt without stopping and use every bounty. In hours of non-stop play the island takes them about 20, and D, C, B, A and S about 25, 35, 65, 60 and 80. Real players will be much slower. Enchanters came out clearly fastest. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
+- These were set by simulated players who hunt without stopping and use every bounty. In hours of non-stop play the island takes them about 22, and D, C, B, A and S about 30, 50, 75, 70 and 75, a little quicker than update 33 in D and close to it after that. The same player can be twice as lucky or unlucky in one grade, mostly through the skills offered, so compare at least four players at a time.
+- Players who look in for ten minutes every four hours take about 2.5 days for the island, 4 days for D, 4 for C and 6 for B. Someone who looks in once a day takes about twice as long. Test changes on these as well, not only on non-stop players.
+- Double experience is common enough that an active player nearly always has it, and the figures above count on that. In the gold shop the Scroll of insight and the dungeon keys go up in price with each one bought that day (`daily`, `dayAdd`), because a flat price let gold buy endless dungeons.
+- A save whose numbers are rows of nines, or an experience boon (`bx`) in the thousands, has been edited by hand. The game cannot reach that. Do not balance from it. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
 
 ## State on 31 December 2026
 
