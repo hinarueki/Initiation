@@ -20,7 +20,7 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole game: styles, page and script in one file. No build step |
-| `worker/index.mjs`, `wrangler.jsonc` | Cloudflare Worker: notifications, feedback inbox, weekly world boss, player list, and everything between players (duels, ladder, weekly goal, gifts, messages). Uses a D1 database bound as `DB` |
+| `worker/index.mjs`, `wrangler.jsonc` | Cloudflare Worker: notifications, feedback inbox, weekly world boss, player list, everything between players (duels, ladder, weekly goal, gifts, messages, tower board) and the online copies of saves. Uses a D1 database bound as `DB` |
 | `sw.js`, `manifest.webmanifest`, icons | Home screen app and notifications |
 | `tests/` | Automated checks (see below) |
 
@@ -44,7 +44,7 @@ An idle RPG browser game with its own world and names. These notes let a new ses
     node tests/together.cjs      # two players meeting through the real Worker, limits and cheating. Expect "errors []"
 
 - They need Node 22 or later. `playthrough.cjs` and `together.cjs` run the real Worker against a temporary database, so nothing live is touched.
-- Both switch the Christmas gift off by changing its end date, because its full-screen window would cover the buttons.
+- All three switch the Christmas gift off by changing its end date, and keep the seasons off by patching `festNow`, because their full-screen windows would cover the buttons. `localStorage.season='sun'` switches one on inside a check.
 - A first-time tip (`#tip`) can also cover buttons. Clear it with `S.tips=[];el('tip').hidden=true`.
 - `midF()` in the page console jumps to a mid F-grade character, and `jumpG(grade,true)` to a typical character on reaching a grade. Outside the live site, Menu has test shortcuts for both.
 
@@ -91,6 +91,18 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - Players can only send ready-made words (`WORDS`). Keep it that way: open chat would need moderating.
 - Hiding (Menu, Players) removes a player from lists, duels, gifts and meetings.
 
+## The tower, rebirth, backup, sound, seasons, menu (update 33)
+
+- **Tower** (`climbOn`, `climbTick`, `settleClimb`, `climbEnd`): `S.climb` is a timed fight like `S.delve`. `floorHp` and the way life drains faster the longer a climb lasts decide where climbs end: about 15 to 30 floors above `parOf` for a typical hunter. `S.twl` is the floor paid up to in this life, `S.twb` the best ever, `S.tws` this week's climb. The board counts floors above `parOf`, so any grade can win. `TOWER_AT`, `parOf` and `TOWER_MOST` are in the shared block.
+- **Rebirth**: `TREE` is the soul tree (`soul(k)` asks for a node), `TWISTS` the turn a life takes (`tw(k)`), `lifePoints()` what a life earns. `newLife()` is the scene with the Warden, `rebirth(twist)` does it. `S.sp` counts every point ever earned; what is spent is worked out from `S.tree`.
+- **Titles**: `HONOURS` and `TITLES` in the shared block are the only words others can ever see. `award(t)` gives one, `EARN` lists those with a condition, `S.wear` is the one worn.
+- **Backup** (`bkSeal`, `bkOpen`, `backupNow`, Worker `/backup`): the save is squeezed and locked on the phone with a key made from the player's code. The service gets only an id made from the code and the locked text, so it can never read a save or look up a code. The code sits in `localStorage` under `BKEY`, outside the save. `n` is the number of kills: an older copy is refused unless the player insists.
+- **Sound** (`SND`): every sound is made by the browser, there are no files. Off until switched on (`S.snd`). `heard()` keeps fight sounds to when the fight is on screen.
+- **Seasons** (`FESTS`): dates, scene, gifts and something to wear (`keepsake`, `KEEPSAKES` in the shared block) for each. They switch themselves on and off by the phone's date and never run during the Christmas gift. Menu has a "Try a season" shortcut outside the live site.
+- **Away** (`awayMark`, `awayDone`, `showAway`): shown after ten minutes or more.
+- **Menu**: `#menudlg`, opened by the button at the top right or at the bottom. `ICO` holds the small pictures for it and for the tabs.
+- `late()` is true once in the worlds. From there rewards you earn by hand are counted in `beasts(n)`, what that many ordinary beasts of your level would give, so they keep their worth at every grade. Use it for new rewards too. The island keeps its own fixed amounts.
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
@@ -99,12 +111,14 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - `QMAX` is the best gear rarity each grade can drop.
 - These were set by simulated players who hunt without stopping. In hours of non-stop play the island takes them about 20, and D, C, B, A and S about 60, 85, 130, 150 and 200. Real players will be slower. Enchanters came out clearly fastest. If rewards change, check the pace again.
 
-## State on 25 December 2026
+## State on 30 December 2026
 
-- Newest update: number 32, other hunters: duels with a weekly ladder, a goal everyone fills together, a daily gift, and meeting other players' hunters.
-- Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, the farewell, a full rebalance, the grade-up scene, body marks, ultimates, strange beasts and 24 more skills. Rebirth moved from D-grade to God grade.
+- Newest update: number 33: the tower, the soul tree, online backup, titles to wear, sound, seasons, the new menu, a summary after being away, and better rewards at high grades.
+- Update 32 was other hunters: duels with a weekly ladder, a goal everyone fills together, a daily gift, and meeting other players' hunters. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
+- The first season, Lantern Nights, starts by itself on 1 February 2027.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
-- The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner.
-- Marks, ultimates and the newer skills were balanced with simulated players only.
-- Duels were balanced by simulating them: even hunters win half, two grades up wins about two in three, and the right stance is worth about 20 points in a hundred. The size of the weekly goal is a first guess and corrects itself from week to week.
+- The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner. Sound in particular was only measured, never heard.
+- Marks, ultimates, the newer skills, the tower and the soul tree were balanced with simulated players only. Nobody has been reborn in real play yet, as far as known.
+- Duels were balanced by simulating them: even hunters win half, two grades up wins about two in three, and the right stance is worth about 20 points in a hundred. The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
+- Ideas put off so far: guilds and live boss fights with several players. Trading and open chat are best avoided.

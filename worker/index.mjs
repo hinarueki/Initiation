@@ -23,7 +23,10 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS daily (pid TEXT, day INTEGER, what TEXT, n INTEGER, PRIMARY KEY (pid, day, what))'),
     db.prepare('CREATE TABLE IF NOT EXISTS mail (id INTEGER PRIMARY KEY, dest TEXT, src TEXT, name TEXT, kind TEXT, x TEXT, at INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS tally (week INTEGER, pid TEXT, n INTEGER, at INTEGER, PRIMARY KEY (week, pid))'),
-    db.prepare('CREATE TABLE IF NOT EXISTS goals (week INTEGER PRIMARY KEY, kind INTEGER, target INTEGER, people INTEGER, scale REAL)')
+    db.prepare('CREATE TABLE IF NOT EXISTS goals (week INTEGER PRIMARY KEY, kind INTEGER, target INTEGER, people INTEGER, scale REAL)'),
+    // the best climb of each hunter this week, and saves kept for players. A save arrives locked, and only the player's own code opens it
+    db.prepare('CREATE TABLE IF NOT EXISTS tower (week INTEGER, pid TEXT, name TEXT, floor INTEGER, score INTEGER, PRIMARY KEY (week, pid))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS saves (id TEXT PRIMARY KEY, data TEXT, n INTEGER, at INTEGER, who TEXT)')
   ]);
 }
 const get = async (db, k) => (await db.prepare('SELECT v FROM meta WHERE k = ?').bind(k).first())?.v;
@@ -142,7 +145,7 @@ async function handle(request, env, ctx) {
   if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== SITE) return reply({ error: 'Not allowed' }, 403);
   const raw = await request.text();
-  if (raw.length > 4000) return reply({ error: 'Too long' }, 413);
+  if (raw.length > (url.pathname === '/backup' ? 70000 : 4000)) return reply({ error: 'Too long' }, 413);
   let data;
   try { data = JSON.parse(raw); } catch { return reply({ error: 'Bad request' }, 400); }
 
@@ -160,6 +163,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/boss') return attack(request, db, data);
   if (url.pathname === '/players') return players(request, db, data);
   if (url.pathname === '/social') return social(db, data);
+  if (url.pathname === '/backup') return backup(request, db, data);
 
   if (url.pathname === '/feedback') {
     const message = String(data?.message || '').trim(), name = String(data?.name || '').trim().slice(0, 30);
@@ -233,7 +237,7 @@ async function players(request, db, data) {
   await db.prepare('DELETE FROM heroes WHERE at < ?').bind(now - KEEP_DAYS * 864e5).run();
   if (data.hide === true) {
     // hiding takes the hunter out of everything others can see
-    await db.batch([db.prepare('DELETE FROM players WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me), db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me)]);
+    await db.batch([db.prepare('DELETE FROM players WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me), db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me)]);
   }
   else if (name) {
     // a scrambled network address, only to stop one person filling the list
@@ -247,7 +251,7 @@ async function players(request, db, data) {
     }
     if (room) await db.prepare('INSERT INTO players (pid, name, grade, race, combat, kills, bosses, pets, seen, who) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET name = excluded.name, grade = excluded.grade, race = excluded.race, combat = excluded.combat, kills = excluded.kills, bosses = excluded.bosses, pets = excluded.pets, seen = excluded.seen')
       .bind(me, name, num(data.grade, 8), num(data.race, 600), 0, 0, 0, 0, now, who).run();
-    if (room) await db.prepare('UPDATE players SET info = ? WHERE pid = ?').bind(JSON.stringify(pick(data)), me).run();
+    if (room) await db.prepare('UPDATE players SET info = ? WHERE pid = ?').bind(JSON.stringify({ ...pick(data), ...(isTitle(data.title) ? { title: data.title } : {}) }), me).run();
     // written at most every five minutes, because the free database allows only so many writes a day
     const hero = room && cleanHero(data.hero, name);
     if (hero) await db.prepare('INSERT INTO heroes (pid, data, at) VALUES (?, ?, ?) ON CONFLICT(pid) DO UPDATE SET data = excluded.data, at = excluded.at WHERE heroes.at < excluded.at - 300000').bind(me, JSON.stringify(hero), now).run();
@@ -315,6 +319,20 @@ const SHADES = [
   { n: 'Marrow and Lace', g: 6, r: 440, st: 'Archer', p: 'Seeker', w: 1.3, d: .5, sn: 'bold', q: 5, sk: ['pierce:s:4', 'venom:s:4', 'split:s:4', 'smoke:g:4', 'rain:s:4'], ul: 'eclipse', mk: ['shade', 'halo', 'raven', 'rime', 'owl'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin'] },
   { n: 'The Pale Examiner', g: 7, r: 540, st: 'Mage', p: 'Artisan', w: 1.6, d: .6, sn: 'patient', q: 6, sk: ['meteor:s:5', 'chain:s:5', 'mirror:g:5', 'chaos:s:5', 'ice:w:5', 'fire:s:5'], ul: 'hole', mk: ['gale', 'frost', 'blades', 'bloom', 'wyrm', 'moon'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin', 'undying'] }
 ].map((s, i) => ({ ...s, id: 'house' + i, e: s.g, pr: '', sk: s.sk.map(x => { const [id, k, q] = x.split(':'); return [id, k, +q]; }), wn: Array(13).fill(s.q), uq: {} }));
+// the names a hunter may wear. Others only ever see words from these two lists. Boon titles go from Common to God
+const TITLES={bd:['Brawler','Beast Breaker','Ravager','Warlord','Titan Feller','Arm of Calamity','Hand of Ruin','The Unbroken Storm'],bx:['Student','Keen Mind','Scholar of the Hunt','Sage','Enlightened One','Mind Beyond Mortals','Keeper of All Pages','The One Who Knows'],
+ bl:['Lucky','Fortunate','Treasure Seeker','Favoured of Fate','Fateweaver','Child of Destiny','Darling of the Stars','Fortune Itself'],bq:['Brisk','Swift','Fleetfoot','Stormstep','Time Skimmer','Master of Moments','Before the Bell','The Moment Between'],
+ bm:['Forager','Scavenger','Harvester','Hoarder','Lord of Spoils','Devourer of Worlds','Emptier of Worlds','The Endless Hoard'],bs:['Practised','Adept','Skill Savant','Grandmaster','Peerless Technique','Arcane Perfection','Perfect Form','The First Technique'],
+ bt:['Steady','Enduring','Unwavering','Unbroken','Everlasting','Eternal Flame','Last Light Standing','The Long Forever'],ba:['Quick Hands','Twin Strike','Blade Dancer','Tempest','Thousand Cuts','Infinite Edge','Nine Hands','The Blur'],bg:['Bold','Challenger','Giant Hunter','Guardian Slayer','Trialbreaker','Godslayer','Fall of Kings','What Giants Fear']};
+const HONOURS = ['F-grade Ascendant', 'E-grade Ascendant', 'D-grade Ascendant', 'C-grade Ascendant', 'B-grade Ascendant', 'A-grade Ascendant', 'S-grade Ascendant', 'God Ascendant', 'Tutorial Survivor', 'Who Came', 'Champion of the Ring', 'Top of the Tower', 'Beastbane', 'Endless Hunter', 'Keeper of Forty', 'Naturalist', 'Delver', 'Stormcaller', 'Finder of Strange Things', 'Ring Veteran', 'Founder', 'Stairclimber', 'Cloudwalker', 'Nothing Above', 'Twice Born', 'Old Soul', 'Lantern Bearer', 'First Bloom', 'Child of Midsummer', 'Hollow Walker', 'Keeper of the Long Night'];
+// what a season leaves you with: it is drawn round the hunter, so others see it too
+const KEEPSAKES = ['lanterns', 'bloom', 'sun', 'hollow', 'long'];
+const isTitle = t => HONOURS.includes(t) || Object.values(TITLES).some(l => l.includes(t));
+// the tower. Every 25 floors ask for one grade more, from D upwards, and parOf is the floor a usual hunter of that level stands on.
+// The board counts floors above it, so any grade can win
+const TOWER_AT = [50, 200, 300, 400, 500, 600, 700];
+const parOf = r => { const x = Math.max(50, Math.min(699, r)), i = TOWER_AT.findIndex(t => x < t) - 1; return Math.floor(25 * (i + (x - TOWER_AT[i]) / (TOWER_AT[i + 1] - TOWER_AT[i]))); };
+const TOWER_MOST = 90;
 // what a duel is worth on the ladder
 const duelPoints = (win, mine, theirs, again, house) => win ? again ? 3 : house ? 5 : 10 + 3 * Math.min(4, Math.max(-2, theirs - mine)) : again ? 0 : 2;
 // </arena>
@@ -333,12 +351,12 @@ export function cleanHero(d, name) {
   // one mark and one talent for each grade from E, an ultimate from D, and no more skills than there is room for
   const mk = once(list(d.mk)).filter(x => MARK_IDS.slice(0, Math.max(0, g - 1)).some(o => o.includes(x))), ta = once(list(d.ta)).filter(word).slice(0, Math.max(0, g - 1));
   if (mk.length > Math.max(0, g - 1) || MARK_IDS.some(o => o.filter(x => mk.includes(x)).length > 1)) return null;
-  const sk = list(d.sk).filter(s => Array.isArray(s) && word(s[0]) && 'sgbwh'.includes(s[1]) && s[1].length === 1).slice(0, 5 + (g >= 4) + (g >= 7)).map(s => [s[0], s[1], num(s[2], 5)]);
+  const sk = list(d.sk).filter(s => Array.isArray(s) && word(s[0]) && 'sgbwh'.includes(s[1]) && s[1].length === 1).slice(0, 5 + (g >= 4) + (g >= 7)).map(s => [s[0], s[1], num(s[2], g < 5 ? 5 : g < 7 ? 6 : 7)]);
   const uq = {};
   if (d.uq && typeof d.uq === 'object') for (const k of SLOT_NAMES) if (word(d.uq[k])) uq[k] = d.uq[k];
   return {
     n: name, g, r, st: d.st, p: CHOICES.path.includes(d.p) ? d.p : '', pr: CHOICES.prof.includes(d.pr) ? d.pr : '', e: num(d.e, g), w: part(d.w, .5, 1.6), d: part(d.d, 0, .75), sk, mk, ta,
-    ul: g >= 3 && ULT_IDS[d.st].includes(d.ul) ? d.ul : '', wn: SLOT_NAMES.map((_, i) => { const q = Math.floor(Number(list(d.wn)[i] ?? -1)); return q >= 0 && q <= 7 ? q : -1; }), uq, pl: d.pl === true, sn: STANCE[d.sn] ? d.sn : 'bold'
+    ul: g >= 3 && ULT_IDS[d.st].includes(d.ul) ? d.ul : '', wn: SLOT_NAMES.map((_, i) => { const q = Math.floor(Number(list(d.wn)[i] ?? -1)); return q >= 0 && q <= 7 ? q : -1; }), uq, pl: d.pl === true, sn: STANCE[d.sn] ? d.sn : 'bold', tt: isTitle(d.tt) ? d.tt : '', kw: KEEPSAKES.includes(d.kw) ? d.kw : ''
   };
 }
 
@@ -351,7 +369,7 @@ async function weekly(db, me, mine) {
   const sum = async w => (await db.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM tally WHERE week = ?').bind(w).first()).n;
   if (!goal) {
     const people = Math.max(3, (await db.prepare('SELECT COUNT(*) AS n FROM players WHERE seen > ?').bind(now - 7 * 864e5).first()).n), kind = week % WEEKLY.length;
-    const scale = last ? Math.min(6, Math.max(.1, last.scale * Math.min(1.6, Math.max(.4, await sum(week - 1) / last.target)))) : .5;
+    const scale = last ? Math.min(6, Math.max(.1, last.scale * Math.min(2.5, Math.max(.4, await sum(week - 1) / last.target)))) : .5;
     // a goal first seen in the middle of a week covers only the days that are left
     const left = Math.min(1, Math.max(1 / 7, (start + 7 * 864e5 - now) / (7 * 864e5)));
     await db.prepare('INSERT OR IGNORE INTO goals (week, kind, target, people, scale) VALUES (?, ?, ?, ?, ?)').bind(week, kind, Math.max(100, Math.round(WEEKLY[kind][2] * people * scale * left / 100) * 100), people, scale).run();
@@ -395,12 +413,28 @@ async function standing(db, me) {
   const now = await all(week), before = (await all(week - 1)).filter(x => x.pts > 0), at = now.findIndex(x => x.pid === me), was = before.findIndex(x => x.pid === me);
   return { week, left: DUELS - await done(db, me, 'duel'), top: now.slice(0, 10).map(x => ({ id: x.pid, name: x.name, pts: x.pts, wins: x.wins, losses: x.losses, you: x.pid === me })), you: at < 0 ? null : { rank: at + 1, pts: now[at].pts }, prev: was < 0 ? null : { week: week - 1, rank: was + 1, players: before.length } };
 }
+// the week's climbs
+async function climbs(db, me) {
+  const week = weekOf(today()), all = async w => (await db.prepare('SELECT pid, name, floor, score FROM tower WHERE week = ? ORDER BY score DESC, floor DESC, pid').bind(w).all()).results;
+  const now = await all(week), before = await all(week - 1), at = now.findIndex(x => x.pid === me), was = before.findIndex(x => x.pid === me);
+  return { week, top: now.slice(0, 10).map(x => ({ id: x.pid, name: x.name, floor: x.floor, score: x.score, you: x.pid === me })), you: at < 0 ? null : { rank: at + 1, floor: now[at].floor, score: now[at].score }, prev: was < 0 ? null : { week: week - 1, rank: was + 1, players: before.length } };
+}
 async function social(db, data) {
   if (!validId(data?.pid)) return reply({ error: 'Bad request' }, 400);
   const me = await sha(data.pid), week = weekOf(today());
   const self = await db.prepare('SELECT name, data FROM players LEFT JOIN heroes ON heroes.pid = players.pid WHERE players.pid = ?').bind(me).first();
   if (!self) return reply({ error: 'You are not on the list' }, 403);
   if (data.act === 'ladder') return reply(await standing(db, me));
+  if (data.act === 'tower') return reply(await climbs(db, me));
+  if (data.act === 'climb') {
+    const hero = cleanHero(data.hero, self.name), floor = Math.floor(Number(data.floor));
+    // the game says how high it got, so this can only refuse what no hunter of that level could do
+    if (!hero || hero.r < 50 || !(floor > 0 && floor <= parOf(hero.r) + TOWER_MOST)) return reply({ error: 'Bad request' }, 400);
+    if (!await count(db, me, 'climb', 40)) return reply({ error: 'Enough for today' }, 429);
+    await db.prepare('INSERT INTO tower (week, pid, name, floor, score) VALUES (?, ?, ?, ?, ?) ON CONFLICT(week, pid) DO UPDATE SET floor = excluded.floor, score = excluded.score, name = excluded.name WHERE excluded.score > tower.score').bind(week, me, self.name, floor, floor - parOf(hero.r)).run();
+    await db.prepare('DELETE FROM tower WHERE week < ?').bind(week - 2).run();
+    return reply(await climbs(db, me));
+  }
   const house = SHADES.find(s => s.id === data.id), other = typeof data.id === 'string' && data.id !== me && !house && await db.prepare('SELECT name, data FROM players LEFT JOIN heroes ON heroes.pid = players.pid WHERE players.pid = ?').bind(data.id).first();
   if (!house && !other) return reply({ error: 'That hunter has gone' }, 404);
   const hero = house || (other.data ? { ...JSON.parse(other.data), n: other.name, id: data.id } : null);
@@ -439,6 +473,29 @@ async function social(db, data) {
     return reply({ ok: true });
   }
   return reply({ error: 'Bad request' }, 400);
+}
+
+// ---------- saves kept online ----------
+// the id is made from the player's code and says nothing about them. The save is locked on their device before it is sent
+async function backup(request, db, data) {
+  const id = data?.id, now = Date.now();
+  if (typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) return reply({ error: 'Bad request' }, 400);
+  const row = await db.prepare('SELECT data, n, at FROM saves WHERE id = ?').bind(id).first();
+  if (data.act === 'get') return row ? reply({ data: row.data, n: row.n, at: row.at }) : reply({ error: 'No save was found for that code' }, 404);
+  if (data.act === 'drop') { await db.prepare('DELETE FROM saves WHERE id = ?').bind(id).run(); return reply({ ok: true }); }
+  if (data.act !== 'put' || typeof data.data !== 'string' || data.data.length < 100 || data.data.length > 64000 || !/^[A-Za-z0-9+/=]+$/.test(data.data)) return reply({ error: 'Bad request' }, 400);
+  const n = num(data.n, 1e12);
+  // an older phone must not quietly replace a character that has gone further
+  if (row && row.n > n && data.force !== true) return reply({ error: 'The online copy is further along', n: row.n, at: row.at }, 409);
+  if (row && now - row.at < 10e3) return reply({ error: 'Saved a moment ago. Try again in a few seconds' }, 429);
+  const who = await sha('saves' + today() + (request.headers.get('CF-Connecting-IP') || '')); // only good for counting today's new saves
+  if (!row) {
+    const same = await db.prepare('SELECT COUNT(*) AS n FROM saves WHERE who = ? AND at > ?').bind(who, now - 864e5).first(), all = await db.prepare('SELECT COUNT(*) AS n FROM saves').first();
+    if (same.n >= 10 || all.n >= 3000) return reply({ error: 'No room for another save today' }, 429);
+  }
+  await db.prepare('INSERT INTO saves (id, data, n, at, who) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, n = excluded.n, at = excluded.at').bind(id, data.data, n, now, who).run();
+  await db.prepare('DELETE FROM saves WHERE at < ?').bind(now - 400 * 864e5).run();
+  return reply({ ok: true, at: now });
 }
 
 // every few minutes: has the live game gained a new update? If so, tell subscribers

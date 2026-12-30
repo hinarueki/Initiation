@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs'),{DatabaseSync}=require('
 (async()=>{const w=(await import('../worker/index.mjs')).default;
 const sql=new DatabaseSync(':memory:'),stmt=(q,a=[])=>({bind:(...x)=>stmt(q,x),first:async()=>sql.prepare(q).get(...a)??null,all:async()=>({results:sql.prepare(q).all(...a)}),run:async()=>sql.prepare(q).run(...a)});
 const env={DB:{prepare:q=>stmt(q),batch:async l=>{for(const s of l)await s.run()}}};
-const b=await chromium.launch(),errs=[],shots=[],html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('new Date(2027,0,7)','new Date(2020,0,7)');
+const b=await chromium.launch(),errs=[],shots=[],html=fs.readFileSync(__dirname+'/../index.html','utf8').replace('new Date(2027,0,7)','new Date(2020,0,7)').replace('if(festive())return null;const now','if(localStorage.season)return{k:localStorage.season,id:localStorage.season+"-t",end:Date.now()+9e7};return null;const now');
 // one part of the game in a browser of its own. The parts do not depend on each other, so they run at the same time
 const part=async(name,live,run)=>{const ctx=await b.newContext({viewport:{width:390,height:780},serviceWorkers:'block'}),p=await ctx.newPage(),lines=[],mine=[];p.on('pageerror',e=>errs.push(name+': '+e.message+' '+e.stack.split('\n').slice(1,5).join(' | ')));
 await ctx.route(/^https:\/\/(hinarueki\.github\.io|preview\.test)\//,r=>r.fulfill({contentType:'text/html',body:html}));
@@ -56,12 +56,20 @@ for(let w=from;w<=to;w++){let pages=0;
   if(!S.boss)return'LOST '+name;b.hp=0;levels(settle);out.push(name,right,hurt,S.grade,S.wc[w]);FX.finale=0;return out},w);
  await p.evaluate(()=>{FX.finale=0;draw(true)});log('world',w,'pages',pages,JSON.stringify(won),'ending',await through());await grow()}
 if(end)await end(o)};
-const god=async({p,log})=>{
+const god=async({p,log,through})=>{
 log('talents and marks',await p.evaluate(()=>[Object.keys(S.tal).length,Object.keys(S.mk).length,S.ult,S.evo]+''),'won',await p.evaluate(()=>S.won));
 // every tab, rarities, save round trip, rebirth
 log(await p.evaluate(()=>{for(const sl of SLOTS){const i=makeGear(sl,'hunter',5+Math.floor(Math.random()*3));addGear(i)}const c=[0,0,0,0,0,0,0,0];for(let i=0;i<300000;i++)c[rollOdds(GEAR_ODDS).q]++;
  for(const t of['island','hunt','gather','bounty','gear','hero','journal']){S.tab=t;draw(true)}S.tab='gear';S.gview='craft';draw(true);for(let q=5;q<8;q++){S.zone=S.grade;S.hunting=true;spawn(0);S.foe.q=q;S.tab='hunt';draw(true)}
- S.pick=null;S.skillTaken=0;draw(true);const n=readCode(saveCode()),before=[S.inv.arms,S.town].join();rebirth();return{kept:before===[S.inv.arms,S.town].join(),fresh:!S.wq&&!Object.keys(S.tal).length&&!Object.keys(S.mk).length&&!S.ult,rarity:c.map(x=>(x/3000).toFixed(3)).join(),import:!!n,rebirth:[S.grade,S.area,!!S.pid].join()}}));
+ S.pick=null;S.skillTaken=0;draw(true);const n=readCode(saveCode()),before=[S.inv.arms,S.town].join();return{before,rarity:c.map(x=>(x/3000).toFixed(3)).join(),import:!!n}}));
+// the tower, a night away, a season, and a new life through the Warden's door
+log('tower',await p.evaluate(()=>{S.auto=true;S.pick=null;S.boons=0;S.st.Damage=3e8;for(const k of['whirl','quake'])S.skills[k]=3;climbOn();const from=S.climb.n;let i=0;while(S.climb&&i++<4000){tick();S.tips=[]}return[from,S.twb,parOf(race()),i+'s',S.titles.includes('Stairclimber')]}));
+log('away',await p.evaluate(()=>{S.boss=S.enc=S.lurk=S.result=null;S.scenes=[];S.hunting=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());S.t-=8*36e5;catchUp();showAway();const t=el('awaybox').innerText.replace(/\n+/g,' / ');el('awaydlg').close();return[!!awayRep,t]}));
+await p.evaluate(()=>{localStorage.season='sun';festAt=0;festIs=null;S.scenes=[];S.camp=1;S.tab='island';S.enc=S.result=null;S.tips=[];S.ek=0;fest();draw(true)});log('season scene',await through());
+log('season',await p.evaluate(()=>{const n0=S.fest.n;for(let i=0;i<600;i++)tick();const a=S.fest.n-n0;S.fest.n=99999;let n=0;while(festReady()&&n++<9)levels(festClaim);draw(true);const o=[S.fest.k,a,n,S.kw,S.keeps,S.titles.includes('Child of Midsummer')];localStorage.season='';festAt=0;festIs=null;S.scenes=[];draw(true);return o.concat(el('fest').hidden)}));
+await p.evaluate(()=>{S.sp=40;for(const b in TREE)for(const[k]of TREE[b][2].slice(0,2))S.tree[k]=1;S.tree.odd=S.tree.heir=1;S.equip.Necklace=makeGear('Necklace','hunter',6);S.wear='Godslayer';S.earned=[{k:'bd',q:5}];S.wear=TITLES.bd[5];addMat(4000);S.boss=S.enc=S.result=null;S.scenes=[];S.tips=[];S.tab='hero';window.was={arms:S.inv.arms,town:S.town,mat:material(),sp:S.sp,wear:S.wear,style:S.style};draw(true);newLife()});
+log('new life pages',await through());
+log(await p.evaluate(()=>{setStyle(was.style);draw(true);const o={kept:was.arms===S.inv.arms&&was.town===S.town,fresh:!S.wq&&!Object.keys(S.tal).length&&!Object.keys(S.mk).length&&!S.ult,rebirth:[S.grade,S.area,S.lives,S.sp-was.sp,!!TWISTS[S.twist]].join(),half:Math.abs(material()/was.mat-.5)<.05,title:wearing()===was.wear,recalled:Object.keys(S.skills).length>=2,heirloom:!!S.equip.Necklace&&S.equip.Necklace.g===0,points:S.free>=60};for(const t of TAB_ORDER){S.tab=t;draw(true)}for(let i=0;i<600;i++)tick();o.alive=S.kills>0;return o}));
 };
 const camp=async({p,log,snap,through,grow,jump})=>{await jump(5);await grow();await snap();
 // the camp grows, people arrive, and Wren has things to say
