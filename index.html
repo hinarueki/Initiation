@@ -122,6 +122,8 @@ details>*{box-sizing:border-box}.subtabs button{padding-left:4px;padding-right:4
 @media(max-width:350px){.bpic{width:66px;height:66px}.ngoal{font-size:16px}}
 #spitch{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:350px){#spitch{font-size:11.5px}}
 .tipt{font:700 12px system-ui,sans-serif;letter-spacing:.4px;color:var(--sys);margin-bottom:2px}.brief{display:flex;gap:12px;align-items:center;margin:8px 0;font-size:14.5px;line-height:1.35}.brief .bk{flex:none;width:86px;padding:9px 0;text-align:center;border-radius:10px;font-weight:800;color:#fff;background:var(--a);box-shadow:0 0 10px var(--a)}.notice .seal span{color:inherit!important;background:none!important;-webkit-text-fill-color:#fff}.notice .stamp{left:14px;top:44px;font-size:16px;padding:1px 7px}.notice .ngoal span{font-weight:700}
+.howd{text-align:left;color:#d8def4;font-size:14.5px;line-height:1.4}.howd ol{margin:4px 0;padding-left:20px}.howd li{margin:4px 0}.howd p{margin:6px 0}.ring3{display:block;width:190px;max-width:70%;margin:2px auto}.ring3 g svg{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.howd.dark{padding:10px 12px;border-radius:12px;background:#0c1026}
+.howr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.howr>div{padding:6px 2px;text-align:center;border-radius:10px;background:#1a2144;border:1px solid #3a4574}.howr>.yes{border-color:#ffd860}.howr>.no{border-color:#e0503a}.howr small{display:block;font-size:12px;color:#b8c0e0}.howr i{display:inline-block;width:30px;height:30px}.howr svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.howr b{display:block;font-size:12.5px!important;color:#c8d0f0!important}.howr .yes b{color:#ffd860!important}.howr .no b{color:#ff9a7a!important}#talk .ascc small b{color:#fff;font-size:13px}
 </style><style id="lookcss"></style></head><body><main><dialog id="info"><div id="itxt"></div><form method="dialog"><button>Close</button></form></dialog><div id="room" hidden><canvas></canvas><button id="roomx">Back</button><div id="talk" role="dialog" aria-live="polite"></div></div><dialog id="yule" aria-label="Merry Christmas"><canvas aria-hidden="true"></canvas><button id="yulex">Later</button><div id="yulep" aria-live="polite"></div></dialog><div id="fx" role="status" hidden><i></i><span></span></div>
 <button id="menubtn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>The Initiation</h1><canvas id="isle" width="1100" height="330" aria-hidden="true"></canvas><dialog id="news" aria-labelledby="newstitle"><h2 id="newstitle"></h2><div id="newslist"></div><form method="dialog"><button autofocus>Close</button></form></dialog><div id="ev" class="box" hidden></div>
 <div id="play" hidden>
@@ -643,33 +645,53 @@ function options(){const[,o,path,extra]=encData(),list=o();if(path&&S.path===pat
 function resolve(n){const[label,w]=options()[n],scene=encData()[0],rare=S.enc.r;levels(()=>{const out=w.go(),got=typeof out==='string'&&w.d.includes('chance')?out:w.d;S.result={scene,label,got,rare};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);say(label+': '+got);progress('enc');gainTp(25)});S.enc=null;S.encT=(300+Math.floor(Math.random()*240)-15*Math.min(8,S.seek))*(tw('hunted')?2:1)}
 function encounter(){if(near&&!awayNow&&!S.ally&&!S.race&&Math.random()<.35){S.enc={r:false,h:near,i:0};near=null;say(S.enc.h.n+' is hunting nearby');return}if(Math.random()<godChance()){S.enc={r:true,god:true,i:Math.floor(Math.random()*GODS.length)};say('A god has noticed you!');return}const rare=Math.random()<.1+.05*S.seek+.01*boost('bl');S.enc={r:rare,i:Math.floor(Math.random()*(rare?RENC:ENC).length)};say(rare?'A rare encounter has appeared!':'Something catches your eye.')}
 // <arena> these lines stand in both index.html and worker/index.mjs, and tests/arena.cjs checks that they match
+// a duel is three rounds. Before each, both hunters pick a stance in secret, and one that beats the other earns a free blow.
 // a stance beats one other: [name, the one it beats, how it is described]
 const STANCE = { bold: ['Bold', 'patient', 'boldly'], patient: ['Patient', 'guarded', 'patiently'], guarded: ['Guarded', 'bold', 'with their guard up'] };
 // the shared goal of the week, in turn: [what counts, what it is called, how much each hunter is good for in a week]
 const WEEKLY = [['kill', 'Slay beasts', 90000], ['rare', 'Slay Uncommon or better beasts', 25000], ['gather', 'Gather supplies at camp', 20000]], STEPS_AT = [.25, .6, 1];
+const ROUNDS = 3, BLOWS = 6, beats = k => Object.keys(STANCE).find(s => STANCE[s][1] === k);
+// what hunter h will probably do next. mine and theirs are the stances so far, seen from h's side:
+// first the one they like, then the one that just worked, or the one that would have worked
+const lean = (h, mine, theirs) => { const a = mine[mine.length - 1], b = theirs[mine.length - 1]; return !a ? h.sn : STANCE[a][1] === b ? a : STANCE[b][1] === a ? beats(b) : h.sn; };
+// they do it about two times in three
+const nextStance = (h, mine, theirs, seed) => { const n = (Math.imul(seed ^ (mine.length + 1) * 0x9E3779B1, 0x85EBCA6B) >>> 9) % 600; return n < 300 ? lean(h, mine, theirs) : Object.keys(STANCE)[n % 3]; };
 // two hunters strike in turn until one falls. Power is measured against each hunter's own level, so any two can meet.
-// a, b: the hunters. sa, sb: their stances. Each line of the log is [who, kind, id, rarity, harm, lucky, healed, life of a, life of b, what happened]
+// a, b: the hunters. sa, sb: their stance in each round. With fewer than three of them the fight stops where the next has to be chosen.
+// Each line of the log is [who, kind, id, rarity, harm, lucky, healed, life of a, life of b, what happened]. at: where each round starts in it. edge: who won each choice, or -1
 function spar(a, b, sa, sb, seed) {
   let n = seed >>> 0;
   const rnd = () => { n = (n + 0x6D2B79F5) >>> 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const side = (h, foe, st, other) => {
+  const side = (h, foe) => {
     const all = [...h.mk, ...h.ta], has = k => all.includes(k);
-    const life = Math.round(100 + 11 * Math.max(0, foe.g - h.g) + (foe.ul && !h.ul ? 12 : 0) + 1.5 * all.length);
-    return { h, has, st, life, full: life, atk: Math.pow(Math.min(1.6, Math.max(.5, h.w)), .4) * (STANCE[st][1] === other ? 1.08 : 1) * (1 + .03 * ['drake', 'sun', 'arms8', 'giant', 'burn'].filter(has).length), luck: .08 + .35 * Math.min(.75, Math.max(0, h.d)), turn: 0, sk: 0, uc: 0, up: 0, ward: 0, open: 0, spent: false };
+    const life = Math.round(150 + 20 * Math.max(0, foe.g - h.g) + (foe.ul && !h.ul ? 18 : 0) + 2.2 * all.length);
+    return { h, has, life, full: life, atk: Math.pow(Math.min(1.6, Math.max(.5, h.w)), .4) * (1 + .03 * ['drake', 'sun', 'arms8', 'giant', 'burn'].filter(has).length), luck: .08 + .35 * Math.min(.75, Math.max(0, h.d)), turn: 0, sk: 0, uc: 0, up: 0, ward: 0, open: 0, spent: false };
   };
-  const A = side(a, b, sa, sb), B = side(b, a, sb, sa), log = [];
+  const A = side(a, b), B = side(b, a), log = [], at = [], edge = [];
   if (A.has('ambush')) B.life = Math.round(B.life * .9);
   if (B.has('ambush')) A.life = Math.round(A.life * .9);
   const start = [A.life, B.life];
-  let who = (sa === 'bold' ? .15 : 0) + rnd() >= (sb === 'bold' ? .15 : 0) + .5 ? 0 : 1;
+  let who = 0, open = false;
   for (let beat = 0; beat < 80 && A.life > 0 && B.life > 0; beat++, who = 1 - who) {
+    const r = beat / BLOWS;
+    if (r < ROUNDS && Number.isInteger(r)) {
+      const x = sa[r], y = sb[r];
+      if (!x || !y) { open = true; break; }
+      const e = STANCE[x][1] === y ? 0 : STANCE[y][1] === x ? 1 : -1;
+      at.push(log.length); edge.push(e); who = e < 0 ? rnd() < .5 ? 0 : 1 : e;
+      if (e >= 0) {
+        // the free blow. It cannot end a duel, so every round is played
+        const me = e ? B : A, foe = e ? A : B, dmg = Math.min(foe.life - 1, Math.round(11 * me.atk * (.9 + .2 * rnd())));
+        if (dmg > 0) { foe.life -= dmg; log.push([e, 'c', e ? y : x, 0, dmg, 0, 0, A.life, B.life, 'counter']); }
+      }
+    }
     const me = who ? B : A, foe = who ? A : B, h = me.h;
     let kind = 'a', id = '', q = 0, dmg = 9, heal = 0, note = '';
     me.turn++; me.uc += 18 + (me.has('restless') ? 6 : 0);
     if (h.ul && me.uc >= 100) { kind = 'u'; id = h.ul; dmg = me.has('cataclysm') ? 38 : 31; me.uc = 0; }
     else if (h.sk.length && me.turn % 2 === 0) {
       const s = h.sk[me.sk++ % h.sk.length]; kind = 's'; id = s[0]; q = s[2]; dmg = 14 * (1 + .05 * q);
-      if (s[1] === 'g') { dmg *= .75; note = 'ward'; } else if (s[1] === 'b') { dmg *= .45; note = 'up'; } else if (s[1] === 'w') { dmg *= .8; note = 'open'; } else if (s[1] === 'h') { dmg *= .4; heal = 9 + q; }
+      if (s[1] === 'g') { dmg *= .75; note = 'ward'; } else if (s[1] === 'b') { dmg *= .45; note = 'up'; } else if (s[1] === 'w') { dmg *= .8; note = 'open'; } else if (s[1] === 'h') { dmg *= .4; heal = 12 + q; }
       if (me.has('echo') && rnd() < .2) { dmg *= 1.6; note = note || 'echo'; }
     }
     const lucky = rnd() < me.luck;
@@ -683,10 +705,10 @@ function spar(a, b, sa, sb, seed) {
     if (note === 'open') foe.open = 2;
     dmg = Math.max(1, Math.round(dmg)); heal = Math.min(heal, me.full - me.life);
     me.life += heal; foe.life -= dmg; foe.uc += 5;
-    if (foe.life <= 0 && foe.has('undying') && !foe.spent) { foe.spent = true; foe.life = 14; note = 'undying'; }
+    if (foe.life <= 0 && foe.has('undying') && !foe.spent) { foe.spent = true; foe.life = 20; note = 'undying'; }
     log.push([who, kind, id, q, dmg, lucky ? 1 : 0, heal, Math.max(0, A.life), Math.max(0, B.life), note]);
   }
-  return { win: A.life > 0 && (B.life <= 0 || A.life / A.full >= B.life / B.full), full: [A.full, B.full], start, log };
+  return { over: !open, win: !open && A.life > 0 && (B.life <= 0 || A.life / A.full >= B.life / B.full), full: [A.full, B.full], start, log, at, edge };
 }
 // the house keeps a few duelists, so the ring is never empty
 const SHADES = [
@@ -3612,50 +3634,73 @@ function drawPlayers(){const B=el('playerslist');B.textContent='';
 // ---------- the duels list ----------
 async function openDuels(){const D=el('dueldlg');if(!D.open)D.showModal();drawDuels();if(!roster)await checkIn();await getLadder(true);drawDuels()}
 async function getLadder(tellMe){try{ladder=await social('ladder');ladder.err=''}catch(e){if(tellMe)ladder={err:e.message,left:0,top:[]}}matesig=''}
-const foes=()=>{const by=(a,b)=>Math.abs(a-S.grade)-Math.abs(b-S.grade),real=people().sort((a,b)=>by(a.grade,b.grade)||b.online-a.online).slice(0,4).map(p=>[p.id,p.name,G[p.grade]+'-grade '+(p.style||'')]);
- return real.concat([...SHADES].sort((a,b)=>by(a.g,b.g)).slice(0,real.length>1?2:3).map(s=>[s.id,s.n,G[s.g]+'-grade '+s.st+', keeps the ring']))};
+const foes=()=>{const by=(a,b)=>Math.abs(a-S.grade)-Math.abs(b-S.grade),real=people().sort((a,b)=>by(a.grade,b.grade)||b.online-a.online).slice(0,4).map(p=>[p.id,p.name,G[p.grade]+'-grade '+(p.style||''),{g:p.grade,e:p.grade,st:p.style||'Melee',p:p.path||'',mk:[],uq:{},wn:Array(13).fill(Math.min(6,Math.max(0,p.grade-1)))}]);
+ return real.concat([...SHADES].sort((a,b)=>by(a.g,b.g)).slice(0,real.length>1?2:3).map(s=>[s.id,s.n,G[s.g]+'-grade '+s.st+', keeps the ring',s]))};
 function drawDuels(){const B=el('duelbox');B.textContent='';
- line(B,'You duel a copy of them, so they need not be here. Grade counts for little. Your build and your stance decide it.','m');
  line(B,!ladder?'Loading the ladder\u2026':ladder.err?ladder.err+' You can still practise.':ladder.left?ladder.left+(ladder.left>1?' duels count':' duel counts')+' for the ladder today.':'No more duels count today, but you can practise all you like.');
- foes().forEach(([id,n,d])=>{const r=line(B,'','foerow'),w=line(r,'');line(w,n,'gn');line(w,d,'m');btn(r,'Duel',()=>goDuel(id))});
+ foes().forEach(([id,n,d,h])=>{const r=line(B,'','foerow');r.innerHTML='<img class="face" src="'+duelFace(h)+'" alt="" style="border-color:'+GCOL[h.g]+'">';const w=line(r,'');line(w,n,'gn');line(w,d,'m');btn(r,'Duel',()=>goDuel(id))});
+ const Y=document.createElement('details'),y=document.createElement('summary');y.textContent='How duels work';Y.append(y);const yb=line(Y,'','howd dark');yb.innerHTML=ringArt()+'<ol><li>You duel a copy of them, so they need not be here.</li><li>Three rounds. Before each, you both pick a stance in secret. The one that beats the other earns a free blow.</li><li>Then you trade blows. Strength is measured against your own level, so any two hunters can meet.</li></ol>';B.append(Y);
  const D=document.createElement('details'),s=document.createElement('summary');s.textContent='This week\u2019s ladder'+(ladder&&ladder.you?' (you are '+nth(ladder.you.rank)+')':'');D.append(s);D.open=!!(ladder&&ladder.top.length);const Z=document.createElement('details'),z=document.createElement('summary');z.textContent='Points and prizes';Z.append(z);
  if(ladder&&ladder.top.length)ladder.top.forEach((x,i)=>{const d=line(D,'','board'+(x.you?' you':'')),a=document.createElement('span'),b=document.createElement('span');a.textContent=(i+1)+'. '+x.name+(x.you?' (you)':'');b.textContent=x.pts+' points, '+x.wins+' won';d.append(a,b)});else line(D,'Nobody has duelled yet this week. Be the first.','m');
  line(Z,'A win gives more for a stronger hunter and less for the same one twice in a day. On Monday it starts again. First gets '+ldPrize(1).d+' and a title, second and third '+ldPrize(2).d+', everyone else with points '+ldPrize(9).d+'.','m');B.append(D,Z)}
 async function goDuel(x){const h=typeof x==='object'?x:SHADES.find(s=>s.id===x);if(timed()){say('Finish your fight first');return}
  try{const foe=typeof x==='object'?x:tidyHero(h||(await social('hero',{id:x})).hero,x);if(!foe)throw new Error('That hunter has gone');const back=el('dueldlg').open;document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!ladder)await getLadder(true);duelScene(foe,back)}
  catch(e){if(el('dueldlg').open)oops(el('duelbox'),e);else say(e.message)}}
+// how two hunters compare before anyone chooses anything
+const chanceOf=foe=>{const me=tidyHero(myHero(),'me'),K=Object.keys(STANCE);let w=0;for(let i=0;i<90;i++){const s=n=>[0,1,2].map(j=>K[Math.floor(i/3**j+n*(j+1)*(i%4))%3]);w+=spar(me,foe,s(0),s(1),i*7919+13).win}return w/90};
+const chanceWord=x=>x>.8?['You are much stronger','#8af0a0']:x>.6?['You are stronger','#8af0a0']:x>.4?['An even match','#ffe08a']:x>.2?['They are stronger','#ffb07a']:['They are much stronger','#ff8a7a'];
+// what gives a hunter away before a round, and what a free blow is called
+const CLUE={bold:['leans forward','bold'],patient:['watches your hands','patient'],guarded:['raises their guard','guarded']},FREE={bold:'Rushed them!',patient:'Saw it coming!',guarded:'Turned it back!'};
+const SCOL={bold:'#ff7a4a',patient:'#6ac8ff',guarded:'#8ae08a'};
+// a sword, an eye and a shield
+const sicon=k=>'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="'+{bold:'M33 5L15 24M33 5l-1 9L19 28M33 5l-9 1L11 20M8 19l13 13M14 26l-7 7',patient:'M4 20C11 9 29 9 36 20C29 31 11 31 4 20zM20 14.500a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11z',guarded:'M20 4l14 5v10c0 8-6 14-14 17C12 33 6 27 6 19V9zM20 12v15M13 18h14'}[k]+'"/></svg>';
+// a hunter's face, for lists
+const DFACE={},duelFace=h=>{const key=JSON.stringify([h.st,h.p,h.e,h.wn,h.uq]);if(DFACE[key])return DFACE[key];const cv=document.createElement('canvas');cv.width=cv.height=112;const c=cv.getContext('2d'),g=c.createRadialGradient(56,44,8,56,56,76);g.addColorStop(0,'#5a6090');g.addColorStop(1,'#1b1d2e');c.fillStyle=g;c.fillRect(0,0,112,112);c.translate(54,292);c.scale(3,3);drawHero(c,0,0,.6,{...heroLook(h),mk:[],kw:''},{});return DFACE[key]=cv.toDataURL()};
+// the three stances in a ring, each pointing at the one it beats
+const ringArt=()=>{const P={bold:[90,30],patient:[150,112],guarded:[30,112]};return'<svg viewBox="0 0 180 146" class="ring3" role="img" aria-label="Bold beats patient, patient beats guarded, guarded beats bold"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd860"/></marker></defs>'+Object.keys(P).map(k=>{const[a,b]=P[k],[x,y]=P[STANCE[k][1]],l=Math.hypot(x-a,y-b),u=(x-a)/l,v=(y-b)/l;return'<path d="M'+(a+u*27)+' '+(b+v*27)+'L'+(x-u*29)+' '+(y-v*29)+'" stroke="#ffd860" stroke-width="3" marker-end="url(#ah)"/>'}).join('')+Object.keys(P).map(k=>'<circle cx="'+P[k][0]+'" cy="'+P[k][1]+'" r="23" fill="#171a34" stroke="'+SCOL[k]+'" stroke-width="3"/><g transform="translate('+(P[k][0]-13)+' '+(P[k][1]-13)+')">'+sicon(k).replace('<svg','<svg width="26" height="26" style="color:'+SCOL[k]+'" stroke="'+SCOL[k]+'"')+'</g><text x="'+P[k][0]+'" y="'+(k==='bold'?P[k][1]+5:P[k][1]+32)+'" '+(k==='bold'?'dx="30" ':'text-anchor="middle" ')+'font-size="12.5" font-weight="700" fill="#fff">'+STANCE[k][0]+'</text>').join('')+'</svg>'};
 // ---------- the duel: two hunters, each with an animation engine of their own ----------
 const fighter=h=>Object.assign(Object.create(FX),{h,look:heroLook(h),t:0,foe:null,ghost:null,parts:[],shots:[],nums:[],rings:[],bits:[],drops:[],act:null,shake:0,flash:0,hurtAt:-9,bite:-9,pend:0,next:null,finale:0,intro:null,stop:0,tell:null,react:null,combo:0,zoom:-9,num(){},swap(){}});
 function duelScene(foe,back){if(stageOff)stageOff();const box=el('room'),cv=box.querySelector('canvas'),c=cv.getContext('2d'),talk=el('talk'),vv=window.visualViewport,H=640,buzz=x=>{try{navigator.vibrate&&navigator.vibrate(x)}catch(e){}};
  const me=tidyHero(myHero(),'me'),F=[fighter(me),fighter(foe)],land0=314;
- let W=360,raf=0,prev=0,T=0,st='pick',at=0,over=false,gy=300,z=1,pan=0,res=null,i=0,gap=0,who=0,life=[1,1],lag=[1,1],full=[1,1],fall=[0,0],nums=[],said=[],tag=null,cur=null,shake=0,flash=0,quick=1;
+ let W=360,raf=0,prev=0,T=0,st='pick',at=0,over=false,sent=false,bout=null,odds=chanceWord(chanceOf(foe)),gy=300,z=1,pan=0,res=null,i=0,gap=0,who=0,life=[1,1],lag=[1,1],full=[1,1],fall=[0,0],nums=[],said=[],tag=null,cur=null,shake=0,flash=0,quick=1;
  const size=()=>{if(vv){box.style.top=vv.offsetTop+'px';box.style.height=vv.height+'px'}const d=Math.min(2,devicePixelRatio||1),w=box.clientWidth||360,h=box.clientHeight||640;cv.width=w*d;cv.height=h*d;W=H*w/h;c.setTransform(h*d/H,0,0,h*d/H,0,0)};
  const off=()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);if(vv){vv.removeEventListener('resize',size);vv.removeEventListener('scroll',size)}talk.className='';talk.style.removeProperty('--a');if(stageOff===off){stageOff=null;document.body.classList.remove('staged')}};
  const finish=()=>{if(over)return;over=true;off();save();draw(true);if(stageOff)return;box.classList.add('out');setTimeout(()=>{if(!stageOff)box.hidden=true;box.classList.remove('out')},500);if(back)openDuels()};
  const panel=(t,x)=>{talk.textContent='';talk.hidden=false;talk.className='asc';talk.style.setProperty('--a',GCOL[foe.g]);const b=document.createElement('b');b.textContent=t;talk.append(b);if(x){const q=document.createElement('p');q.textContent=x;talk.append(q)}talk.scrollTop=0};
  const go=(t,fn)=>{const b=document.createElement('button');b.className='go';b.textContent=t;b.onclick=fn;talk.append(b);return b};
  const quit=el('roomx'),set=x=>{st=x;at=T};
- const start=async k=>{if(st!=='pick')return;set('wait');S.sn=k;save();panel('The ring falls quiet\u2026');quit.hidden=true;let r=null,why='';
-  try{if(ladder&&ladder.left===0)throw{status:429};r=await social('duel',{id:foe.id,stance:k,hero:myHero()});ladder={...ladder,err:'',week:r.week,left:r.left,top:r.top,you:r.you,prev:r.prev}}
-  catch(e){why=e.status===429?'':e.message||'';if(e.status===429&&ladder)ladder.left=0;const s=crypto.getRandomValues(new Uint32Array(1))[0],theirs=s%100<60?foe.sn:Object.keys(STANCE)[s%3];r={...spar(me,foe,k,theirs,s),theirs,pts:null}}
-  if(over)return;matesig='';res={...r,mine:k,why};full=r.full;life=[...r.start];lag=[...r.start];
-  // rewards are given at once, so leaving early loses nothing
-  if(r.pts!==null)levels(()=>{festCount(3);if(r.win){S.dw++;res.got=gainMat(60)+' and '+gainXp(late()?.5:.05)}else res.got=gainMat(20)});save();
-  talk.hidden=true;quit.hidden=false;quit.textContent='Skip';quit.onclick=()=>{if(st==='fight'){i=res.log.length;const l=res.log.at(-1);life=[l[7],l[8]];cur=null;F.forEach(f=>{f.act=null;f.shots=[]});gap=0}};set('fight')};
+ // before each round: what they seem to be about to do, and your three answers
+ const choose=(note)=>{const n=res?res.edge.length:0,like=lean(foe,res?res.theirs:[],res?res.mine:[]);set('pick');quit.hidden=n>0;quit.textContent='Leave';quit.onclick=finish;panel('Round '+(n+1)+' of '+ROUNDS,(note?note+' ':'')+foe.n+' '+CLUE[like][0]+'. Probably '+CLUE[like][1]+'.');
+  Object.keys(STANCE).forEach((k,j)=>{const b=document.createElement('button');b.className='ascc';b.style.setProperty('--c',SCOL[k]);b.style.animationDelay=.08*j+'s';b.innerHTML=sicon(k);const q=document.createElement('span'),h=document.createElement('strong'),s=document.createElement('small');h.textContent=STANCE[k][0];s.innerHTML='Beats <b>'+STANCE[STANCE[k][1]][0].toLowerCase()+'</b>, loses to <b>'+STANCE[beats(k)][0].toLowerCase()+'</b>';q.append(h,s);b.append(q);b.onclick=()=>start(k);talk.append(b)});
+  if(n)return;const h=document.createElement('button');h.className='ascw';h.textContent='How duels work';h.onclick=()=>teach(choose);talk.append(h)};
+ const teach=then=>{set('pick');panel('How duels work');const d=document.createElement('div');d.className='howd';d.innerHTML=ringArt()+'<ol><li>A duel is three rounds. Before each one you both pick a stance, in secret.</li><li>If yours beats theirs, you land a free blow. If theirs beats yours, they do.</li><li>Then you trade blows. Gear, skills and marks do the rest.</li></ol><p>Watch how they stand. It gives them away about two times in three.</p>';talk.append(d);go('Got it',()=>{S.told.rounds=1;save();then()})};
+ const start=async k=>{if(st!=='pick')return;set('wait');const n=res?res.edge.length:0;if(!n)S.sn=k;save();panel('The ring falls quiet\u2026');quit.hidden=true;let r=null,why=res?res.why:'';
+  if(!bout)try{if(!sent&&ladder&&ladder.left===0)throw{status:429};r=await social(sent?'round':'duel',{id:foe.id,stance:k,hero:myHero(),rounds:ROUNDS});sent=true;if(ladder&&!n)ladder.left=Math.max(0,ladder.left-1);if(r.over)ladder={...ladder,err:'',week:r.week,left:r.left,top:r.top,you:r.you,prev:r.prev}}
+  catch(e){if(over)return;
+   // a duel that has begun on the service can only go on there
+   if(sent){panel('The connection dropped','The duel is waiting for you.');go('Try again',()=>{st='pick';start(k)});const q=document.createElement('button');q.className='ascw';q.textContent='Leave the duel';q.onclick=finish;talk.append(q);return}
+   why=e.status===429?'':e.message||'';if(e.status===429&&ladder)ladder.left=0;bout={seed:crypto.getRandomValues(new Uint32Array(1))[0],sa:[],sb:[]}}
+  if(bout){bout.sb.push(nextStance(foe,bout.sb,bout.sa,bout.seed));bout.sa.push(k);r={...spar(me,foe,bout.sa,bout.sb,bout.seed),mine:[...bout.sa],theirs:[...bout.sb],pts:null}}
+  if(over)return;matesig='';res={...r,why};full=r.full;if(!n){life=[...r.start];lag=[...r.start]}
+  // the reward is given as soon as it is known, so leaving early loses nothing
+  if(r.over&&r.pts!==null)levels(()=>{festCount(3);if(r.win){S.dw++;res.got=gainMat(60)+' and '+gainXp(late()?.5:.05)}else res.got=gainMat(20)});save();
+  talk.hidden=true;quit.hidden=false;quit.textContent='Skip';quit.onclick=()=>{if(st==='fight'){i=res.log.length;const l=res.log.at(-1);life=[l[7],l[8]];cur=null;F.forEach(f=>{f.act=null;f.shots=[]});gap=0;at=Math.min(at,T-3)}};SND.play(res.edge[n]===0?'good':res.edge[n]===1?'hurt':'tap');set('fight')};
  const hurt=(k,n,last)=>{const L=cur;if(!L)return;const f=1-k;life[f]=last?L[7+f]:Math.max(L[7+f],life[f]-n);F[f].hitAt=T;F[f].hard=last&&L[1]!=='a'?1:.5;nums.push({x:(f?252:62)+(Math.random()*24-12),y:104-19*nums.filter(x=>x.hit===f&&x.l>.75).length,hit:f,s:'-'+n,c:L[5]&&last?'#ffe060':L[1]==='a'?'#ffffff':L[1]==='u'?'#ffd070':'#ffb07a',z:L[1]==='a'?17:last?26:19,l:1.2});if(L[5]&&last)nums.push({x:f?246:68,y:70,s:'Lucky!',c:'#ffe060',z:17,l:1.2})};
  F.forEach((f,k)=>{f.hitAt=-9;f.land=function(){const a=this.act;if(!a||a.landed)return;a.i++;const last=a.i>=a.n,d=last?a.left:Math.min(a.left,Math.round(a.dmg/a.n));a.left-=d;if(d>0)hurt(k,d,last);if(last)a.landed=true;this.stop=last&&a.color?.08:.03}});
  // one line of the log becomes one blow
- const play=L=>{cur=L;who=L[0];const f=F[who],h=f.h;if(L[1]!=='u')SND.play(L[1]==='s'?'skill':h.st,h.st);f.bite=-9;f.act=null;f.shots=[];let name='',q=0;
+ const play=L=>{cur=L;who=L[0];const f=F[who],h=f.h;if(L[1]!=='u')SND.play(L[1]==='s'||L[1]==='c'?'skill':h.st,h.st);f.bite=-9;f.act=null;f.shots=[];let name='',q=0;
   if(L[1]==='u'){const u=ULTS[h.st].find(x=>x[0]===L[2])||ULTS[h.st][0];f.skill('u-'+u[0],h.st,u[4]);Object.assign(f.act,{name:u[1],q:6,ult:1,mir:who===1});buzz([30,40,90])}
-  else if(L[1]==='s'&&Object.hasOwn(SK,L[2])){const s=SK[L[2]];q=Math.min(7,L[3]);f.skill(s[5],h.st,s[6]);Object.assign(f.act,{name:s[0],q});name=s[0]}else f.attack(h.st);
-  f.act.dmg=f.act.left=L[4];tag=name?{s:name,c:QC[q],at:T,k:who}:null;
+  else if(L[1]==='s'&&Object.hasOwn(SK,L[2])){const s=SK[L[2]];q=Math.min(7,L[3]);f.skill(s[5],h.st,s[6]);Object.assign(f.act,{name:s[0],q});name=s[0]}else if(L[1]==='c'){name=FREE[L[2]]||'A free blow';f.skill('slash',h.st,SCOL[L[2]]);Object.assign(f.act,{name,q:4});q=4;buzz(40)}else f.attack(h.st);
+  f.act.dmg=f.act.left=L[4];tag=name?{s:name,c:L[1]==='c'?SCOL[L[2]]:QC[q],at:T,k:who}:null;
   const note={ward:'On guard',up:'Growing stronger',open:'An opening',echo:'Echo',undying:''}[L[9]];if(note)nums.push({x:L[9]==='open'?(who?62:252):who?252:62,y:62,s:note,c:'#bfe0ff',z:14,l:1.4,late:.5});if(L[6])nums.push({x:who?252:62,y:80,s:'+'+L[6],c:'#8af0a0',z:18,l:1.3,late:.4});
-  said.unshift({k:who,s:(who?foe.n:me.n)+(name||L[1]==='u'?': '+(name||f.act.name)+', ':' strikes, ')+L[4],c:L[1]==='u'?'#ffd070':name?'#ffffff':'#c4cade'});said.length=Math.min(said.length,5);
+  said.unshift({k:who,s:(who?foe.n:me.n)+(L[1]==='c'?' lands a free blow, ':name||L[1]==='u'?': '+(name||f.act.name)+', ':' strikes, ')+L[4],c:L[1]==='u'?'#ffd070':name?'#ffffff':'#c4cade'});said.length=Math.min(said.length,5);
   quick=L[1]==='a'?1.15:1};
  const text=(s,x,y,sz,f,a=1,k=1,al='center',w=W-24)=>{c.save();c.globalAlpha=Math.max(0,Math.min(1,a));c.translate(x,y);c.scale(k,k);c.textAlign=al;let q=sz;c.font='900 '+q+'px Georgia,serif';while(q>11&&c.measureText(s).width>w)c.font='900 '+(--q)+'px Georgia,serif';c.lineWidth=Math.max(3,q*.16);c.lineJoin='round';c.strokeStyle='#000c';c.strokeText(s,0,0);c.fillStyle=f;c.fillText(s,0,0);c.restore()};
  const done=()=>{set('end');quit.hidden=true;const w=res.win,r=res,you=ladder&&ladder.you;buzz(w?[60,40,120]:60);SND.play(w?'win':'lose');
-  const how=STANCE[r.mine][1]===r.theirs?'Your stance beat theirs.':STANCE[r.theirs][1]===r.mine?'Their stance beat yours.':'Neither stance had the edge.';
-  setTimeout(()=>{if(over)return;panel(w?'You won':foe.n+' won','They fought '+STANCE[r.theirs][2]+'. '+how+' '+(r.pts===null?(r.why?r.why+' ':'')+'Practice, so nothing was at stake.':(r.pts?'+'+r.pts+' ladder points'+(you?', and you are '+nth(you.rank)+' this week':''):'No points for losing to the same hunter again')+'. You also get '+r.got+'.'));
+  const got=r.edge.filter(e=>e===0).length,gave=r.edge.filter(e=>e===1).length,strong=odds[1]==='#8af0a0',weak=odds[1]!=='#ffe08a'&&!strong;
+  const how=w?got>gave?'You read them better than they read you.':strong?'You were the stronger hunter.':got<gave?'They read you better, and it was not enough.':'It was close, and you had a little more left.':gave>got?'They read you better than you read them.':weak?'They were the stronger hunter.':got>gave?'You read them better, and it was not quite enough.':'It was close, and they had a little more left.';
+  setTimeout(()=>{if(over)return;panel(w?'You won':foe.n+' won',how);const R=document.createElement('div');R.className='howr';r.edge.forEach((e,n)=>{const d=document.createElement('div');d.className=e===0?'yes':e===1?'no':'';d.innerHTML='<small>Round '+(n+1)+'</small><span><i style="--c:'+SCOL[r.mine[n]]+'">'+sicon(r.mine[n])+'</i><i style="--c:'+SCOL[r.theirs[n]]+'">'+sicon(r.theirs[n])+'</i></span><b>'+(e===0?'Your blow':e===1?'Their blow':'No edge')+'</b>';R.append(d)});talk.append(R);
+   const p=document.createElement('p');p.textContent=r.pts===null?(r.why?r.why+' ':'')+'Practice, so nothing was at stake.':(r.pts?'+'+r.pts+' ladder points'+(you?', and you are '+nth(you.rank)+' this week':''):'No points for losing to the same hunter again')+'. You also get '+r.got+'.';talk.append(p);
    if(!foe.id.startsWith('house')){const b=go('Say \u201c'+WORDS[0]+'\u201d',()=>{b.disabled=true;b.textContent='Sent';social('word',{id:foe.id,x:0}).catch(()=>{b.textContent='Already said today'})});b.className='ascw'}
    go('Done',finish)},900)};
  const side=(k,V)=>{const f=F[k],o=F[1-k],p=heroPose(f),e=T-f.hitAt,fl=e>=0&&e<.35?(1-e/.35)*(f.hard||.5):0,idle=f.act?0:Math.sin(T*1.7+k*2)*3;if(!f.act){p.step=Math.sin(T*1.7+k)*.12;p.lean=Math.sin(T*1.7+k)*.02}
@@ -3670,7 +3715,7 @@ function duelScene(foe,back){if(stageOff)stageOff();const box=el('room'),cv=box.
  const paint=dt=>{const e=T-at,low=!talk.hidden&&st!=='fight',deep=low?Math.max(196,Math.min(330,(1-(talk.offsetHeight+10)/(box.clientHeight||640))*H-26)):430,A=F[who].act,ult=A&&A.ult;
   gy+=(deep-gy)*Math.min(1,dt*5);const zz=Math.min(1.7,W/298)*(st==='pick'?.98:ult?1.1:A&&A.kind!=='basic'?1.05:1);z+=(zz-z)*Math.min(1,dt*5);const to=A&&A.kind!=='basic'?(who?1:-1)*(ult?10:7):0;pan+=(to-pan)*Math.min(1,dt*4);
   if(st==='fight'){for(const f of F)f.step(dt*quick);
-   if(e>1.5&&!(A||F[who].shots.length)){if(cur){life=[cur[7],cur[8]];if(cur[9]==='undying')nums.push({x:who?62:252,y:70,s:'Undying!',c:'#ffe07a',z:22,l:1.5});cur=null;gap=.14}gap-=dt;if(gap<=0){if(i<res.log.length)play(res.log[i++]);else{const l=res.win?1:0;life[l]=Math.min(life[l],life[1-l]);done()}}}}
+   if(e>2.1&&!(A||F[who].shots.length)){if(cur){life=[cur[7],cur[8]];if(cur[9]==='undying')nums.push({x:who?62:252,y:70,s:'Undying!',c:'#ffe07a',z:22,l:1.5});cur=null;gap=.14}gap-=dt;if(gap<=0){if(i<res.log.length)play(res.log[i++]);else if(!res.over)choose();else{const l=res.win?1:0;life[l]=Math.min(life[l],life[1-l]);done()}}}}
   else for(const f of F)f.step(dt);
   for(let k=0;k<2;k++){lag[k]=Math.max(life[k],lag[k]-dt*full[k]*.35);if(st==='end'&&k===(res.win?1:0))fall[k]=Math.min(1,fall[k]+dt*1.7)}
   shake=Math.max(F[0].shake,F[1].shake);flash=Math.max(F[0].flash,F[1].flash);
@@ -3685,9 +3730,11 @@ function duelScene(foe,back){if(stageOff)stageOff();const box=el('room'),cv=box.
   // what the other one still has in the air
   for(const q of F[1-who].parts){const x=who?q.x:land0-q.x;c.globalAlpha=Math.min(1,q.l*2);c.fillStyle=q.c;c.fillRect(x-q.s/2,q.y-q.s/2,q.s,q.s)}c.globalAlpha=1;
   for(const n of nums){if(n.late>0){n.late-=dt;continue}text(n.s,n.x,n.y,n.z,n.c,Math.min(1,n.l*2),1+Math.max(0,n.l-1.05)*3);n.y-=dt*30;n.l-=dt}nums=nums.filter(n=>n.l>0);c.restore();
-  if(st==='pick'||st==='wait'){text(foe.n,W/2,64,34,GCOL[foe.g]);if(foe.tt)text(foe.tt,W/2,88,17,'#ffd860');text(heroLine(foe),W/2,foe.tt?108:88,15,'#ffffff',.9)}
-  if(st==='fight'||st==='end'){plate(0,86);plate(1,86)}
-  if(st==='fight'){const s=Math.min(1,e*4),bye=(1.5-e)*4;if(e<1.5){text('You '+(res.mine==='guarded'?'raise your guard':res.mine==='bold'?'step in boldly':'wait for your moment')+'. '+foe.n+' fights '+STANCE[res.theirs][2]+'.',W/2,150,15,'#ffffff',Math.min(s,bye));text('Begin',W/2,210,54,'#ffd860',Math.min(s,bye),1+(1-s)*1.4)}
+  if((st==='pick'||st==='wait')&&!res){text(foe.n,W/2,64,34,GCOL[foe.g]);if(foe.tt)text(foe.tt,W/2,88,17,'#ffd860');const top=gy-120*z,y=foe.tt?108:88;if(top>y-16)text(heroLine(foe),W/2,y,15,'#ffffff',.9);text(odds[0],W/2,top>y+8?y+24:y,17,odds[1])}
+  if(res){plate(0,86);plate(1,86);if(st!=='end')for(let n=0;n<ROUNDS;n++){const e2=res.edge[n],x=W/2+(n-1)*22,seen=e2!==undefined;c.beginPath();c.arc(x,122,7,0,7);c.fillStyle=!seen?'#0008':e2===0?'#ffd860':e2===1?'#e0503a':'#9aa0b8';c.fill();c.lineWidth=2;c.strokeStyle='#fffc';c.stroke()}}
+  if(st==='fight'){const s=Math.min(1,e*4),bye=(2.1-e)*4,n=res.edge.length-1,g=res.edge[n],a1=Math.min(s,bye);if(e<2.1){text('Round '+(n+1),W/2,164,34,'#ffd860',a1,1+(1-s)*.8);
+    for(const k of[0,1]){const m=(k?res.theirs:res.mine)[n],x=W/2+(k?1:-1)*(76+60*(1-s)),won=g===k,q=won?1+.06*Math.sin(T*9):1;c.save();c.globalAlpha=Math.max(0,a1)*(g>=0&&!won?.6:1);c.translate(x,206);c.scale(q,q);c.fillStyle='#0c1024e0';c.strokeStyle=SCOL[m];c.lineWidth=won?4:2;c.beginPath();c.roundRect?c.roundRect(-60,-21,120,42,12):c.rect(-60,-21,120,42);c.fill();c.stroke();c.restore();text(STANCE[m][0],x,213,20,SCOL[m],a1*(g>=0&&!won?.6:1),q)}
+    text(g===0?'You read them. A free blow!':g===1?'They read you. A free blow for them.':'Neither of you gets the edge.',W/2,252,16,g===0?'#8af0a0':g===1?'#ff9a7a':'#ffffff',a1)}
    if(tag&&T-tag.at<1.1){const u=T-tag.at,v=Math.min(1,u*7);text(tag.s,tag.k?W-14+(1-v)*120:14-(1-v)*120,gy+56,22,tag.c,Math.min(v,(1.1-u)*4),1,tag.k?'right':'left')}
    said.forEach((x,j)=>text(x.s,W/2,gy+96+j*21,14,x.c,1-j*.21))}
   if(st==='end'){const v=Math.min(1,e*3);text(res.win?'Victory':'Defeat',W/2,168,56,res.win?'#ffd860':'#c8ccda',v,1+(1-v)*1.6)}
@@ -3695,8 +3742,7 @@ function duelScene(foe,back){if(stageOff)stageOff();const box=el('room'),cv=box.
  const frame=now=>{const dt=prev?Math.min(.05,(now-prev)/1000):0;prev=now;T+=dt;paint(dt);if(!over)raf=requestAnimationFrame(frame)};
  stageOff=off;document.body.classList.add('staged');box.hidden=false;box.classList.remove('out');cv.onclick=null;size();addEventListener('resize',size);if(vv){vv.addEventListener('resize',size);vv.addEventListener('scroll',size)}
  quit.hidden=false;quit.textContent='Leave';quit.onclick=finish;
- panel('How will you fight?',(ladder&&ladder.left?'':'Practice only. ')+foe.n+' usually fights '+STANCE[foe.sn][2]+'.');
- [['bold','#ff7a4a','You often strike first. Beats a patient hunter.'],['patient','#6ac8ff','You wait for the opening. Beats a guarded hunter.'],['guarded','#8ae08a','You let them come to you. Beats a bold hunter.']].forEach(([k,col,d],j)=>{const b=document.createElement('button');b.className='ascc';b.style.setProperty('--c',col);b.style.animationDelay=.08*j+'s';b.innerHTML=rune(k);const q=document.createElement('span'),h=document.createElement('strong'),s=document.createElement('small');h.textContent=STANCE[k][0];s.textContent=d;q.append(h,s);b.append(q);b.onclick=()=>start(k);talk.append(b)});
+ const first=()=>choose(ladder&&ladder.left?'':'Practice only.');S.told.rounds?first():teach(first);
  raf=requestAnimationFrame(frame)}
 // ---------- meeting another hunter while you hunt ----------
 async function findMate(){if(!S.un.meet||S.hide||near||Date.now()-nearAt<400000)return;const L=people();if(!L.length)return;nearAt=Date.now();const p=L[Math.floor(Math.random()*L.length)];try{near=tidyHero((await social('hero',{id:p.id})).hero,p.id)}catch(e){}}
@@ -3727,9 +3773,10 @@ async function pretend(path,d){await new Promise(r=>setTimeout(r,250));const w=w
  if(path==='/backup')return pretendSave(d);
  if(path!=='/social')throw new Error('Try again later');if(d.act==='ladder')return stand();
  if(d.act==='tower'||d.act==='climb'){if(d.act==='climb'){const k=d.floor-parOf(d.hero.r);if(!M.climb||k>M.climb.score)M.climb={id:'me',name:S.name,floor:d.floor,score:k,you:true}}const top=[['ex5','Sable Marsh',158,14],['ex3','Juniper',24,11],['ex4','Halloway',62,5],['ex2','Orrick Vane',3,-4]].map(([id,name,floor,score])=>({id,name,floor,score,you:false}));if(M.climb)top.push(M.climb);top.sort((a,b)=>b.score-a.score);const at=top.findIndex(x=>x.you);return{week:w,top,you:at<0?null:{rank:at+1,floor:M.climb.floor,score:M.climb.score},prev:null}}
- const house=SHADES.find(s=>s.id===d.id),h=house||find(d.id);if(!h)throw new Error('That hunter has gone');
+ const house=SHADES.find(s=>s.id===d.id),h=house||find(d.id);if(!h&&d.act!=='round')throw new Error('That hunter has gone');
  if(d.act==='hero')return{hero:h,helped:M.helped};
- if(d.act==='duel'){if(!M.left)throw Object.assign(new Error('No ranked duels left today'),{status:429});M.left--;const s=crypto.getRandomValues(new Uint32Array(1))[0],theirs=s%100<60?h.sn:Object.keys(STANCE)[s%3],r=spar(d.hero,h,d.stance,theirs,s),again=M.met[d.id];M.met[d.id]=1;const pts=duelPoints(r.win,d.hero.g,h.g,again,!!house);M.pts+=pts;r.win?M.wins++:M.losses++;return{...r,theirs,pts,...stand()}}
+ if(d.act==='duel'){if(!M.left)throw Object.assign(new Error('No ranked duels left today'),{status:429});M.left--;M.bout={seed:crypto.getRandomValues(new Uint32Array(1))[0],me:d.hero,h,house,id:d.id,sa:[],sb:[]}}
+ if(d.act==='duel'||d.act==='round'){const b=M.bout;if(!b)throw new Error('That duel is over');b.sb.push(nextStance(b.h,b.sb,b.sa,b.seed));b.sa.push(d.stance);const r={...spar(b.me,b.h,b.sa,b.sb,b.seed),mine:[...b.sa],theirs:[...b.sb]};if(!r.over)return r;M.bout=null;const again=M.met[b.id];M.met[b.id]=1;const pts=duelPoints(r.win,b.me.g,b.h.g,again,!!b.house);M.pts+=pts;r.win?M.wins++:M.losses++;return{...r,pts,...stand()}}
  if(d.act==='help'){if(M.helped)throw new Error('One gift a day');M.helped=true}return{ok:true}}
 // ================= the menu, and the pictures on the tabs =================
 const ICO={island:'<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',hunt:'<path d="M4 4l11 11M20 4L9 15M4 4h3M4 4v3M20 4h-3M20 4v3"/><path d="M13 17l4-4M11 17l-4-4M16 16l3.5 3.5M8 16l-3.5 3.5"/>',gather:'<path d="M12 4L3 20h18z"/><path d="M12 11l-3.6 9h7.2z"/><path d="M12 4l1.6-2M12 4l-1.6-2"/>',bounty:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',gear:'<path d="M12 3l8 3v6c0 4.6-3.2 7.6-8 9-4.8-1.4-8-4.4-8-9V6z"/><path d="M12 7v9M8.5 11h7"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.6 3.6-7 8-7s7.400 2.400 8 7"/>',journal:'<path d="M12 6c-2-1.700-5-2-8-2v14c3 0 6 .3 8 2 2-1.700 5-2 8-2V4c-3 0-6 .3-8 2z"/><path d="M12 6v14"/>',
