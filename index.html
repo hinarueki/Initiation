@@ -100,6 +100,12 @@ html,body,button,dialog,canvas,input,select,textarea,summary{touch-action:manipu
 #gtotal{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:10px 4px;font-size:13px;color:var(--mut)}#gtotal b{color:var(--ink)}
 .ihead{display:flex;gap:12px;align-items:center}.ihead>div{flex:1;min-width:0}.ihead .gn{font-size:17px;line-height:1.25}.shutx{align-self:flex-start;width:32px;height:32px;margin:0;padding:0;border-radius:50%;box-shadow:none;border:0;background:none;color:var(--mut)}.istats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.istats>div{padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--line) 26%,transparent);font-size:13px;color:var(--mut);line-height:1.25}.istats b{display:block;font-size:17px;color:var(--ink)}.ipow{margin:8px 0;padding:8px 10px;border-radius:9px;border-left:4px solid #ffc93c;background:color-mix(in srgb,#ffc93c 14%,transparent);font-size:14px}.pips{display:flex;gap:3px;margin:3px 0 10px}.pips i{flex:1;height:7px;border-radius:4px;background:var(--line);opacity:.6}.pips i.on{background:var(--c);opacity:1}.pips i.at{margin-right:7px}
 .act{display:flex!important;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;padding:11px 12px;text-align:left;font-weight:600}.act small{font-weight:400;font-size:13px;color:var(--mut);text-align:right;flex:none;max-width:52%}.act.go{background:var(--c);border-color:color-mix(in srgb,var(--c) 70%,#000);color:#fff}.act.go small{color:#ffffffd0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two button{margin:0;width:100%}.irow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.irow>div{flex:1;min-width:0}.irow .gn{line-height:1.25;font-size:14px}.irow button{margin:0;flex:none}.up,.down{font-weight:700;font-size:13px}.up{color:#1f8a3f}.down{color:#b3402f}[data-theme=dark] .up{color:#6be08a}[data-theme=dark] .down{color:#ff9a88}
+h2.cover{display:flex;align-items:center;gap:12px;margin:0 0 10px!important;padding:8px 12px 8px 8px!important;border:1px solid var(--line)!important;border-left:5px solid var(--c)!important;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card));font-size:17px}h2.cover.open{border-radius:12px 12px 0 0;margin-bottom:0!important}h2.cover.open+.box{border-radius:0 0 12px 12px;border-top:0;margin-top:0}
+h2.cover img{width:42px;height:42px;border-radius:10px;background:#1b2032}h2.cover span{flex:1;color:var(--ink)}h2.cover em{font:400 13px Inter,system-ui,sans-serif;color:var(--mut)}h2.cover.call em{color:#fff;background:#d8472f;border-radius:99px;padding:2px 9px;font-weight:600}h2.cover::after{float:none}
+.goalr{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.goalr:first-child{border:0}.goalr>img{width:50px;height:50px;border-radius:12px;background:#1b2032;flex:none}.goalr>div{flex:1;min-width:0}.goalr .gn{font-size:15px}.goalr .bar{margin:4px 0}.goalr .rw{font-size:13px;font-weight:600}.goalr .pips{margin-top:5px;max-width:170px}.goalr button{margin:0!important;flex:none;width:auto!important;padding:9px 14px;background:linear-gradient(#ffd768,#e0a020)!important;border-color:#a87010!important;color:#2a1a04!important;font-weight:700}.goalr.done{opacity:.62}.goalr.ok .bar i{background:#d8a020}button.more{width:100%;margin:8px 0 0}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:12px 8px;margin-top:12px}.bcell{position:relative;margin:0;padding:3px;border:0;border-radius:50%;aspect-ratio:1;box-shadow:none;background:conic-gradient(var(--c) var(--p),color-mix(in srgb,var(--line) 70%,transparent) 0)}.bcell span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid var(--card);box-sizing:border-box}.bcell img{width:100%;height:100%;display:block}.bcell em{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 11px Inter,system-ui,sans-serif;color:#fff;background:#1b2032;border:1.5px solid var(--card);border-radius:99px;padding:1px 7px}.bcell.full{background:#e0a820}.bcell.sel{outline:3px solid var(--c);outline-offset:2px}
+.tale{padding:8px 10px;margin:0 0 8px;border-left:4px solid var(--line);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--line) 20%,transparent)}.tale.rare{border-color:#d8a020}.tale .gn{font-size:15px}.tale .rw{font-size:14px;color:var(--mut)}.logl{padding:6px 0;border-top:1px solid var(--line)}.logl:first-child{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:13px;line-height:1.35}.chips .up,.chips .down{white-space:nowrap}.swapt{margin:4px 0 8px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.swapt>div{display:grid;grid-template-columns:1fr auto 74px;gap:8px;padding:6px 10px;font-size:14px;align-items:baseline;border-top:1px solid var(--line)}.swapt>div:first-child{border:0;font-weight:600}.swapt span{color:var(--ink)}.swapt span+span{color:var(--mut);font-weight:400;font-size:13px}.swapt b{text-align:right;white-space:nowrap}.swapt .up{background:color-mix(in srgb,#2f9e57 9%,transparent)}.swapt .down{background:color-mix(in srgb,#c8402f 9%,transparent)}
 .bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px}.bag button{position:relative;margin:0;padding:0;border:0;background:none;box-shadow:none;border-radius:22%;aspect-ratio:1}.bag .gp{width:100%;height:100%}.bag button.sel{outline:3px solid var(--c);outline-offset:2px}.bag .dot::before{content:'\25B2';position:absolute;z-index:1;top:-6px;right:-5px;width:18px;height:18px;border-radius:50%;background:#1f8a3f;color:#fff;font-size:9px;line-height:18px}#sparelist .ihead{margin-top:2px}#sparelist .mine{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.setrow{padding:9px 0;border-top:1px solid var(--line)}.setrow:first-child{border:0;padding-top:0}
 #ev[hidden]+#play #topcard{margin-top:-34px}#topcard{position:relative;display:grid;grid-template-columns:68px 1fr;gap:4px 12px;align-items:center;padding:10px 12px}#face{width:68px;height:68px;border-radius:50%;border:3px solid var(--g);box-sizing:border-box;box-shadow:0 0 0 2px #11121b,0 0 10px color-mix(in srgb,var(--g) 60%,transparent)}#tname{min-width:0}#tname #who{margin:0;font-size:20px;line-height:1.15;overflow-wrap:anywhere}#race{font-size:14px;color:var(--mut)}#tbars{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;font-size:12px;margin-top:4px}#tbars>div{min-width:0}#tbars span{white-space:nowrap}#tbars .bar{height:6px;margin:2px 0;border-radius:4px;overflow:hidden}#sum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:12px;color:var(--mut)}#sum b{color:var(--ink);font-size:13px;margin-right:2px}#sum span{padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--line) 32%,transparent)}
 details>*{box-sizing:border-box}.subtabs button{padding-left:4px;padding-right:4px;font-size:14px}@media(max-width:350px){.subtabs button{font-size:12.5px}}
@@ -135,7 +141,7 @@ details>*{box-sizing:border-box}.subtabs button{padding-left:4px;padding-right:4
 <section data-tab="bounty"><div id="bwrap" hidden><h2>Bounty board</h2><div id="bounty" class="box"></div></div></section>
 <section data-tab="gear"><div id="gsw" class="res"></div><div id="gwear"><div id="gstage"><canvas id="doll" role="img" aria-label="Your hunter wearing your equipped gear"></canvas><div id="gpow"></div><div id="slots"></div></div><div id="slotinfo" class="box" hidden></div><div id="gtotal"></div><div id="gacts"></div><details id="spares" hidden><summary id="sparen">Spare gear</summary><div id="sparelist" class="box"></div></details><details><summary>Set bonuses</summary><div id="sets" class="box"></div></details></div><div id="gcraft" hidden><div id="craft" class="box"></div><details id="bag"><summary>Materials</summary><div id="items"></div></details></div></section>
 <section data-tab="hero"><div id="boon" class="box" hidden></div><div id="rwrap" hidden><h2>Rebirth</h2><div id="rebirth" class="box"></div></div><div id="hsw" class="subtabs"></div><div id="h-stats"><div id="stats" class="box"></div><h2>All your bonuses</h2><div id="totals" class="box"></div></div><div id="h-skills"><div id="skillbook" class="box"></div></div><div id="h-powers"><h2>Divine blessing</h2><div id="godbox" class="box"></div><h2>What you have become</h2><div id="became" class="box"></div><h2>Boons and titles</h2><div id="titles" class="box"></div></div><div id="h-prof"><div id="profwrap" hidden><div id="profbox" class="box"></div></div></div></section>
-<section data-tab="journal"><h2>Goals</h2><div id="goals" class="box"></div><h2>Unique gear</h2><div id="uniques" class="box"></div><h2>Pets</h2><div id="pets" class="box"></div><h2>Beast mastery</h2><div id="mastery" class="box"></div><h2>Encounter outcomes</h2><div id="history" class="box"></div><h2>System messages</h2><div id="log" class="box m"></div></section>
+<section data-tab="journal"><h2>Goals</h2><div id="goals" class="box"></div><h2>Unique gear</h2><div id="uniques" class="box"></div><h2>Pets</h2><div id="pets" class="box"></div><h2>Beast mastery</h2><div id="mastery" class="box"></div><h2>Encounters</h2><div id="history" class="box"></div><h2>System messages</h2><div id="log" class="box m"></div></section>
 </div>
 <button id="menubtn2">Menu</button><dialog id="menudlg" aria-labelledby="mname"><div class="mcard"><canvas id="mart" aria-hidden="true"></canvas><div><h2 id="mname"></h2><div id="mtitle" class="ttl"></div><div id="mline"></div><div id="mstat"></div></div><button id="menux" aria-label="Close the menu">✕</button></div>
 <h3>Your hunter</h3><div class="mgrp"><button id="titlesbtn" class="mrow" data-ico="title"><span>Titles</span><em></em></button><button id="backupbtn" class="mrow" data-ico="cloud"><span>Online backup</span><em></em></button><button id="exportbtn" class="mrow" data-ico="out"><span>Copy my save</span><em></em></button><button id="importbtn" class="mrow" data-ico="inn"><span>Load a save</span><em></em></button></div>
@@ -1006,9 +1012,11 @@ function drawEvent(){
 }
 const width=(id,p)=>{const i=el(id),w=Math.max(0,Math.min(100,p*100));if(w<parseFloat(i.style.width||0)){i.style.transition='none';i.style.width=w+'%';i.offsetWidth;i.style.transition=''}else i.style.width=w+'%'};
 let msig='';
-function drawMastery(){if(S.tab!=='journal')return;const list=Object.keys(S.mast).map(Number).sort((a,b)=>S.mast[b]-S.mast[a]),sig=JSON.stringify(list.map(c=>[c,S.mast[c]]));if(sig===msig)return;msig=sig;
- const B=el('mastery');B.textContent='';const head=document.createElement('div');head.className='m';head.textContent=list.length?'Total mastery '+list.reduce((n,c)=>n+mastery(c),0)+'. Each level of a species gives +0.5% XP and +1% materials from it.':'Slay beasts to start mastering them.';B.append(head);
- list.forEach(c=>{const l=mastery(c),lo=mneed(l),hi=mneed(l+1),d=document.createElement('div');d.className='hist';const n=document.createElement('div');n.textContent=CREATURES[c][0]+': level '+l+(l<99?'':' (mastered)');const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=(l<99?100*(S.mast[c]-lo)/(hi-lo):100)+'%';bar.append(fill);d.append(n,bar);B.append(d)})}
+function drawMastery(){if(S.tab!=='journal')return;const list=Object.keys(S.mast).map(Number).sort((a,b)=>S.mast[b]-S.mast[a]),sig=JSON.stringify([list.map(c=>[c,S.mast[c]]),mastPick]);if(sig===msig)return;msig=sig;
+ const B=el('mastery');B.textContent='';line(B,'Total mastery '+list.reduce((n,c)=>n+mastery(c),0).toLocaleString()+'. Tap a beast to see what knowing it gives you.','m');
+ const at=c=>{const l=mastery(c),lo=mneed(l),hi=mneed(l+1);return[l,l<99?(S.mast[c]-lo)/(hi-lo):1,hi]};
+ if(list.includes(mastPick)){const c=mastPick,[l,f,hi]=at(c),d=line(B,'','goalr');d.innerHTML='<img class="bst" src="'+beastPic(c)+'" alt="">';const t=line(d,'');line(t,CREATURES[c][0]+', level '+l,'gn');line(t,'','bar').innerHTML='<i style="width:'+100*f+'%"></i>';line(t,'+'+l/2+'% experience and +'+l+'% materials from every '+CREATURES[c][0].toLowerCase(),'rw');line(t,l<99?'Next level at '+hi.toLocaleString()+' points, you have '+S.mast[c].toLocaleString():'Mastered','m')}
+ const g=line(B,'','wall');list.forEach(c=>{const[l,f]=at(c),b=document.createElement('button');b.className='bcell'+(c===mastPick?' sel':'')+(l>=99?' full':'');b.style.setProperty('--p',Math.round(100*f)+'%');b.setAttribute('aria-label',CREATURES[c][0]+', level '+l);b.innerHTML='<span><img src="'+beastPic(c)+'" alt=""></span><em>'+l+'</em>';b.onclick=()=>{mastPick=mastPick===c?-1:c;draw(true)};g.append(b)})}
 function draw(force){
  drawEvent();el('play').hidden=!S.name;if(!S.name)return;
  const r=race(),g=S.grade,c=lv(S.cx),p=plv(S.px),mat=material();
@@ -1029,7 +1037,7 @@ function draw(force){
  else if(S.delve){const d=S.delve;el('foe').hidden=false;el('foe').dataset.q=d.q;el('fn').className='q'+d.q;el('fn').textContent=(d.room===5?'Dungeon lord: ':'')+CREATURES[d.c][0];el('fm').textContent=DIFF[d.diff||0]+', room '+d.room+' of 5';el('fh').textContent='Health '+Math.ceil(d.hp)+' / '+d.full;width('fbar',d.hp/d.full)}
  else if(f&&!timed()){el('fn').textContent=(f.v?'':RARE[f.q]+' ')+beastName(f);el('fm').textContent=RARE[f.q]+', level '+f.lvl+', mastery '+mastery(f.c)+(f.v?'. A strange beast: '+ODD[f.v][4]+'.':'');el('foe').dataset.q=f.q;el('fn').className='q'+f.q;el('fh').textContent='Health '+Math.ceil(f.hp)+' / '+f.full;width('fbar',f.hp/f.full)}
  drawClock();drawSkills();drawArena();drawDuel();drawActive();drawBecame();drawBounty();drawCamp();drawGather();drawLarder();drawDungeons();drawDelve();drawTower();drawClimb();drawFest();drawLurk();drawUniq();drawGoals();drawRebirth();drawProf();drawExtra();drawTabs();drawInfo();drawTidy();
- el('log').innerHTML=S.log.join('<br>')||'Nothing yet.';
+ if(S.tab==='journal'){const k=S.log.join('|');if(el('log').dataset.k!==k){el('log').dataset.k=k;el('log').textContent='';S.log.forEach(x=>line(el('log'),x,'logl'))}drawJournal()}
  drawMastery();
  const rk=k=>RARE.indexOf(k.split(' ')[0]);
  const items=Object.entries(S.bag).sort((a,b)=>rk(b[0])-rk(a[0])||b[1].v-a[1].v||a[0].localeCompare(b[0]));el('bag').hidden=!items.length;
@@ -1065,6 +1073,10 @@ function drawActive(){
 }
 const BICO={xp:'s-xp',mat:'s-dmat',pts:'s-points',str:'tonic',dbl:'elixir',boon:'s-dboon',perm:'s-inv-charm'},BPIC={};
 // the drawing on a notice
+const BSTP={};
+// one beast on a soft tile, cut to fit
+function beastPic(c,q=0){const k=c+'-'+q;if(BSTP[k])return BSTP[k];const s=sprite(CREATURES[c][0].toLowerCase(),q),W=s.width,H=s.height,d=s.getContext('2d').getImageData(0,0,W,H).data;let a=W,b=H,e=0,f=0;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>120){a=Math.min(a,x);e=Math.max(e,x);b=Math.min(b,y);f=Math.max(f,y)}
+ const n=132,w=Math.max(e-a,f-b)+18,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d'),g=x.createRadialGradient(n/2,n*.42,8,n/2,n/2,n*.8);g.addColorStop(0,'#5d6b86');g.addColorStop(1,'#1b2032');x.fillStyle=g;x.fillRect(0,0,n,n);x.imageSmoothingQuality='high';x.drawImage(s,(a+e-w)/2,(b+f-w)/2,w,w,0,0,n,n);return BSTP[k]=cv.toDataURL()}
 function noticePic(b){const n=b.type==='prey'?CREATURES[b.c][0].toLowerCase():b.type==='enc'?'sign':b.type==='craft'?'anvil':CREATURES[(b.n*7+b.tier*5+b.rar*3+b.g*11)%40][0].toLowerCase(),q=b.type==='rare'?b.q:0,k=n+q;if(BPIC[k])return BPIC[k];
  const cv=document.createElement('canvas');cv.width=cv.height=168;const c=cv.getContext('2d');c.scale(1.68,1.68);const g=c.createRadialGradient(50,46,6,50,50,66);g.addColorStop(0,'#f8ecc8');g.addColorStop(1,'#cfae72');c.fillStyle=g;c.fillRect(0,0,100,100);
  c.fillStyle='#8a6a3c55';c.beginPath();c.moveTo(0,100);c.lineTo(0,74);c.quadraticCurveTo(28,64,54,74);c.quadraticCurveTo(80,80,100,70);c.lineTo(100,100);c.fill();c.lineJoin=c.lineCap='round';
@@ -1144,6 +1156,7 @@ const TIPS=[
  ['ult',()=>S.ult&&S.uc>=100&&!stageOff,'Your ultimate is ready, under your skills on the Hunt tab. It fills as you fight, and faster when you answer a boss well. With auto-cast on, it goes off by itself.',()=>S.ults>0],
  ['titles',()=>S.titles.length>0&&opened()>.5,'You have earned a title. The one you wear stands under your name, where other players see it too. Tap it to choose.',()=>false],
  ['sound',()=>!S.snd&&(S.un.full||S.vet)&&opened()>4,'The game can make sounds now. It stays silent unless you turn them on, here or in the menu.',()=>S.snd>0],
+ ['goal',()=>goalsMet().length>0,'You have reached a goal. Its reward is waiting in the Journal.',()=>false],
  ['backup',()=>S.kills>300&&bkCan()&&!bkGet()&&opened()>9,'Your character lives only on this phone. You can keep a copy online, in case you lose it or change phones.',()=>!!bkGet()],
  ['tower',()=>towerOpen()&&S.tab==='hunt','The Unfinished Tower is open, at the bottom of this tab. Climb as high as you can, and see how high the others got.',()=>false],
  ['slot5',()=>S.grade>=4,'You can carry one more skill now. Choose which ones on the Hero tab, under Skills.',()=>false],
@@ -1173,7 +1186,7 @@ function drawHunts(g){const H=el('hunts'),k=[g,S.zone,S.hunting].join();if(H.dat
  if(g){const sel=document.createElement('select');sel.setAttribute('aria-label','Hunting ground');for(let z=g;z>=0;z--){const o=document.createElement('option');o.value=z;o.textContent=G[z]+'-grade beasts';sel.append(o)}sel.value=Math.min(g,S.zone??g);sel.onchange=()=>{go(+sel.value);save();draw(true)};H.append(sel)}
  if(S.hunting)btn(H,'Stop',()=>{S.hunting=false});else btn(H,'Hunt',()=>go(Math.min(g,S.zone??g)),'go')}
 // ---------- tidy screens: hero sub-pages and sections that fold away ----------
-const FOLDS=['wboss','mates','rebirth','dungeons','tower','larder','totals'];
+const FOLDS=['wboss','mates','rebirth','dungeons','tower','larder','totals','goals','uniques','pets','mastery','history','log'];
 let besig='';
 const hasBecome=()=>S.evo>1&&(Object.keys(S.tal).length||Object.keys(S.mk).length);
 function drawBecame(){const have=hasBecome(),B=el('became');B.classList.toggle('later',!have);B.previousElementSibling.classList.toggle('later',!have);if(!have||S.tab!=='hero')return;const sig=JSON.stringify([S.tal,S.mk,S.ult,S.grade,S.plain,S.ek]);if(sig===besig)return;besig=sig;B.textContent='';
@@ -1183,8 +1196,8 @@ function drawBecame(){const have=hasBecome(),B=el('became');B.classList.toggle('
  btn(B,S.plain?'Show the changes to your body':'Hide the changes to your body',()=>S.plain=!S.plain,'act');B.lastChild.append(Object.assign(document.createElement('small'),{textContent:'only how you look'}))}
 function drawTidy(){
  for(const id of FOLDS){const box=el(id),h=box.previousElementSibling;if(!h||h.tagName!=='H2')continue;
-  if(!h.onclick){h.classList.add('fold');h.tabIndex=0;h.setAttribute('role','button');h.onclick=()=>{S.open[id]=!S.open[id];save();draw(true)};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}}
-  const open=!!S.open[id]||id==='mates'&&mateCalls()||id==='tower'&&!!twReady()||id==='wboss'&&[...box.querySelectorAll('button')].some(b=>b.textContent.startsWith('Claim'));box.classList.toggle('shut',!open);h.classList.toggle('open',open);h.setAttribute('aria-expanded',open);
+  if(!h.onclick){h.classList.add('fold');h.tabIndex=0;h.setAttribute('role','button');h.onclick=()=>{S.open[id]=!(S.open[id]??id==='goals');save();draw(true)};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}}
+  const open=!!(S.open[id]??id==='goals')||id==='mates'&&mateCalls()||id==='tower'&&!!twReady()||id==='wboss'&&[...box.querySelectorAll('button')].some(b=>b.textContent.startsWith('Claim'));box.classList.toggle('shut',!open);h.classList.toggle('open',open);h.setAttribute('aria-expanded',open);
   if(id==='mates')h.classList.toggle('ready',mateCalls());if(id==='tower')h.classList.toggle('ready',!!twReady());if(id==='rebirth')h.classList.toggle('ready',soulCalls());if(id==='wboss')h.classList.toggle('ready',S.area>=1&&!!wbLeft())}
  if(S.tab!=='hero')return;
  const views=[['stats','Stats'],['skills','Skills']].concat(S.god||boonKinds().length||hasBecome()?[['powers','Powers']]:[],S.prof&&S.profv?[['prof','Profession']]:[]);
@@ -1200,14 +1213,14 @@ addEventListener('click',e=>{if(!e.target.closest('#tip'))unspot()},true);
 function jumpTo(k){let id=null;unspot();
  if(k==='gather'&&campCalls())id='campbox';if(k==='island')id=festReady()?'fest':S.pend.length&&!S.departed?'dilemma':S.area<5&&bossReady()||taleCalls()?'quest':mateCalls()?'mates':null;
  if(k==='hunt')id=S.lurk?'lurk':guardReady()?'gbtn':twReady()?'tower':null;
- if(k==='bounty')id='bounty';
+ if(k==='bounty')id='bounty';if(k==='journal'&&goalsMet().length){S.open.goals=true;id='goals'}
  if(k==='gear'&&betterSpare()){S.gview='wear';id='gacts'}
  if(k==='hero'){if(S.boons>0)id='boon';else if(S.free>0){S.hview='stats';id='stats'}}
  // waits for the screen to be drawn before moving to it
  setTimeout(()=>{const e=id&&el(id);if(!e||!e.offsetParent)return scrollTo({top:0,behavior:'smooth'});e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('spot')},60)}
 function drawTabs(){
  const U=steps(),bountyOn=CL()>=2&&U.boss1,b=S.bounty,shut=k=>k==='hero'&&!U.hero||k==='gear'&&!U.gear||k==='journal'&&!U.boss1;if(S.tab==='bounty'&&!bountyOn||shut(S.tab))S.tab='hunt';
- const dot={island:festReady()||S.pend.length>0||(S.area<5&&bossReady())||taleCalls()||mateCalls(),gather:campCalls(),hunt:!!S.lurk||guardReady()||!!twReady(),bounty:bountyOn&&(!b||b.have>=b.n),gear:betterSpare(),hero:S.free>0||S.boons>0};
+ const dot={island:festReady()||S.pend.length>0||(S.area<5&&bossReady())||taleCalls()||mateCalls(),gather:campCalls(),hunt:!!S.lurk||guardReady()||!!twReady(),bounty:bountyOn&&(!b||b.have>=b.n),gear:betterSpare(),hero:S.free>0||S.boons>0,journal:goalsMet().length>0};
  if(S.tab==='gather'&&!S.camp)S.tab='hunt';
  for(const k in S.newTab)dot[k]=true;
  const sig=JSON.stringify([S.tab,dot,U.hero,U.gear,U.boss1,bountyOn,S.camp,S.grade>0||S.lives>0,S.area>=5]);
@@ -1219,8 +1232,8 @@ function drawInfo(){
  const R2=el('result'),res=S.result,sig=JSON.stringify([res,S.history.length]);
  if(sig!==rsig){if(res&&rsig&&!res.plain)SND.play('claim');rsig=sig;R2.hidden=!res;R2.textContent='';
   if(res){const h=document.createElement('b');h.textContent=res.label;const g=document.createElement('div');g.className='got';g.textContent=(res.plain?'':'You received: ')+res.got;R2.append(h,g);btn(R2,'OK',()=>{S.result=null},'go')}
-  const H=el('history');H.textContent=S.history.length?'':'No encounters yet. They appear while you hunt.';
-  S.history.forEach(x=>{const d=document.createElement('div');d.className='hist';const a=document.createElement('div');a.className='m';a.textContent=(x.rare?'Rare encounter. ':'')+x.scene;const c=document.createElement('div');c.textContent=x.label+': '+x.got;d.append(a,c);H.append(d)})}
+  }
+ {const H=el('history'),k=JSON.stringify([S.history,histAll]);if(H.dataset.k!==k){H.dataset.k=k;H.textContent='';(histAll?S.history:S.history.slice(0,5)).forEach(x=>{const d=line(H,'','tale'+(x.rare?' rare':''));line(d,x.scene,'m');line(d,x.label,'gn');line(d,x.got,'rw')});if(S.history.length>5)btn(H,histAll?'Show fewer':'Show all '+S.history.length,()=>histAll=!histAll,'more')}}
  if(S.tab!=='hero')return;
  const buff=S.tonic>0;
  rows(el('totals'),[
@@ -1275,8 +1288,21 @@ function gearCard(box,i){const d=line(box,'','ihead');d.innerHTML=gearPic(i,72);
 // what a piece gives, one number to a box
 function gearStats(box,i){if(i.u)line(box,POWER[UNI[i.u][4]](UNI[i.u][5]),'ipow');const T={},add=(k,n)=>T[k]=(T[k]||0)+n;add(SETS[i.set].k,gval(i));i.aff.forEach(k=>add(k,GSC[i.q]));
  const d=line(box,'','istats'),one=(n,w)=>{const x=line(d,''),b=document.createElement('b');b.textContent=n;x.append(b,w)};one('+'+gpow(i).toLocaleString(),'power');for(const k in T)one('+'+Math.round(T[k]*10)/10+'%',KIND[k])}
-// how much stronger or weaker one piece is than another
-function versus(box,a,b){const r=b?gpow(a)/gpow(b)-1:1,n=Math.round(Math.abs(r)*100);return line(box,!b?'\u25B2 nothing worn there':n<1?'About as strong':r>0?'\u25B2 '+big(n)+'% more power':'\u25BC '+n+'% less power',!b||n>=1&&r>0?'up':n<1?'m':'down')}
+// what you would be with one piece swapped for another: your whole power, every bonus, the set bonuses and unique powers.
+// gone: what you lose by taking it off
+const UNIW={boss:'damage to bosses',haste:'faster skills',skill:'skill damage',gather:'gathering experience',pet:'pets found',ult:'ultimate charge',odd:'strange beasts',gold:'gold',tame:'pet strength',brew:'longer potions',forge:'power from gear',rune:'enchanting'};
+const worth=()=>{const o={power:calmPow()};for(const k in KIND)o[k]=gear(k)*100;for(const k in UNIW)o['u'+k]=uni(k)*100;return o};
+function swap(i,k){const old=S.equip[k],a=worth();if(i)S.equip[k]=i;else delete S.equip[k];const b=worth(),sets=Object.keys(SETS).filter(s=>{const n=setCount(s);return AT.some(at=>n>=at)});if(old)S.equip[k]=old;else delete S.equip[k];
+ const L=[],add=(n,d,unit,from,to)=>{if(Math.abs(d)>=.5)L.push({n,d,unit,from,to})};add('power',(b.power/a.power-1)*100,'%',big(Math.round(a.power)),big(Math.round(b.power)));
+ for(const x in KIND)add(KIND[x]+(x==='dmg'?' bonus':''),b[x]-a[x],'',Math.round(a[x])+'%',Math.round(b[x])+'%');for(const x in UNIW)add(UNIW[x],b['u'+x]-a['u'+x],'',Math.round(a['u'+x])+'%',Math.round(b['u'+x])+'%');
+ const was=Object.keys(SETS).map(s=>[s,setCount(s)]),out=[];for(const[s,n]of was){const m=n+(i&&i.set===s?1:0)-(old&&old.set===s?1:0),at=x=>AT.filter(y=>x>=y).length;if(at(m)<at(n))out.push('Breaks your '+SETS[s].n+' set bonus.');if(at(m)>at(n))out.push('Completes a '+SETS[s].n+' set bonus.')}
+ return{L,sets:out}}
+const chipText=x=>(x.d>0?'\u25B2 ':'\u25BC ')+big(Math.abs(Math.round(x.d)))+'% '+x.n;
+// short: little chips for a list. Otherwise a table with before and after
+function versus(box,i,k,short){const{L,sets}=swap(i,k),D=line(box,'',short?'chips':'swapt');if(!L.length){D.className='m';D.textContent='No real difference';return D}
+ if(short){L.forEach(x=>line(D,chipText(x),x.d>0?'up':'down'));return D}
+ L.forEach(x=>{const r=line(D,'',x.d>0?'up':'down'),n=document.createElement('span'),f=document.createElement('span'),c=document.createElement('b');n.textContent=x.n[0].toUpperCase()+x.n.slice(1);f.textContent=x.from+' \u2192 '+x.to;c.textContent=(x.d>0?'\u25B2 ':'\u25BC ')+big(Math.abs(Math.round(x.d)))+'%';r.append(n,f,c)});
+ sets.forEach(t=>line(box,t,t[0]==='B'?'down':'up'));return D}
 // a wide button with what it costs or gives on the right
 function act(box,text,sub,fn,cls,off){btn(box,text,fn,'act '+(cls||''),off);const s=document.createElement('small');s.textContent=sub;box.lastChild.append(s)}
 // ---------- pictures for skills ----------
@@ -1295,7 +1321,7 @@ function sureBtn(box,key,label,ask,fn){btn(box,gsure===key?'Tap again: '+label:l
 function clearGear(list,offer){for(const x of list){const n=S.spare.indexOf(x);if(n<0)continue;S.spare.splice(n,1);if(offer)S.tp+=OFFER[x.q];else addMat(salvageValue(x))}}
 let pickSpare=null;
 function drawSpares(){const D=el('spares'),B=el('sparelist');D.hidden=!S.spare.length;el('sparen').textContent='Spare gear ('+S.spare.length+')';B.textContent='';
- const x=S.spare.find(x=>x===pickSpare);if(x){const M=line(B,'','mine'),k=wearAt(x),ask=x.q>=3||!!x.u;gearCard(M,x);versus(M,x,S.equip[k]);gearStats(M,x);
+ const x=S.spare.find(x=>x===pickSpare);if(x){const M=line(B,'','mine'),k=wearAt(x),ask=x.q>=3||!!x.u;gearCard(M,x);gearStats(M,x);line(M,S.equip[k]?'If you wear it instead of '+gname(S.equip[k]):'If you wear it','th');versus(M,x,k);
   btn(M,'Put on',()=>{equip(x,k);pickSpare=null},'go');const row=line(M,'','two');if(!onIsland())row.className='';
   sureBtn(row,'s'+x.id,'Salvage (+'+salvageValue(x)+')',ask,()=>clearGear([x],false));if(onIsland())sureBtn(row,'o'+x.id,'Offer (+'+OFFER[x.q]+')',ask,()=>clearGear([x],true));if(!onIsland())row.lastChild.style.width='100%'}
  else line(B,'Tap a piece to see it.','m').style.marginBottom='8px';
@@ -1316,7 +1342,7 @@ function drawGear(mat){
    const c=cost(40*(i.q+1)*(i.up+1)*(i.g+1)),o=upOre(i);if(i.up<upMax())act(P,'Upgrade to +'+(i.up+1),o?o.k+' '+rname('mine',o.n):big(c)+' materials',()=>{if(o){if(stock('mine',o.n)<o.k)return;addRes('mine',o.n,-o.k)}else{if(material()<c)return;spend(c)}i.up++;progress('craft');if(isProf('Smith'))levels(()=>{S.px+=Math.round(c*3/(S.grade+1))})},'go',o?stock('mine',o.n)<o.k:mat<c);else line(P,'Upgraded as far as it goes for now.','m').style.marginTop='8px';
    if(isProf('Smith')&&PL()>=5&&i.q>=2&&!i.u)act(P,'Reroll bonuses',big(rerollCost(i))+' materials',()=>reroll(i),'',mat<rerollCost(i));act(P,'Take it off','goes to your spares',()=>{S.spare.push(i);delete S.equip[pickSlot]})}
   const L=S.spare.filter(x=>x.slot===base(pickSlot)).sort((a,b)=>gpow(b)-gpow(a)).slice(0,3);if(L.length)line(P,'You could wear','th');
-  L.forEach(x=>{const r=line(P,'','irow');r.innerHTML=gearPic(x,50);const t=line(r,'');line(t,gname(x),'gn q'+x.q);versus(t,x,i);btn(r,'Put on',()=>equip(x,pickSlot),better(x,i)?'on':'')})}
+  L.forEach(x=>{const r=line(P,'','irow');r.innerHTML=gearPic(x,50);const t=line(r,'');line(t,gname(x),'gn q'+x.q);versus(t,x,pickSlot,true);btn(r,'Put on',()=>equip(x,pickSlot),better(x,i)?'on':'')})}
  const A=el('gacts');A.textContent='';
  if(SLOTS.some(k=>S.spare.some(x=>x.slot===base(k)&&better(x,S.equip[k]))))act(A,'Put on the best gear','from your spares',equipBest,'go');
  if(S.grade>=2){const u=upPlan();if(u.steps>1)act(A,'Upgrade all you wear',[u.mats&&big(u.mats)+' materials',u.orec&&big(u.orec)+' ore'].filter(Boolean).join(', '),upAll)}
@@ -3177,22 +3203,51 @@ const petCount=()=>Object.keys(S.pets).length;
 function drawPet(c,x,ground){if(S.pet===null||S.pet===undefined)return;const name=CREATURES[S.pet][0].toLowerCase(),img=sprite(name,1),fly=FLY.includes(name),y=ground-(fly?44+Math.sin(FX.t*3)*7:Math.abs(Math.sin(FX.t*4))*5);
  c.save();c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x,ground+3,13,3,0,0,7);c.fill();c.translate(x,y);c.scale(-1,1);c.drawImage(img,-32,-44,64,52);c.restore()}
 // ---- goals ----
-const GOALS=[['kills','Slay beasts',()=>S.kills,[50,500,2500,10000,50000,200000,1000000]],['mast','Total beast mastery',()=>Object.keys(S.mast).reduce((n,c)=>n+mastery(+c),0),[50,200,500,1000,2000,3000,3960]],
- ['pets','Collect pets',petCount,[1,3,8,15,25,40]],['gather','Total gathering levels',()=>glv('mine')+glv('forage')+glv('fish'),[15,50,100,150,200,250,297]],['dun','Clear dungeons',()=>Object.values(S.clears).reduce((a,b)=>a+b,0),[1,10,50,200,1000]],['tower','Climb the tower',()=>S.twb,[10,25,50,75,100,125,150,200],()=>towerOpen()||S.twb],['race','Race level',race,[25,50,100,200,300,400,500,600]],
- ['duels','Win ladder duels',()=>S.dw,[1,5,25,100,300],()=>S.dw],['races','Win races with other hunters',()=>S.rw,[1,5,20,60],()=>S.rw],
- ['odd','Slay strange beasts',()=>S.odd,[5,25,100,400,1500,5000],()=>S.grade>1||S.odd],['ults','Unleash your ultimate',()=>S.ults,[5,50,250,1000,5000],()=>S.ult||S.ults]];
+// [id, words, how far you are, steps, shown when, picture, extra reward for the step numbered i (from 0), on top of the stat points]
+const Gold=n=>onIsland()?Boon():R(big(n*goldScale())+' gold',()=>{S.gold+=Math.round(n*goldScale())}),Gear=q=>R('a piece of '+RARE[capQ(q)]+' gear or better',()=>gift(q)),Uniq=()=>R('a unique',()=>unique(QMAX[S.grade]-1));
+const GOALS=[['kills','Slay beasts',()=>S.kills,[50,500,2500,10000,50000,200000,1000000],0,['skull','#b8483c'],i=>Boon(1+(i>3))],
+ ['mast','Total beast mastery',()=>Object.keys(S.mast).reduce((n,c)=>n+mastery(+c),0),[50,200,500,1000,2000,3000,3960],0,['book','#4a7ac0'],i=>Dbl(150*(i+1))],
+ ['pets','Collect pets',petCount,[1,3,8,15,25,40],0,['paw','#c8823a'],i=>i<5?Boon(1+(i>2)):Uniq()],
+ ['bounty','Claim bounties',()=>S.done,[3,15,50,150,400,1000],()=>S.done,['scroll','#c87a3a'],i=>i<5?Boon(1+(i>2)):Uniq()],
+ ['gather','Total gathering levels',()=>glv('mine')+glv('forage')+glv('fish'),[15,50,100,150,200,250,297],()=>S.camp,['sack','#6a9a4a'],i=>Mat(40*(i+1))],
+ ['raids','Slay named bosses',()=>S.raids,[1,10,40,120,300],()=>S.raids,['wedge','#a83a4a'],i=>i<4?Gear(3+i):Uniq()],
+ ['uniq','Find different uniques',()=>Object.keys(S.found).length,[1,5,12,20,30,40],()=>Object.keys(S.found).length,['star','#e0a020'],i=>i%2?Uniq():Boon(1+i)],
+ ['dun','Clear dungeons',()=>Object.values(S.clears).reduce((a,b)=>a+b,0),[1,10,50,200,1000],()=>S.grade>1||Object.keys(S.clears).length,['key','#9aa4b4'],i=>i<4?Gear(2+i):Uniq()],
+ ['tower','Climb the tower',()=>S.twb,[10,25,50,75,100,125,150,200],()=>towerOpen()||S.twb,['stone','#8a94a0'],i=>i<7?Gold(600*(i+1)):Uniq()],
+ ['race','Race level',race,[25,50,100,200,300,400,500,600],0,['compass','#d8a848'],i=>Boon(1+(i>2)+(i>5))],
+ ['duels','Win ladder duels',()=>S.dw,[1,5,25,100,300],()=>S.dw,['seal','#4a80e0'],i=>Gold(400*(i+1))],['races','Win races with other hunters',()=>S.rw,[1,5,20,60],()=>S.rw,['feather','#4a9ae0'],i=>Gold(400*(i+1))],
+ ['odd','Slay strange beasts',()=>S.odd,[5,25,100,400,1500,5000],()=>S.grade>1||S.odd,['gem','#9a5ae0'],i=>Boon(1+(i>2))],['ults','Unleash your ultimate',()=>S.ults,[5,50,250,1000,5000],()=>S.ult||S.ults,['burner','#e8703a'],i=>Dbl(150*(i+1))]];
+for(const g of GOALS)CICON['j-'+g[0]]=g[5];
+Object.assign(CICON,{'j-goals':['seal','#d8a020'],'j-uniques':['star','#e0a020'],'j-pets':['paw','#c8823a'],'j-mastery':['skull','#b8483c'],'j-history':['scroll','#6a8ad0'],'j-log':['card','#7a8a9a']});
+const goalPts=i=>5*(i+1)*(S.grade+1),goalAt=g=>S.goal[g[0]]||0,goalMet=g=>goalAt(g)<g[3].length&&g[2]()>=g[3][goalAt(g)],goalsMet=()=>GOALS.filter(goalMet);
+function goalClaim(g){if(!goalMet(g))return null;const i=goalAt(g);S.goal[g[0]]=i+1;const more=g[6](i),pts=goalPts(i);S.free+=pts;let d=more.d;levels(()=>{d=more.go()||d});const got=pts+' stat points and '+(typeof d==='string'?d:more.d);say('Goal complete: '+g[1]+' '+g[3][i].toLocaleString()+'. '+got);return got}
 // titles you can earn, and how. The ones not listed here come from guardians, the shop and the weekly boards
 const EARN=[['Beastbane','Slay 100,000 beasts',()=>S.kills>=1e5],['Endless Hunter','Slay 1,000,000 beasts',()=>S.kills>=1e6],['Keeper of Forty','Find every pet',()=>petCount()>=40],['Naturalist','Reach 2,000 total beast mastery',()=>Object.keys(S.mast).reduce((n,c)=>n+mastery(+c),0)>=2000],['Delver','Clear 50 dungeons',()=>Object.values(S.clears).reduce((a,b)=>a+b,0)>=50],['Stormcaller','Unleash your ultimate 1,000 times',()=>S.ults>=1000],['Finder of Strange Things','Slay 5,000 strange beasts',()=>S.odd>=5000],['Ring Veteran','Win 50 ladder duels',()=>S.dw>=50],['Founder','Build the Great hall',()=>S.campLv>=10],
  ['Champion of the Ring','Finish a week first on the duel ladder',()=>S.champ>0]];
 function award(t){if(S.titles.includes(t))return false;S.titles.push(t);if(!S.wear&&S.titles.length)S.wear=t;return true}
-function checkGoals(){for(const[t,,ok]of EARN)if(!S.titles.includes(t)&&ok()){award(t);say('Title earned: '+t)}for(const[id,n,val,tiers]of GOALS){const i=S.goal[id]||0;if(i<tiers.length&&val()>=tiers[i]){S.goal[id]=i+1;const pts=5*(i+1)*(S.grade+1);S.free+=pts;say('Goal complete: '+n+' '+tiers[i]+'. +'+pts+' stat points')}}}
+function checkGoals(){for(const[t,,ok]of EARN)if(!S.titles.includes(t)&&ok()){award(t);say('Title earned: '+t)}for(const g of goalsMet()){const k=g[0]+goalAt(g);if(goalSaid[g[0]]!==k){goalSaid[g[0]]=k;say('Goal reached: '+g[1]+'. Claim your reward in the Journal')}}}
+const goalSaid={};let goalAll=false,mastPick=-1,histAll=false;
 let gsig='';
-function drawGoals(){if(S.tab!=='journal')return;const data=GOALS.filter(x=>!x[4]||x[4]()).map(([id,n,val,tiers])=>[id,n,val(),tiers[S.goal[id]||0]]),sig=JSON.stringify([data,S.pets,S.pet,relics()]);if(sig===gsig)return;gsig=sig;
- const B=el('goals');B.textContent='';data.forEach(([id,n,v,t])=>{const d=line(B,'','hist');line(d,t?n+': '+v+' / '+t:n+': all complete');const bar=line(d,'','bar');bar.innerHTML='<i style="width:'+(t?Math.min(100,100*v/t):100)+'%"></i>'});
+function drawGoals(){if(S.tab!=='journal')return;const data=GOALS.filter(g=>!g[4]||g[4]()).map(g=>[g,g[2](),goalAt(g)]),sig=JSON.stringify([data.map(x=>[x[0][0],x[1],x[2]]),goalAll,S.grade,S.area,!!S.camp]);if(sig!==gsig){gsig=sig;
+  const B=el('goals'),near=([g,v,i])=>i>=g[3].length?-1:v>=g[3][i]?2:v/g[3][i],L=data.sort((a,b)=>near(b)-near(a)),met=L.filter(x=>near(x)===2);B.textContent='';
+  if(met.length>1)act(B,'Claim all','the rewards of '+met.length+' goals',()=>{const got=met.map(x=>goalClaim(x[0])).filter(Boolean);S.result={scene:'Goals',label:got.length+' goals complete',got:got.join('; ')};SND.play('claim')},'go');
+  (goalAll?L:L.slice(0,5)).forEach(([g,v,i])=>{const done=i>=g[3].length,ok=near([g,v,i])===2,d=line(B,'','goalr'+(ok?' ok':'')+(done?' done':''));d.innerHTML='<img src="'+consIcon('j-'+g[0])+'" alt="">';const t=line(d,'');line(t,g[1],'gn');
+   if(!done){const bar=line(t,'','bar');bar.innerHTML='<i style="width:'+Math.min(100,100*v/g[3][i])+'%"></i>';line(t,ok?'Reached '+g[3][i].toLocaleString():big(v)+' of '+g[3][i].toLocaleString(),'m')}
+   const more=done?null:g[6](i);line(t,done?'All '+g[3].length+' steps complete':goalPts(i)+' stat points, '+more.d,done?'m':'rw');
+   line(t,'','pips').innerHTML=g[3].map((x,j)=>'<i class="'+(j<i?'on':'')+'"></i>').join('');
+   if(ok)btn(d,'Claim',()=>{const got=goalClaim(g);if(got)S.result={scene:'Goals',label:g[1]+': goal complete',got}},'go')});
+  if(L.length>5)btn(B,goalAll?'Show fewer':'Show all '+L.length+' goals',()=>goalAll=!goalAll,'more')}
+ drawPets()}
+let ptsig='';
+function drawPets(){const sig=JSON.stringify([S.pets,S.pet]);if(sig===ptsig)return;ptsig=sig;
  const P=el('pets');P.textContent='';line(P,petCount()+' of 40 pets found (+'+petCount()+'% experience). Any kill can drop that beast\u2019s pet; rarer beasts drop it more often.','m');
  const row=line(P,'','res');Object.keys(S.pets).map(Number).forEach(c=>btn(row,CREATURES[c][0]+(S.pet===c?' (following)':''),()=>S.pet=S.pet===c?null:c,S.pet===c?'on':''))}
+// ---- the journal: each section is a cover that opens, with what is inside written on it ----
+let jnsig='';
+function drawJournal(){if(S.tab!=='journal')return;const met=goalsMet().length,open=GOALS.filter(g=>!g[4]||g[4]()),L={goals:['Goals',met?met+' to claim':open.reduce((n,g)=>n+goalAt(g),0)+' done'],uniques:['Unique gear',Object.keys(S.found).length+' of '+Object.keys(UNI).length],pets:['Pets',petCount()+' of 40'],mastery:['Beast mastery',Object.keys(S.mast).length+' of 40 beasts'],history:['Encounters',S.history.length+' lately'],log:['System messages','']},sig=JSON.stringify(L);if(sig===jnsig)return;jnsig=sig;
+ for(const id in L){const h=el(id).previousElementSibling;h.classList.add('cover');h.innerHTML='<img src="'+consIcon('j-'+id)+'" alt=""><span></span><em></em>';h.children[1].textContent=L[id][0];h.children[2].textContent=L[id][1];h.classList.toggle('call',id==='goals'&&met>0)}}
 // ---- rebirth ----
-const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
+const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
 // ================= a copy of your character, kept online =================
 // The copy is locked on this device with a code only you have. The service holds a sealed box and cannot open it.
 // The code stays on this device, outside the save, so an exported save never gives it away
@@ -3958,7 +4013,7 @@ function christmas(){
  const key=(label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls||'';b.onclick=fn;return b};
  const what=i=>effect(GODS[i][1],blessGain(GODS[i]));
  const greet=()=>panel('A gift for you','Thank you for playing. The gods have stopped to celebrate too, and they have left something under the tree.',key('Open your gift',()=>{mode='open';at=T;P.hidden=true;el('yulex').hidden=true},'go'));
- const choose=()=>{mode='choose';at=T;sel=-1;panel('Five gods answer',S.god?'You already carry '+S.god.name+'. Choose it again to strengthen it, or choose another to replace it.':'Choose whose blessing you will carry.',...GODS.map((g,i)=>{const b=key('',()=>sure(i),'pick'),n=document.createElement('strong'),e=document.createElement('span');n.textContent=g[0];e.textContent=what(i);b.style.borderColor=GODLOOK[i][0];b.append(n,e);return b}))};
+ const choose=()=>{mode='choose';at=T;sel=-1;panel('Five gods answer',S.god?'You already carry '+S.god.name+'. Choose it again to strengthen it, or choose another and carry both.':'Choose whose blessing you will carry.',...GODS.map((g,i)=>{const b=key('',()=>sure(i),'pick'),n=document.createElement('strong'),e=document.createElement('span');n.textContent=g[0];e.textContent=what(i);b.style.borderColor=GODLOOK[i][0];b.append(n,e);return b}))};
  const sure=i=>{mode='sure';at=T;sel=i;const g=GODS[i],same=!!godsOf()[g[0]];panel(g[0],'Its blessing: '+what(i)+'.'+(same?' That is on top of the blessing you already carry from it.':S.god?' It is added to the blessing you already carry.':''),key('Accept the blessing',()=>{if(S.xmas)return;S.xmas=1;bless(g);save();mode='bless';at=T;P.hidden=true},'go'),key('Look again',choose))};
  const thanks=()=>{shut_=true;panel('Merry Christmas, '+S.name,'You carry the blessing of '+S.god.name+': '+effect(S.god.k,S.god.u)+'. You can see it on the Hero tab.',key('Back to the hunt',close,'go'))};
  const close=()=>{box.classList.add('out');setTimeout(()=>{box.classList.remove('out');box.close()},calm?0:500)};
