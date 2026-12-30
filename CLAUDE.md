@@ -134,4 +134,9 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner. Sound in particular was only measured, never heard.
 - Marks, ultimates, the newer skills, the tower and the soul tree were balanced with simulated players only. Nobody has been reborn in real play yet, as far as known.
 - Duels were balanced by simulating them: even hunters win half, someone who always follows the clue wins about three in four, two grades up wins about two in three, and all three rounds right wins nearly always. The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
+- Update 33 is finished and tested on its branch and in the private preview. It is not live until the owner says so.
+- Asked for next by the owner, not started. Do them in this order, one at a time, and push each to the branch when done:
+  1. Marks (`MARKS`, 21 of them, drawn by `markBack` and `markFront`): new designs that suit the new hunters, are unique, stay with the player's choices, and never hide the character or the armour. Keep every mark's id and bonus.
+  2. Armour that looks different by set. `SETS` has three, and so far a set only changes the bonus: `kit` and `piece` never see it. Other hunters' sets are not sent yet, so `cleanHero` and `tidyHero` would need it too.
+  3. All 40 beasts redrawn in the style of the new hunters (`B` and its painters inside `ART2`, with bosses in `BOSS`). The largest job: go in groups of about ten.
 - Ideas put off so far: guilds and live boss fights with several players. Trading and open chat are best avoided.
