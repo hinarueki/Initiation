@@ -3496,7 +3496,7 @@ function openSave(mode){const out=mode==='out',box=el('savetext'),go=el('savego'
   loadData(d);el('savedlg').close();scrollTo(0,0)};
  el('savedlg').showModal()}
 el('savefile').onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{el('savetext').value=rd.result;el('savetext').oninput();el('savego').click()};rd.readAsText(f)};
-function loadData(d){S=Object.assign(fresh(),d);twsig=chsig=fesig=bbsig='';if(d.ob===undefined)S.vet=true;tipsig='';S.t=Date.now();evShown='';besig=asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;lastXp=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);}
+function loadData(d){S=Object.assign(fresh(),d);twsig=chsig=fesig=bbsig='';if(d.ob===undefined)S.vet=true;tipsig=null;S.t=Date.now();evShown='';besig=asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;lastXp=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);}
 // ---------- test jump: only outside the live game, so players never see it ----------
 function midF(){const d=fresh(),r=Math.ceil(TH[1]+.3*(TH[2]-TH[1]));let cx=0;for(let l=0;l<2*r;l++)cx+=need(l);
  Object.assign(d,{name:S.name||'Tester',style:S.style||'Melee',grade:1,area:2,cx:Math.ceil(cx),free:40,kills:200,drops:10,tab:'island',hunting:true,zone:1,t:Date.now()});
