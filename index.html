@@ -179,7 +179,7 @@ const boost=(k,more=0)=>{const x=S[k]+more;return x<=25?x:25+50*(1-Math.exp((25-
 const dur=sec=>Math.round(sec*(1+.1*boost('bt'))*(1+perk('forage'))*(1+uni('brew')));
 const GODS=[['The Ashen Stag','bd',8],['The Silent Archivist','bx',8],['The Laughing Coin','bl',6],['The Storm Mother','bs',6],['The Hollow Gardener','bm',8]];
 const INFO={Agility:'Gives a chance to strike twice.',Wisdom:'Increases the experience you earn from kills.',Willpower:'Makes Power strike and openings hit harder, and skills recharge faster.',Damage:'Raises your power, so beasts and guardians fall faster.',Perception:'Your luck. Helps you find rarer beasts, which give more XP and better materials.'};
-const fresh=()=>({dry:0,dry4:0,fine:0,want:null,wantT:600,wanted:0,pack:[],twf:0,tree:{},sp:0,twist:'',recall:[],keeps:0,keepsakes:[],kw:'',fest:{id:'',k:'',n:0,got:0,s:0},climb:null,twl:0,twb:0,tww:0,tws:{w:0,k:0,n:0,sent:1},snd:0,wear:'',mon:0,autoP:'',autoM:false,wk:{w:0,n:0,c:0},wkp:{w:0,n:0,c:0},inbox:[],mgot:[],ldw:0,sn:'bold',dw:0,rw:0,champ:0,ally:null,race:null,ob:1,mk:{},ult:null,uc:0,ults:0,odd:0,sm:0,rh:0,ward:0,dgold:0,ek:0,plain:false,mkh:{},boldw:0,tal:{},gods:null,inv:{},wq:null,wc:{},wrathT:0,scenes:[],town:'',folk:{},wren:0,won:0,treatT:0,collarT:0,baitT:0,runeT:0,focusT:0,polishT:0,hornT:0,hide:false,open:{},hview:'stats',camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
+const fresh=()=>({fix:null,sv:0,dry:0,dry4:0,fine:0,want:null,wantT:600,wanted:0,pack:[],twf:0,tree:{},sp:0,twist:'',recall:[],keeps:0,keepsakes:[],kw:'',fest:{id:'',k:'',n:0,got:0,s:0},climb:null,twl:0,twb:0,tww:0,tws:{w:0,k:0,n:0,sent:1},snd:0,wear:'',mon:0,autoP:'',autoM:false,wk:{w:0,n:0,c:0},wkp:{w:0,n:0,c:0},inbox:[],mgot:[],ldw:0,sn:'bold',dw:0,rw:0,champ:0,ally:null,race:null,ob:1,mk:{},ult:null,uc:0,ults:0,odd:0,sm:0,rh:0,ward:0,dgold:0,ek:0,plain:false,mkh:{},boldw:0,tal:{},gods:null,inv:{},wq:null,wc:{},wrathT:0,scenes:[],town:'',folk:{},wren:0,won:0,treatT:0,collarT:0,baitT:0,runeT:0,focusT:0,polishT:0,hornT:0,hide:false,open:{},hview:'stats',camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
 let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{});if(stored&&stored.name&&stored.ob===undefined)S.vet=true}catch(e){}
 const gi=r=>TH.filter(t=>r>=t).length-1;
 // long-haul progression: every grade's levels cost many times more than the one before
@@ -431,7 +431,7 @@ function keepsake(c,k,t){c.save();
  if(k==='long')for(let i=0;i<14;i++){const u=(t*.2+i/14)%1;c.globalAlpha=Math.min(1,3*Math.sin(u*Math.PI));c.fillStyle='#fff';c.strokeStyle='#8ab8e8';c.lineWidth=.6;c.beginPath();c.arc(((i*37)%58)-29+Math.sin(t+i)*4,-124+u*126,1.5+i%3*.6,0,7);c.fill();c.stroke()}
  c.restore()}
 function runScenes(){if(!(S.scenes.length||ascWait)||stageOff||!S.name||!S.style||document.hidden||timed()||FX.finale>FX.t||document.querySelector('dialog[open]'))return;if(ascWait){ascWait=0;if(ascDue()){setTimeout(()=>{if(!stageOff&&ascDue())ascend(ascDue())},0);return}if(!S.scenes.length)return}const id=S.scenes[0],go=o=>{const end=o.end;playScene({...o,end:()=>{S.scenes=S.scenes.filter(x=>x!==id);return end&&end()}})};
- if(id==='farewell')go(farewell());else if(id==='fest'){const f=fest();if(!f){S.scenes.shift();return}go({bg:'camp',cast:'wren',pages:FESTS[f.k].pages})}else{const w=+id.slice(3);if(!TALES[w]){S.scenes.shift();return}go({bg:w,cast:TALES[w].who,pages:talePages(w,TALES[w].end)})}}
+ if(id==='farewell')go(farewell());else if(id==='fair')go(weighed());else if(id==='fest'){const f=fest();if(!f){S.scenes.shift();return}go({bg:'camp',cast:'wren',pages:FESTS[f.k].pages})}else{const w=+id.slice(3);if(!TALES[w]){S.scenes.shift();return}go({bg:w,cast:TALES[w].who,pages:talePages(w,TALES[w].end)})}}
 // worlds you passed before their stories were written still owe you a choice
 const oldRoad=()=>{if(inWorlds())for(let w=3;w<S.grade;w++)if(S.wc[w]===undefined)return w;return 0};
 function walkBack(w){const T=TALES[w];playScene({bg:w,cast:T.who,behind:'boss'+(w+2),pages:[...talePages(w,T.ch[0][1].slice(0,3)),...talePages(w,T.ch[2][1])],pick:worldPick(w)})}
@@ -751,7 +751,24 @@ const parOf = r => { const x = Math.max(50, Math.min(699, r)), i = TOWER_AT.find
 const TOWER_MOST = 90;
 // what a duel is worth on the ladder
 const duelPoints = (win, mine, theirs, again, house) => win ? again ? 3 : house ? 5 : 10 + 3 * Math.min(4, Math.max(-2, theirs - mine)) : again ? 0 : 2;
+// does a save hold numbers no hunt could give? x is a short sum of it: k beasts slain, b the most of any one boon, h hunter experience, d bounties and roaming bosses,
+// g gold, r the most of any one supply, s stat points, l level, f grade, v lives, e the longest stored bonus. The limits are several times what the luckiest players reach, so honest saves never come near.
+// What comes back names what is too high, one letter each
+const tooMuch = x => {
+  const n = k => { const v = x && x[k]; return typeof v === 'number' && v === v ? v : 0; }, f = Math.min(8, Math.max(0, Math.floor(n('f')))), k = n('k'), worth = Math.pow(2.2, n('v') > 0 ? 5 : Math.max(0, f - 3)), out = [];
+  if (n('b') > 300 + 5 * [5, 28, 65, 250, 510, 900, 1300, 1800, 2300][f] + k * .02) out.push('b');
+  if (n('h') > 500 + 40 * n('d')) out.push('h');
+  if (n('g') > (2e6 + 20 * k) * worth) out.push('g');
+  if (n('r') > 1e7) out.push('r');
+  if (n('l') < 600 && n('s') > 2000 + 5 * [112, 506, 1700, 7800, 15500, 28000, 46000, 75000, 110000][f]) out.push('s');
+  if (n('e') > 3e6 + 10 * k) out.push('e');
+  if (n('k') > 1e8) out.push('k');
+  if (n('l') >= 200 && k < n('l') * n('l') / 20) out.push('l');
+  return out.join('');
+};
 // </arena>
+// what sumUp and fairPlay look at. They run before the page has finished loading, so these stand up here
+const BOONK=['bd','bx','bl','bq','bm','bs','bt','ba','bg'],STORED=['elixir','tonic','luckT','focusT','runeT','dgold'];
 const SERVICE='https://initiation.mmohinarueki.workers.dev';
 const isLive=()=>location.hostname==='hinarueki.github.io';
 // ---------- Tutorial Island: five areas, each with the Warden's quests and a boss ----------
@@ -3641,7 +3658,7 @@ function drawSkills(){
   if(usable(id))btn(d,on?'Take it off':lo.length<slots()?'Carry this skill':'Carry this, in place of '+SK[lo[0]][0],()=>{if(on)S.load=S.load.filter(x=>x!==id);else{const others=S.load.filter(x=>x!==id&&S.skills[x]!==undefined&&!usable(x));S.load=[...lo.slice(1-slots()),id,...others]}},on?'':'go')}
  const rest=Object.entries(S.skills).filter(x=>!lo.includes(x[0])).sort((a,b)=>b[1]-a[1]);if(rest.length){line(B,'Also learned','th');const g=line(B,'','skgrid');rest.forEach(([id])=>cell(g,id))}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.sv=35;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 el('reset').onclick=function(){if(this.dataset.sure){{const snd=S.snd;S=fresh();S.snd=snd}S.hx=0;jsig=dsig=gsig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig='';evShown='';asig='';xsig='';tsig='';rsig='';qsig='';csig='';ksig='';FX.foe=null;delete el('bounty').dataset.k;save();draw(true);this.dataset.sure='';this.textContent='Start a new life';el('menudlg').close();scrollTo(0,0)}else{this.dataset.sure=1;this.textContent='Tap again to erase your save'}};
 // ================= while you were away =================
 let awayLog=null,awayRep=null;
@@ -3913,7 +3930,7 @@ function climbEnd(why){const d=S.climb,top=d.top||d.from-1,par=parOf(race()),k=t
  if(top>=d.from&&(S.tws.w!==w||k>S.tws.k))S.tws={w,k,n:top,sent:0};if(!awayNow)sendClimb();spawn()}
 // ---------- the week's board ----------
 let twr=null,twAt=0,twsig='',chsig='',twBusy=false;
-async function sendClimb(){if(S.hide||twBusy||S.tws.sent||S.tws.w!==wbWeek()||!S.tws.n)return;twBusy=true;const n=S.tws.n;try{twr=await social('climb',{floor:n,hero:myHero()});twAt=Date.now();if(S.tws.n===n)S.tws.sent=1}catch(e){if(e.status===400||e.status===429)S.tws.sent=1}twBusy=false;twsig='';draw()}
+async function sendClimb(){if(S.hide||twBusy||S.tws.sent||S.tws.w!==wbWeek()||!S.tws.n)return;twBusy=true;const n=S.tws.n;try{twr=await social('climb',{floor:n,hero:myHero()});twAt=Date.now();if(S.tws.n===n)S.tws.sent=1}catch(e){if([400,403,429].includes(e.status))S.tws.sent=1}twBusy=false;twsig='';draw()}
 async function getTower(){if(!towerOpen()||S.hide||Date.now()-twAt<240000)return;twAt=Date.now();try{twr=await social('tower')}catch(e){}twsig=''}
 const twReady=()=>towerOpen()&&twr&&twr.prev&&S.tww<twr.prev.week?twr.prev:null;
 function twClaim(){const p=twReady();if(!p)return;S.tww=p.week;const g=ldPrize(p.rank);g.go();const t=p.rank===1&&award('Top of the Tower');S.result={scene:'The Unfinished Tower',label:'You came '+nth(p.rank)+' of '+p.players+' last week',got:g.d+(t?', and the title Top of the Tower':''),rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15)}
@@ -4191,7 +4208,7 @@ let jnsig='';
 function drawJournal(){if(S.tab!=='journal')return;const met=goalsMet().length,open=GOALS.filter(g=>!g[4]||g[4]()),L={goals:['Goals',met?met+' to claim':open.reduce((n,g)=>n+goalAt(g),0)+' done'],uniques:['Unique gear',Object.keys(S.found).length+' of '+Object.keys(UNI).length],pets:['Pets',petCount()+' of '+Math.max(petCount(),beastCount())],mastery:['Beast mastery',Object.keys(S.mast).length+' of '+Math.max(Object.keys(S.mast).length,beastCount())+' beasts'],history:['Encounters',S.history.length+' lately'],log:['System messages','']},sig=JSON.stringify(L);if(sig===jnsig)return;jnsig=sig;
  for(const id in L){const h=el(id).previousElementSibling;h.classList.add('cover');h.innerHTML='<img src="'+consIcon('j-'+id)+'" alt=""><span></span><em></em>';h.children[1].textContent=L[id][0];h.children[2].textContent=L[id][1];h.classList.toggle('call',id==='goals'&&met>0)}}
 // ---- rebirth ----
-const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','pack','petx','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
+const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['fix','sv','tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','pack','petx','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
 // ================= a copy of your character, kept online =================
 // The copy is locked on this device with a code only you have. The service holds a sealed box and cannot open it.
 // The code stays on this device, outside the save, so an exported save never gives it away
@@ -4470,7 +4487,7 @@ let roster=null,rosterAt=0,rosterBusy=false,goal=null,ladder=null,near=null,near
 const WORDS=['Good fight!','Thank you!','Well met.','Catch me if you can.'];
 const HELPS={str:['Strength','+50% damage for 10 minutes',()=>{S.tonic+=600}],xp:['Insight','double experience for 10 minutes',()=>{S.elixir+=600}],mat:['Materials','a crate of materials',()=>gainMat(60)]};
 const api=async(path,data)=>{if(!isLive())return pretend(path,data);let r;try{const body=JSON.stringify(data);r=await fetch(SERVICE+path,{method:'POST',credentials:'omit',body,keepalive:path==='/backup'&&body.length<6e4})}catch(e){throw new Error('No connection. Try again in a moment.')}const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Try again later');e.status=r.status;throw e}return d};
-const social=(act,more)=>api('/social',{pid:myId(),act,...more});
+const social=(act,more)=>api('/social',{pid:myId(),act,...(act==='climb'||act==='duel'?{sum:sumUp()}:{}),...more});
 // how others see and fight your hunter. Power is measured against what is usual at your level
 const SKK={guard:'g',buff:'b',vuln:'w',mark:'w',ready:'h'};
 const myHero=()=>{const l=look(),own=o=>Object.keys(o).filter(k=>o[k]<=S.grade);return{n:S.name,g:S.grade,r:race(),st:S.style,p:S.path||'',pr:S.prof||'',e:Math.min(S.evo,S.grade),w:+Math.min(1.6,Math.max(.5,calmPow()/along(TYP,race()))).toFixed(2),d:+dbl().toFixed(2),sk:loadout().filter(id=>STRIKES.includes(SK[id][2])||SKK[SK[id][2]]).map(id=>[id,SKK[SK[id][2]]||'s',S.skills[id]]),mk:own(S.mk),ta:own(S.tal),ul:S.grade>=3&&S.ult||'',wn:SLOTS.map(s=>l.worn[s]??-1),uq:l.uniq,hm:Object.keys(S.mkh).filter(k=>S.mkh[k]&&S.mk[k]),ws:SLOTS.map(s=>S.equip[s]?SETK.indexOf(S.equip[s].set):0).join(''),pl:!!S.plain,sn:S.sn,tt:wearing(),kw:S.kw}};
@@ -4707,7 +4724,7 @@ function openGuide(){const t=TIPS.filter(x=>S.told[x[0]]).map(x=>x[2]);showNews(
 el('menubtn').onclick=el('menubtn2').onclick=openMenu;el('menux').onclick=()=>el('menudlg').close();el('titlesbtn').onclick=openTitles;el('backupbtn').onclick=openBackup;el('guidebtn').onclick=openGuide;
 el('sndrow').querySelectorAll('button').forEach((x,i)=>x.onclick=()=>{SND.set(i);drawMenu()});
 for(const d of['titledlg','bkdlg'])el(d).addEventListener('close',()=>{if(el('menudlg').open)drawMenu()});
-catchUp();draw(true);setInterval(catchUp,1000);setInterval(()=>{showAway();bkTick()},1500);document.addEventListener('visibilitychange',()=>{if(document.hidden)bkTick(true)});
+fairPlay();catchUp();draw(true);setInterval(catchUp,1000);setInterval(fairPlay,60000);setInterval(()=>{showAway();bkTick()},1500);document.addEventListener('visibilitychange',()=>{if(document.hidden)bkTick(true)});
 // ================= feedback and update notifications =================
 const send=(path,data)=>fetch(SERVICE+path,{method:'POST',credentials:'omit',body:JSON.stringify(data)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Try again later');return r});
 el('fbbtn').onclick=()=>{el('fbstatus').textContent=isLive()?'':'Sending works in the live game, not in this private copy.';el('fbdlg').showModal()};
@@ -4732,20 +4749,52 @@ el('notifybtn').onclick=async function(){
  this.disabled=false};
 if(canPush()&&Notification.permission==='granted')sw().then(r=>r.pushManager.getSubscription()).then(s=>{if(s){notifyLabel(true);send('/subscribe',{endpoint:s.endpoint}).catch(()=>{})}}).catch(()=>{});
 // ================= export and import a save =================
-const SAVEPRE='INIT2:';
-const saveCode=()=>{save();return SAVEPRE+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
-function readCode(txt){try{const m=/I\W*N\W*I\W*T\W*2\W*:/i.exec(txt);if(!m)return null;const d=JSON.parse(decodeURIComponent(escape(atob(txt.slice(m.index+m[0].length).replace(/[^A-Za-z0-9+\/]/g,'')))));return d&&typeof d.name==='string'&&d.name&&d.st?d:null}catch(e){return null}}
+const SAVEPRE='INIT3:';
+// a code starts with a seal made from the rest of it, so one that was changed does not load. Codes from before update 35 (INIT2) have none
+const seal=t=>{let a=0xdeadbeef^3535,b=0x41c6ce57^3535;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(16).padStart(14,'0')};
+const saveCode=()=>{save();const t=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/=+$/,'');return SAVEPRE+seal(t)+t};
+// the save, nothing when it is not a code, or {bad} when it is one that was changed or cut short
+function readCode(txt){const m=/I\W*N\W*I\W*T\W*([23])\W*:/i.exec(txt);if(!m)return null;let t=txt.slice(m.index+m[0].length).replace(/[^A-Za-z0-9+\/]/g,'');if(m[1]==='3'){const s=t.slice(0,14);t=t.slice(14);if(seal(t)!==s)return{bad:1}}
+ try{const d=JSON.parse(decodeURIComponent(escape(atob(t))));return d&&m[1]==='2'&&d.sv?{bad:1}:d&&typeof d.name==='string'&&d.name&&d.st?d:null}catch(e){return null}}
 function openSave(mode){const out=mode==='out',box=el('savetext'),go=el('savego');el('savetitle').textContent=out?'Export save':'Import save';
  el('savemsg').textContent=out?'Copy this whole code and keep it somewhere safe, like your notes app.':'Paste your whole save code below. It replaces the character you have here.';
  el('filerow').hidden=out;el('savefile').value='';box.value=out?saveCode():'';box.readOnly=out;go.textContent=out?'Copy code':'Load this save';delete go.dataset.sure;
  go.onclick=()=>{if(out){const done=()=>el('savemsg').textContent='Copied.',manual=()=>{box.focus();box.select();el('savemsg').textContent='The code is selected. Copy it from your menu.'};
    try{navigator.clipboard.writeText(box.value).then(done,manual)}catch(e){manual()}return}
-  const d=readCode(box.value);if(!d){el('savemsg').textContent='That code did not load. The box holds '+box.value.length+' characters. Copy all of it again, or use Load from file.';delete go.dataset.sure;go.textContent='Load this save';return}
+  const d=readCode(box.value);if(d&&d.bad){el('savemsg').textContent='This code is not whole. Part of it is missing, or it was changed after the game made it. Copy it again from the start.';delete go.dataset.sure;go.textContent='Load this save';return}if(!d){el('savemsg').textContent='That code did not load. The box holds '+box.value.length+' characters. Copy all of it again, or use Load from file.';delete go.dataset.sure;go.textContent='Load this save';return}
   if(S.name&&!go.dataset.sure){go.dataset.sure=1;go.textContent='Tap again to replace '+S.name+' with '+d.name;return}
   loadData(d);el('savedlg').close();scrollTo(0,0)};
  el('savedlg').showModal()}
 el('savefile').onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{el('savetext').value=rd.result;el('savetext').oninput();el('savego').click()};rd.readAsText(f)};
-function loadData(d){S=Object.assign(fresh(),d);twsig=chsig=fesig=bbsig='';if(d.ob===undefined)S.vet=true;tipsig=null;S.t=Date.now();evShown='';besig=asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;migrateRes();save();draw(true);}
+// ---------- a save has to add up ----------
+// sumUp is the short sum of a save that tooMuch looks at, here and in the service
+function sumUp(){const n=v=>v===Infinity?1e300:+v||0,most=L=>Math.max(0,...L.map(n));return{k:n(S.kills),b:Math.round(most(BOONK.map(k=>S[k]))),h:Math.round(n(S.hx)),d:n(S.done)+n(S.wanted)+n(S.raids),g:Math.round(n(S.gold)),r:Math.round(most(Object.values(S.res||{}).flatMap(a=>Object.values(a||{})))),s:Math.round(Object.values(S.st).reduce((a,v)=>a+n(v),n(S.free))),l:race(),f:S.grade,v:n(S.lives),e:Math.round(most(STORED.map(k=>S[k])))}}
+// puts numbers no hunt could give back to what this hunt could have. Everything else stays. The save as it was is kept beside it, in case this is ever wrong
+// It must never keep the game from opening, whatever goes wrong in here
+function fairPlay(){try{return putRight()}catch(e){return false}}
+function putRight(){if(!S.name||!S.style)return false;const why=tooMuch(sumUp());if(!why)return false;const has=x=>why.includes(x),k=Math.min(1e8,S.kills),worth=goldScale(),last=S.fix;
+ try{localStorage.setItem(KEY+'_before',JSON.stringify(S))}catch(e){}
+ S.kills=k;for(const b of STORED)S[b]=Math.min(S[b]||0,3600);S.dgold=0;
+ const boonsWere=S.bx>300+k*.02;
+ if(has('b'))for(const b of BOONK){const own=S.earned.filter(e=>e.k===b).reduce((n,e)=>n+(SCALE[e.q]||0),0)+S.evo;if(S[b]>3*own+50)S[b]=own}
+ if(has('h'))S.hx=Math.min(S.hx,4*(S.done+S.wanted+S.raids));
+ if(has('g')){S.gold=Math.min(S.gold,Math.max(5000,Math.round(k*.5))*worth);for(const[id,,,base]of INV)if(S.inv[id])S.inv[id]=Math.min(S.inv[id],Math.floor(Math.log(1+k*.6/base)/Math.log(1.5)))}
+ if(has('r')){for(const j in S.res)for(const n in S.res[j])S.res[j][n]=Math.min(+S.res[j][n]||0,2000);const all=Object.values(S.gx).reduce((a,v)=>a+v,0);if(all>40*k)for(const j in S.gx)S.gx[j]=Math.round(S.gx[j]*24*k/all)}
+ // materials, and the stones they paid for
+ {const most=k*15*Math.max(1,S.grade),bag=S.bag['Salvaged materials'];if(material()>most*20||has('r')){if(bag&&bag.n>most)bag.n=Math.round(most);let c=0,n=0;while(n<S.mon&&(c+=12e6*Math.pow(1.45,n))<=most*4)n++;S.mon=Math.min(S.mon,n)}}
+ // levels gained with any of it go back to where this grade began
+ if(boonsWere||has('e')||has('l')||has('s')){let c=1;for(let l=0;l<2*TH[S.grade]-PL();l++)c+=need(l);S.cx=Math.min(S.cx,c)}
+ {const u=Math.round(along(TYPD,race())),now=Object.values(S.st).reduce((a,v)=>a+v,S.free);if(now>3.4*u){S.free=0;S.st={Damage:u,Perception:Math.round(u*.25),Agility:Math.round(u*.17),Wisdom:Math.round(u*.11),Willpower:Math.round(u*.11)}}}
+ const top=parOf(race())+20;S.twl=Math.min(S.twl,top);S.twb=Math.min(S.twb,top);S.tws={w:0,k:0,n:0,sent:1};if(S.twf>top)S.twf=top;
+ for(const[n,t]of[[25,'Stairclimber'],[75,'Cloudwalker'],[150,'Nothing Above']])if(S.twb<n){S.titles=S.titles.filter(x=>x!==t);if(S.wear===t)S.wear=''}
+ S.boss=S.raid=S.climb=S.delve=S.world=S.foe=null;S.cd={};
+ S.fix={n:(last?last.n:0)+1,at:Date.now(),why,sent:0};if(!S.scenes.includes('fair')&&!(last&&Date.now()-last.at<36e5))S.scenes.push('fair');save();return true}
+// the Warden explains, once
+function weighed(){return{bg:'room',cast:'warden',pages:[['warden','Stand still a moment, {name}. The scales do not balance.','What is wrong?'],
+ ['warden','You were carrying things no hunt could have given you. I have put them back to what yours could.','And the rest?'],
+ ['warden','Your story, your gear and your companions are as you left them. The way on is open. Walk it, this time.','I understand']],
+ end:()=>{S.result={scene:'The Warden\u2019s scales',label:'This save was changed outside the game',got:'Levels, stat points, boons, gold and supplies that did not fit the beasts you have slain were set back',plain:1,rare:false};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);S.tab='hunt'}}}
+function loadData(d){S=Object.assign(fresh(),d);twsig=chsig=fesig=bbsig='';if(d.ob===undefined)S.vet=true;tipsig=null;S.t=Date.now();evShown='';besig=asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;migrateRes();fairPlay();save();draw(true);}
 // ---------- test jump: only outside the live game, so players never see it ----------
 function midF(){const d=fresh(),r=Math.ceil(TH[1]+.3*(TH[2]-TH[1]));let cx=0;for(let l=0;l<2*r;l++)cx+=need(l);
  Object.assign(d,{name:S.name||'Tester',style:S.style||'Melee',grade:1,area:2,cx:Math.ceil(cx),free:40,kills:200,drops:10,tab:'island',hunting:true,zone:1,t:Date.now()});
@@ -4773,8 +4822,8 @@ if(!isLive()){const box=document.createElement('details'),sum=document.createEle
  for(const[label,go]of[['Show \u201cwhile you were away\u201d',()=>{S.t-=3*36e5;catchUp()}],['Rebirth: go to the door',()=>{if(S.grade<8)jumpG(8,1);S.tips=[];newLife()}],['Give 20 soul points',()=>{S.sp+=20;S.souls=S.souls||120;S.lives=S.lives||1;S.tab='hero';S.un.hero=1}]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{el('menudlg').close();go();save();draw(true)};box.append(b)}
  el('reset').after(box)}
 // ---------- who is playing: a quiet check-in while the game is open, listed under Menu ----------
-async function checkIn(){if(rosterBusy||!S.name||!S.style)return;rosterBusy=true;rosterAt=Date.now();wkRoll();
- try{const r=await api('/players',{pid:myId(),v:32,hide:!!S.hide,name:S.name,grade:S.grade,race:race(),tier:['Low','Mid','High','High'][gstep()],title:wearing(),style:S.style,path:S.path,prof:S.prof,spec:S.spec,hero:S.hide?null:myHero(),tally:{week:S.wk.w,n:S.wk.n},got:ack});roster=r.players;goal=r.goal||null;gotMail(r.mail||[])}catch(e){}
+async function checkIn(){if(rosterBusy||!S.name||!S.style)return;rosterBusy=true;rosterAt=Date.now();wkRoll();fairPlay();const fx=S.fix&&!S.fix.sent;
+ try{const r=await api('/players',{pid:myId(),v:35,sum:sumUp(),...(fx?{fix:true}:{}),hide:!!S.hide,name:S.name,grade:S.grade,race:race(),tier:['Low','Mid','High','High'][gstep()],title:wearing(),style:S.style,path:S.path,prof:S.prof,spec:S.spec,hero:S.hide?null:myHero(),tally:{week:S.wk.w,n:S.wk.n},got:ack});if(fx){S.fix.sent=1;ladder=twr=null;twAt=0}roster=r.players;goal=r.goal||null;gotMail(r.mail||[])}catch(e){}
  rosterBusy=false;if(el('playersdlg').open)drawPlayers();if(S.un.meet&&!S.hide&&!ladder&&goal)await getLadder();if(!twr)await getTower();await sendClimb();findMate();draw()}
 el('playersbtn').onclick=openPlayers;el('wear').onclick=openTitles;
 el('hidebtn').onclick=()=>{S.hide=!S.hide;save();if(roster&&S.hide)roster=roster.filter(p=>!p.you);drawPlayers();rosterBusy=false;checkIn()};
@@ -5021,6 +5070,7 @@ function islandLook(){const d=new Date(Date.now()-216e5),part=d.getHours()<12?'d
  islandArt(el('isle'),k);if(festive())festoon(el('isle'));else if(fk)festDress(el('isle'),fk);const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 islandLook();setInterval(islandLook,30000);document.addEventListener('visibilitychange',islandLook);
 const NEWS=[
+ [35,'31 December','Zeddly',['The Warden weighs every save now. Numbers that no hunt could give are put back to what the hunt could have earned','Only saves that add up count on the duel ladder and the tower board, so both are fair for everyone','Save codes are sealed. One that was changed no longer loads. Codes you made before today still work','If you play the game as it is, you will not notice any of this']],
  [34,'31 December','Beasts, pets and worlds',['Every beast, boss and hunting ground is drawn again. Six new beasts live in one world each and nowhere else','Tap a world on the map to read what lives there and what can be found there','44 unique pieces, many of them new. Some come from one world, some suit one profession. Sold one? The journal can have it made again','Your armour set now shows: fur and fangs, feathers and scarves, or stars and runes. The changes to your body are drawn again too, and you can hide each one','Every pet has a gift of its own, grows up, and can come in rare coats. Beast Tamers walk with several at once','Bounty ranks. From hunter level 5 there are wanted posters for named beasts','Luck now helps with boons, Epic or better ones come more than twice as often, and in the worlds they bring stat points as well','Goals pay rewards that you claim yourself, in the journal','Swapping gear shows what goes up and what goes down','Better beasts and boons are out there now, so an ordinary beast gives a little less experience. Scrolls of insight and dungeon keys cost more each time you buy one on the same day','Fixed: at high grades only your first skill was used by auto-cast, and roaming bosses were tougher than the game said']],
  [33,'30 December','A new look, and a tower with no top',['Everything is redrawn: hunters with proper armour, robes and hoods that change as you grow, and new screens for gear, camp, gathering, the shops, bounties and your hero','Duels are now three rounds. Before each one you read the other hunter and pick a stance, and guessing right gives you a free blow','Tips wait until you are free. They no longer cover scenes or fights','The Unfinished Tower, on the Hunt tab from D-grade. Climb as high as you can. There is a new board every week','Rebirth has a tree of lasting powers, and every new life can take a turn of its own','Online backup: keep a locked copy of your character, in case you lose your phone. It is in the new menu','Wear your titles where other players see them. Rebirth no longer takes them away','Sounds! They stay off until you turn them on in the menu','A short summary of what your hunter did while you were away','Bounties, dungeons, roaming bosses and duels pay far better at high grades','Upgrade all your gear with one tap, grow skills to Ancient and God, and let Wren keep potions and meals going','Seasons are coming. The first, Lantern Nights, begins on 1 February']],
  [32,'25 December','Other hunters',['Duel other players. You fight a copy of them, so nobody has to wait, and you pick how to fight: bold, patient or guarded','A weekly ladder, with five duels a day that count. It starts again every Monday','One goal a week that everyone fills together, with gifts for all who helped','Send another player one gift a day, or a friendly word','Now and then you meet another player\u2019s hunter while hunting. Hunt side by side, or race them','It is all under Other hunters, at the bottom of the first tab. It opens at F-grade','Others can now see your gear and skills too. To stay out of it, open Menu, Players, and tap Hide me from others']],

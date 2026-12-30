@@ -241,7 +241,10 @@ async function players(request, db, data) {
     // hiding takes the hunter out of everything others can see
     await db.batch([db.prepare('DELETE FROM players WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me), db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me)]);
   }
-  else if (name) {
+  // a save that was put right, or one that does not add up, takes its places on the boards with it
+  const odd = data.fix === true || !!tooMuch(data.sum);
+  if (odd) await db.batch([db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me)]);
+  if (data.hide !== true && name) {
     // a scrambled network address, only to stop one person filling the list
     const who = await sha('players' + (request.headers.get('CF-Connecting-IP') || ''));
     const known = await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first();
@@ -255,7 +258,7 @@ async function players(request, db, data) {
       .bind(me, name, num(data.grade, 8), num(data.race, 600), 0, 0, 0, 0, now, who).run();
     if (room) await db.prepare('UPDATE players SET info = ? WHERE pid = ?').bind(JSON.stringify({ ...pick(data), ...(isTitle(data.title) ? { title: data.title } : {}) }), me).run();
     // written at most every five minutes, because the free database allows only so many writes a day
-    const hero = room && cleanHero(data.hero, name);
+    const hero = room && !tooMuch(data.sum) && cleanHero(data.hero, name);
     if (hero) await db.prepare('INSERT INTO heroes (pid, data, at) VALUES (?, ?, ?) ON CONFLICT(pid) DO UPDATE SET data = excluded.data, at = excluded.at WHERE heroes.at < excluded.at - 300000').bind(me, JSON.stringify(hero), now).run();
   }
   const { results } = await db.prepare('SELECT players.pid, name, grade, info, seen, heroes.at AS hero FROM players LEFT JOIN heroes ON heroes.pid = players.pid ORDER BY seen DESC LIMIT 100').all();
@@ -357,6 +360,21 @@ const parOf = r => { const x = Math.max(50, Math.min(699, r)), i = TOWER_AT.find
 const TOWER_MOST = 90;
 // what a duel is worth on the ladder
 const duelPoints = (win, mine, theirs, again, house) => win ? again ? 3 : house ? 5 : 10 + 3 * Math.min(4, Math.max(-2, theirs - mine)) : again ? 0 : 2;
+// does a save hold numbers no hunt could give? x is a short sum of it: k beasts slain, b the most of any one boon, h hunter experience, d bounties and roaming bosses,
+// g gold, r the most of any one supply, s stat points, l level, f grade, v lives, e the longest stored bonus. The limits are several times what the luckiest players reach, so honest saves never come near.
+// What comes back names what is too high, one letter each
+const tooMuch = x => {
+  const n = k => { const v = x && x[k]; return typeof v === 'number' && v === v ? v : 0; }, f = Math.min(8, Math.max(0, Math.floor(n('f')))), k = n('k'), worth = Math.pow(2.2, n('v') > 0 ? 5 : Math.max(0, f - 3)), out = [];
+  if (n('b') > 300 + 5 * [5, 28, 65, 250, 510, 900, 1300, 1800, 2300][f] + k * .02) out.push('b');
+  if (n('h') > 500 + 40 * n('d')) out.push('h');
+  if (n('g') > (2e6 + 20 * k) * worth) out.push('g');
+  if (n('r') > 1e7) out.push('r');
+  if (n('l') < 600 && n('s') > 2000 + 5 * [112, 506, 1700, 7800, 15500, 28000, 46000, 75000, 110000][f]) out.push('s');
+  if (n('e') > 3e6 + 10 * k) out.push('e');
+  if (n('k') > 1e8) out.push('k');
+  if (n('l') >= 200 && k < n('l') * n('l') / 20) out.push('l');
+  return out.join('');
+};
 // </arena>
 
 // a hunter as others will see it. Anything unknown is dropped, and anything impossible is refused
@@ -473,6 +491,11 @@ async function social(db, data) {
   if (!self) return reply({ error: 'You are not on the list' }, 403);
   if (data.act === 'ladder') return reply(await standing(db, me));
   if (data.act === 'tower') return reply(await climbs(db, me));
+  // what counts on a board has to come from a save that adds up. Pages from before update 35 do not send the sum
+  if (data.act === 'climb' || data.act === 'duel') {
+    if (!data.sum || typeof data.sum !== 'object') return reply({ error: 'The game has been updated. Close it and open it again first' }, 426);
+    if (tooMuch(data.sum)) return reply({ error: 'This save does not add up, so it cannot be on the boards' }, 403);
+  }
   if (data.act === 'climb') {
     const hero = cleanHero(data.hero, self.name), floor = Math.floor(Number(data.floor));
     // the game says how high it got, so this can only refuse what no hunter of that level could do

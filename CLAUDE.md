@@ -132,6 +132,16 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - **Goals** pay when claimed (`goalClaim`). `S.goal` counts what each goal has paid, as it did when they paid by themselves, so nothing pays twice.
 - **Gear swaps**: `versus` lists every bonus that changes and by how much.
 
+## Edited saves (update 35)
+
+- `tooMuch(x)` in the shared block says which numbers in a save no hunt could give, one letter each. `sumUp()` makes the short sum it looks at. **When a reward grows or a new way to earn something is added, check that honest saves still stay well below these limits.** The tightest are stat points (2.6 times above the luckiest simulated player) and stored double experience (3.8 times).
+- `fairPlay()` runs when the page opens, when a save is loaded, every minute and before each check-in. `putRight()` sets back only what is too high, and the level to the start of the grade when experience was affected. `S.fix` records it, `weighed()` is the scene that explains it once.
+- The save as it was is kept in `localStorage` under `KEY+'_before'`, so a wrong catch can be undone by hand.
+- It runs before the page has finished loading, so anything it uses must be a function or stand above the `fairPlay();catchUp()` line. A fault in it is swallowed, so test it through `putRight()`.
+- The service refuses climbs and duels without a sum (pages from before update 35 are told to reopen the game) or with one that does not add up. A check-in with `fix` or a bad sum clears that player from the ladder, the tower and duels.
+- Save codes start with `INIT3:` and a seal made from the rest. Older `INIT2:` codes still load, unless they hold `sv`, which only newer saves have.
+- The game runs on the player's own phone and its source is public, so someone determined can still cheat within the limits. This only stops what stands out.
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
@@ -141,11 +151,12 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - These were set by simulated players who hunt without stopping and use every bounty. In hours of non-stop play the island takes them about 22, and D, C, B, A and S about 30, 50, 75, 70 and 75, a little quicker than update 33 in D and close to it after that. The same player can be twice as lucky or unlucky in one grade, mostly through the skills offered, so compare at least four players at a time.
 - Players who look in for ten minutes every four hours take about 2.5 days for the island, 4 days for D, 4 for C and 6 for B. Someone who looks in once a day takes about twice as long. Test changes on these as well, not only on non-stop players.
 - Double experience is common enough that an active player nearly always has it, and the figures above count on that. In the gold shop the Scroll of insight and the dungeon keys go up in price with each one bought that day (`daily`, `dayAdd`), because a flat price let gold buy endless dungeons.
-- A save whose numbers are rows of nines, or an experience boon (`bx`) in the thousands, has been edited by hand. The game cannot reach that. Do not balance from it. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
+- Before balancing from a player's save, run `tooMuch(sumUp())` on it. If it names anything, the save was edited. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
 
 ## State on 31 December 2026
 
-- Update 34 went live on 31 December 2026: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels, boons, and the pace checked again.
+- Update 35 ("Zeddly") went live on 31 December 2026: edited saves are spotted, put right and kept off the boards, and save codes are sealed.
+- Update 34 went live the same day: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels, boons, and the pace checked again.
 - Update 33 (30 December) was the new look for hunters and screens, duels in three rounds, the tower, the soul tree, online backup, titles, sound, seasons and the new menu. Update 32 was other hunters: duels, ladder, weekly goal, gifts. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - The first season, Lantern Nights, starts by itself on 1 February 2027.
