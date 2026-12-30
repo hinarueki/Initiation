@@ -70,7 +70,7 @@ Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT
 
 Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, choose, done). `ascDue()` gives the lowest grade that still owes the player something, and `ascSteps(g)` lists what is left to choose: path and profession at F, a talent (`TAL`) and a mark (`MARKS`, a lasting change to the body with a small bonus) at every grade from E, and an ultimate (`ULTS`) at D. `rise(g)` does the change itself. The scene opens by itself after a boss win through `ascWait` and `runScenes()`; otherwise a box at the top of every tab offers it. Players who passed a grade before update 31 get its choices the same way. Menu has a "See a grade-up" shortcut outside the live site.
 
-- `markBack` and `markFront` draw the marks around the hunter. `S.plain` hides them.
+- Marks: `MK` draws each one (`MKO` is the order, `PTH` the path's own), always behind the hunter except for what `marksOver` adds on top. `marks` in `ART2` puts them together. `S.mkh` holds the ones the player has hidden, sent to others as `hm`.
 - `ultNow`, `charge` and `unleash` run the ultimate. `S.uc` is its charge from 0 to 100. `ultWorth()` is counted in `dealt()`, which boss health is worked out from, so a new source of damage belongs in `dealt()` too.
 - `ODD` lists the strange beasts, held in `S.foe.v`.
 - Skills: a pick every 10 combat levels after 30 and one at each grade from E. Two more slots, at C and S. `ACTS` holds the timing of the newer animations.
@@ -116,36 +116,38 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - **Menu**: `#menudlg`, opened by the button at the top right or at the bottom. `ICO` holds the small pictures for it and for the tabs.
 - `late()` is true once in the worlds. From there rewards you earn by hand are counted in `beasts(n)`, what that many ordinary beasts of your level would give, so they keep their worth at every grade. Use it for new rewards too. The island keeps its own fixed amounts.
 
+## Beasts, pets, worlds, bounties (update 34)
+
+- **Beasts** (between `// <beasts>` and `// </beasts>`, inside `ART2`): small painting tools first (`furred`, `scaly`, `plumage`, `paw`, `fangs` and so on), then one painter for each of the 46 `CREATURES`, then `BOSS`. `veil(w)` gives every beast the look of the world it is met in. `paintBeast(name, rarity, world, fineness)` returns a picture, `sprite` keeps the last 30.
+- **World beasts**: creatures 40 to 45 each live in one world (`OWN`, `isNative`), about one beast in nine there (`NATIVE`). They have 1.7 times the health, give 2.5 times the reward and can carry that world's unique.
+- **Scenery** (`// <land>`): `scenery(grade)` paints a hunting ground once. `drawScene` adds clouds, dusk and grass, `backdrop` uses the same picture for story scenes.
+- **Maps** (`// <maps>`): `islandMap` and `universeMap`. `globe` paints a world, `drawAtlas` is the page that opens when one is tapped (`atlas`).
+- **Sets**: `TRIM` is how each armour set looks, on the hunter and on the item. Others' sets are sent as `ws`.
+- **Uniques**: `UNI` entries are `[name, slot, set, bonuses, power, value, where]`. `where` is a world number, a profession or nothing. `UQ` in `ART2` draws them. `buyBack` makes a found one again for gold. Only add new ones, never change an id.
+- **Pets**: `PGIFT` says what each kind gives, `GIFT` how much. `S.pets` holds the best coat found, `S.petx` the experience, `S.pack` who walks along. `petSlots()` is one, more for a Beast Tamer. Pets are the beast drawings warped to look young.
+- **Bounties**: `RANKS` lists what hunter levels open, `bfloor` the lowest seal by level. `poster()` puts up a wanted beast (`S.want`), which stays until it is slain and is fought like a roaming boss. A new one comes 70 to 110 minutes of hunting after the last.
+- **Boons**: `rollBoons`. Luck raises the odds, an Epic is sure by the tenth choice without one (`S.dry`) and a Legendary by the fortieth (`S.dry4`). A bonus that is nearly full is not offered. `boost(k)` flattens out at 75, so the buttons show what a boon would really add. From the worlds on, Epic or better also give stat points (`boonPts`).
+- **Skills**: recharge stops at five times as fast (`cdMult`). Speed past that makes skills hit harder (`swiftHit`). Auto-cast takes the skill that has waited longest.
+- `dealt(T)` is the damage you would do to a guardian in T seconds, `struck(T)` the same for any other boss. Use the right one, because guardian damage only counts against guardians.
+- **Goals** pay when claimed (`goalClaim`). `S.goal` counts what each goal has paid, as it did when they paid by themselves, so nothing pays twice.
+- **Gear swaps**: `versus` lists every bonus that changes and by how much.
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
 - `KILLX` is the experience a beast is worth at each grade, so a higher number means faster levels. It is the main dial for pace.
 - `TPCAP` is the tutorial points each island area pays in full. After that they come at a tenth.
 - `QMAX` is the best gear rarity each grade can drop.
-- These were set by simulated players who hunt without stopping. In hours of non-stop play the island takes them about 20, and D, C, B, A and S about 60, 85, 130, 150 and 200. Real players will be slower. Enchanters came out clearly fastest. If rewards change, check the pace again.
+- These were set by simulated players who hunt without stopping and use every bounty. In hours of non-stop play the island takes them about 20, and D, C, B, A and S about 25, 35, 65, 60 and 80. Real players will be much slower. Enchanters came out clearly fastest. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
 
-## State on 30 December 2026
+## State on 31 December 2026
 
-- Newest update: number 33: a new look for hunters, gear, hero, camp, gathering, shops and bounties, duels in three rounds, tips that wait, the tower, the soul tree, online backup, titles to wear, sound, seasons, the new menu, a summary after being away, and better rewards at high grades.
-- Update 32 was other hunters: duels with a weekly ladder, a goal everyone fills together, a daily gift, and meeting other players' hunters. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
+- Newest update on the branch: number 34, all of the owner's list from 31 December: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels and boons. **Check on `main` whether it has gone live before assuming so.**
+- Update 33 (30 December) was the new look for hunters and screens, duels in three rounds, the tower, the soul tree, online backup, titles, sound, seasons and the new menu. Update 32 was other hunters: duels, ladder, weekly goal, gifts. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - The first season, Lantern Nights, starts by itself on 1 February 2027.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner. Sound in particular was only measured, never heard.
-- Marks, ultimates, the newer skills, the tower and the soul tree were balanced with simulated players only. Nobody has been reborn in real play yet, as far as known.
+- Everything from D-grade up was balanced with simulated players only. Nobody has been reborn in real play yet, as far as known.
 - Duels were balanced by simulating them: even hunters win half, someone who always follows the clue wins about three in four, two grades up wins about two in three, and all three rounds right wins nearly always. The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
-- Update 33 went live on 30 December 2026.
-- Asked for next by the owner, who said on 31 December to go ahead with all of it and to fix and rebalance along the way (still show it before it goes live). Do them in this order, one at a time, and push each to the branch when done:
-  1. Small jobs in one go:
-     - Swapping gear: show what goes up and down, and by what percent. Today `versus` only gives total power; damage, luck, experience, materials, double strike, set bonus and unique power are missing.
-     - Journal: every section folds (`FOLDS` holds the ones that do) and looks better.
-     - Goals: they already pay stat points by themselves (`checkGoals`), but the screen never says so. Show the reward, let the player claim it, and make the rewards more varied. Goals paid already must not pay twice.
-     - The Christmas scene still says choosing another god replaces the blessing you carry. It adds to it (`bless`). Fix the words.
-  2. Marks (`MARKS`, 21 of them, drawn by `markBack` and `markFront`): new designs that suit the new hunters, are unique, stay with the player's choices, and never hide the character or the armour. Keep every mark's id and bonus.
-  3. Armour that looks different by set. `SETS` has three, and so far a set only changes the bonus: `kit` and `piece` never see it. Other hunters' sets are not sent yet, so `cleanHero` and `tidyHero` would need it too.
-  4. Unique gear (`UNI`, 21 pieces, worn ones drawn by `drawUnique`) redrawn in the new style, each one clearly special and cooler than ordinary gear, on the hunter and in its item picture (`gearPic` still shows the ordinary one). Keep every id, slot, set and power. Other hunters' uniques are already sent (`uq`). The owner also asked whether there should be more, a couple for each slot and some to suit professions: Legs and Hands have one, and none suits a profession. Players sold uniques before they were worth keeping, so a way to get back one already found would help.
-  5. All 40 beasts redrawn in the style of the new hunters (`B` and its painters inside `ART2`, with bosses in `BOSS`). The largest job: go in groups of about ten.
-  6. Pets, after the beasts because `drawPet` uses the same drawings: they are all the same (+1% experience for owning one, +10% materials for one following). Make them differ, look like the new style, give them a proper section, and make them suit Beast Tamers.
-  7. Worlds: redraw how they look (map, scenery, hunting ground) in the new style. More uniques, some found only in one world, and the later the world the better its beasts, gear and uniques.
-  8. Bounty levels and rare finds: a hunter level adds 5% to the size of experience, material and stat point rewards up to level 21, and a little to seal rarity (`bounty`). After that it adds almost nothing. The owner suggests better beasts, rewards, difficulty and rarity at higher levels. Boon rarity (`BOON_ODDS`) is fixed and no luck changes it: with three to choose from, about one boon in 16 shows an epic or better and one in 69 a legendary or better. The owner feels they never see rare ones. Check the balance again after changing either.
 - Ideas put off so far: guilds and live boss fights with several players. Trading and open chat are best avoided.
