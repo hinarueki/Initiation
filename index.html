@@ -108,7 +108,7 @@ h2.cover img{width:42px;height:42px;border-radius:10px;background:#1b2032}h2.cov
 @keyframes ushine{0%,70%{background-position:180% 0}100%{background-position:-80% 0}}
 .gp.un{box-shadow:0 0 0 1.5px #ffd54a,0 0 10px color-mix(in srgb,var(--q) 70%,transparent)}.gp.un::before{content:'';position:absolute;inset:0;border-radius:18%;background:linear-gradient(105deg,transparent 40%,#ffffff4d 50%,transparent 60%) 180% 0/220% 100% no-repeat;animation:ushine 5s linear infinite;z-index:1}
 .gp.dark img{filter:brightness(0) invert(1);opacity:.3}.gp.dark{background:radial-gradient(circle at 50% 42%,#4a5268,#1a1d2a 78%)}
-.uwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px;margin:6px 0 12px}.uwall button{position:relative;margin:0;padding:0;border:0;background:none;box-shadow:none;aspect-ratio:1;border-radius:22%}.uwall .gp{width:100%;height:100%}.uwall .sel .gp{outline:3px solid var(--acc,#6ab0ff);outline-offset:2px}.uwall .own::after{content:'\2713';position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:#2fa84f;color:#fff;font:700 12px/18px system-ui;text-align:center}.ugrp{font-weight:600;margin-top:4px}.ucard{display:flex;gap:14px;align-items:center;margin:10px 0}.ucard>div{flex:1;min-width:0}
+.uwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px;margin:6px 0 12px}.uwall button{position:relative;margin:0;padding:0;border:0;background:none;box-shadow:none;aspect-ratio:1;border-radius:22%}.uwall .gp{width:100%;height:100%}.uwall .sel .gp{outline:3px solid var(--acc,#6ab0ff);outline-offset:2px}.uwall .own::after{content:'\2713';position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:#2fa84f;color:#fff;font:700 12px/18px system-ui;text-align:center}.petp{display:block;width:100%;height:100%;border-radius:22%;overflow:hidden;box-sizing:border-box;border:2px solid var(--q);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--q) 42%,#28304a),#171b2b)}.petp img{width:100%;height:100%;display:block}.petp.dark img{filter:brightness(0) opacity(.55)}.petp.big{width:112px;height:112px;flex:none}.petw{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:12px 9px}.petw em{position:absolute;left:4px;top:3px;font:700 11px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000}.petr>img{width:64px;height:64px;box-sizing:border-box;border:2px solid var(--q);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--q) 42%,#28304a),#171b2b)}.ugrp{font-weight:600;margin-top:4px}.ucard{display:flex;gap:14px;align-items:center;margin:10px 0}.ucard>div{flex:1;min-width:0}
 @media(prefers-reduced-motion:reduce){.gp.un::before{animation:none}}
 button.mini{width:auto!important;margin:0!important;padding:6px 12px;font-size:13px;flex:none;align-self:center}
 .chips{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:13px;line-height:1.35}.chips .up,.chips .down{white-space:nowrap}.swapt{margin:4px 0 8px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.swapt>div{display:grid;grid-template-columns:1fr auto 74px;gap:8px;padding:6px 10px;font-size:14px;align-items:baseline;border-top:1px solid var(--line)}.swapt>div:first-child{border:0;font-weight:600}.swapt span{color:var(--ink)}.swapt span+span{color:var(--mut);font-weight:400;font-size:13px}.swapt b{text-align:right;white-space:nowrap}.swapt .up{background:color-mix(in srgb,#2f9e57 9%,transparent)}.swapt .down{background:color-mix(in srgb,#c8402f 9%,transparent)}
@@ -177,7 +177,7 @@ const boost=k=>{const x=S[k];return x<=25?x:25+50*(1-Math.exp((25-x)/120))};
 const dur=sec=>Math.round(sec*(1+.1*boost('bt'))*(1+perk('forage'))*(1+uni('brew')));
 const GODS=[['The Ashen Stag','bd',8],['The Silent Archivist','bx',8],['The Laughing Coin','bl',6],['The Storm Mother','bs',6],['The Hollow Gardener','bm',8]];
 const INFO={Agility:'Gives a chance to strike twice.',Wisdom:'Increases the experience you earn from kills.',Willpower:'Makes Power strike and openings hit harder, and skills recharge faster.',Damage:'Raises your power, so beasts and guardians fall faster.',Perception:'Your luck. Helps you find rarer beasts, which give more XP and better materials.'};
-const fresh=()=>({twf:0,tree:{},sp:0,twist:'',recall:[],keeps:0,keepsakes:[],kw:'',fest:{id:'',k:'',n:0,got:0,s:0},climb:null,twl:0,twb:0,tww:0,tws:{w:0,k:0,n:0,sent:1},snd:0,wear:'',mon:0,autoP:'',autoM:false,wk:{w:0,n:0,c:0},wkp:{w:0,n:0,c:0},inbox:[],mgot:[],ldw:0,sn:'bold',dw:0,rw:0,champ:0,ally:null,race:null,ob:1,mk:{},ult:null,uc:0,ults:0,odd:0,sm:0,rh:0,ward:0,dgold:0,ek:0,plain:false,mkh:{},boldw:0,tal:{},gods:null,inv:{},wq:null,wc:{},wrathT:0,scenes:[],town:'',folk:{},wren:0,won:0,treatT:0,collarT:0,baitT:0,runeT:0,focusT:0,polishT:0,hornT:0,hide:false,open:{},hview:'stats',camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
+const fresh=()=>({pack:[],twf:0,tree:{},sp:0,twist:'',recall:[],keeps:0,keepsakes:[],kw:'',fest:{id:'',k:'',n:0,got:0,s:0},climb:null,twl:0,twb:0,tww:0,tws:{w:0,k:0,n:0,sent:1},snd:0,wear:'',mon:0,autoP:'',autoM:false,wk:{w:0,n:0,c:0},wkp:{w:0,n:0,c:0},inbox:[],mgot:[],ldw:0,sn:'bold',dw:0,rw:0,champ:0,ally:null,race:null,ob:1,mk:{},ult:null,uc:0,ults:0,odd:0,sm:0,rh:0,ward:0,dgold:0,ek:0,plain:false,mkh:{},boldw:0,tal:{},gods:null,inv:{},wq:null,wc:{},wrathT:0,scenes:[],town:'',folk:{},wren:0,won:0,treatT:0,collarT:0,baitT:0,runeT:0,focusT:0,polishT:0,hornT:0,hide:false,open:{},hview:'stats',camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
 let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{});if(stored&&stored.name&&stored.ob===undefined)S.vet=true}catch(e){}
 const gi=r=>TH.filter(t=>r>=t).length-1;
 // long-haul progression: every grade's levels cost many times more than the one before
@@ -525,8 +525,8 @@ const dmgLimit=()=>1.33*along(TYPD,race()),dmgStat=()=>{const d=S.st.Damage,m=dm
 const QMAX=[2,3,4,5,5,6,6,7,7],capQ=q=>Math.min(q,QMAX[S.grade]);
 // diminishing returns: more points help more, each grade needs more of them
 const share=(k,max)=>{const p=Math.max(0,S.st[k]-8);return max*p/(p+60*Math.pow(S.grade+1,2))};
-const dbl=()=>Math.min(.75,share('Agility',.5)+.02*boost('ba')+gear('dbl')),wis=()=>share('Wisdom',.5),will=()=>share('Willpower',.6);
-const cdMult=()=>Math.pow(.96,boost('bq'))*(1-will()/2)*(1-uni('haste'))*(tal('swift')?.85:1)*(tal('overload')?1.1:1)*(1-worldPerk('cd'))*(tw('star')?1.16:1);
+const dbl=()=>Math.min(.75,share('Agility',.5)+.02*boost('ba')+gear('dbl')+petGift('dbl')),wis=()=>share('Wisdom',.5),will=()=>share('Willpower',.6);
+const cdMult=()=>Math.pow(.96,boost('bq'))*(1-will()/2)*(1-uni('haste'))*(1-petGift('cd'))*(tal('swift')?.85:1)*(tal('overload')?1.1:1)*(1-worldPerk('cd'))*(tw('star')?1.16:1);
 const pct=x=>Math.round(x*100)+'%';
 const SLOTS=['Head','Chest','Legs','Feet','Hands','Main hand','Off hand','Cloak','Necklace','Ring 1','Ring 2','Ring 3','Ring 4'];
 const SETS={hunter:{n:'Hunter',k:'dmg',base:1,bonus:[8,20,40],pieces:['Helm','Cuirass','Greaves','Boots','Gauntlets','Blade','Buckler','Mantle','Fang pendant','Band']},
@@ -562,7 +562,7 @@ const per=()=>S.st.Perception;
 // luck has a limit that rises 5% with every grade. Other sources slow down near it, and
 // Perception fills part of whatever room is left, so every point of it still counts
 const luckCap=()=>.9+.05*S.grade+(tal('golden')?.15:0)+folkWork('scout')*.5;
-const luck=()=>{const raw=.13+(has_('compass')?.1:0)+(has_('pebble')?.02:0)+(soul('lucky')?.1:0)+.01*inv('charm')+folkWork('scout')*.5+.002*race()+.1*S.seek+.03*boost('bl')+gear('luck')+(S.luckT>0?.15:0)+markPerk('luck')+potion('fortune'),soft=luckCap()-.1,x=raw-soft,other=x<=0?raw:soft+.05*x/(x+.05);return other+(luckCap()-other)*share('Perception',.6)};
+const luck=()=>{const raw=.13+(has_('compass')?.1:0)+(has_('pebble')?.02:0)+(soul('lucky')?.1:0)+.01*inv('charm')+folkWork('scout')*.5+.002*race()+.1*S.seek+.03*boost('bl')+gear('luck')+(S.luckT>0?.15:0)+markPerk('luck')+potion('fortune')+petGift('luck'),soft=luckCap()-.1,x=raw-soft,other=x<=0?raw:soft+.05*x/(x+.05);return other+(luckCap()-other)*share('Perception',.6)};
 const rarity=()=>{const x=Math.random(),m=1+luck()*2;let t=0;for(let i=0;i<7;i++){t+=ODDS[i]*m;if(x<t)return 7-i}return 0};
 const creature=f=>CREATURES[f.c][0].toLowerCase();
 // long numbers, cut short: 12,345 then 123K then 1.23M
@@ -577,7 +577,8 @@ function spawn(min=0){if(S.dungeon>0||S.lure>0||tal('scent')&&S.kills%12===11)mi
 const BOSSLV=[4,9,15,25,50],bossLv=()=>S.area<5?BOSSLV[S.area]:TH[S.grade+1]||600;
 const bossSecs=()=>S.area<5||S.grade<3?60:S.grade<8?90:120;
 // the damage you can do to a boss in T seconds, opening with every skill you have. Even a very strong hunter gets a real fight
-const BOSSSEC=130,dealt=T=>{const b=1+.05*boost('bg'),k=uni('boss')+worldPerk('boss'),big=tal('giant')?1.3:1;
+const vsBoss=()=>uni('boss')+worldPerk('boss')+petGift('boss');
+const BOSSSEC=130,dealt=T=>{const b=1+.05*boost('bg'),k=vsBoss(),big=tal('giant')?1.3:1;
  return calmPow()*1.2*big*(T*(1+dbl())*(b+k)+(burst(T)+T*.3+ultWorth()*T/80)*(1+will()+.1*boost('bs'))*b*(1+k)*(1+uni('skill')+worldPerk('skill'))*(tal('overload')?1.35:1)*(isProf('Enchanter')?1+Math.min(.4,.01*PL()):1))};
 const bossHp=()=>Math.round(bossSecs()/60*Math.max(typPow(bossLv())*1.2*(S.area?BOSSSEC:100)*Math.max(.6,1-.08*S.tries),dealt(S.area?45:38)*Math.max(.7,1-.06*S.tries))*(S.breaker?.8:1)*(soul('grudge')?.84:1));
 // an honest guess at a timed fight: your normal attacks and skills against its health
@@ -591,7 +592,7 @@ const need1=()=>oldNeed(CL()); // on the island, experience rewards stay the sam
 // So a bounty or a dungeon stays worth doing however high you climb
 const late=()=>S.area>=5&&S.grade>=3;
 const beasts=n=>{const e=S.elixir,a=awayNow,b=S.bold;S.elixir=0;awayNow=S.bold=false;const x=killXp({lvl:race(),q:0,c:S.grade*10%40,g:S.grade});S.elixir=e;awayNow=a;S.bold=b;return Math.round(n*x)};
-const matKill=()=>2.8*(S.grade+1)*(has_('pouch')?1.5:1)*(1+.15*boost('bm')+gear('mat')+.05*inv('store'));
+const matKill=()=>2.8*(S.grade+1)*(1+petGift('mat'))*(has_('pouch')?1.5:1)*(1+.15*boost('bm')+gear('mat')+.05*inv('store'));
 const xpWorth=f=>Math.round(late()?Math.max(need1()*f,beasts(60*f)):need1()*f),matWorth=n=>Math.round(late()?Math.max(n*(S.grade+1),n*.3*matKill()):n*(S.grade+1));
 const gainXp=f=>{const x=xpWorth(f);S.cx+=x;return big(x)+' xp'};
 const gainMat=n=>{const m=matWorth(n),key='Salvaged materials';S.bag[key]=S.bag[key]||{n:0,v:1};S.bag[key].n+=m;return big(m)+' materials'};
@@ -847,7 +848,7 @@ function endWorld(){const w=S.world,rank=RANK.filter(x=>w.pts>=x).length-1,k=S.g
  for(let i=0;i<1+Math.floor(rank/2);i++)got.push(gift(Math.max(0,rank-2)));
  if(rank>=2){const n=Math.floor(rank/2);S.boons+=n;got.push(n+' boon'+(n>1?'s':''))}
  S.result={scene:EVENTS[S.grade],label:EVENTS[S.grade]+' complete: '+RARE[[0,1,2,3,4,7][rank]]+' rank, '+w.pts+' points',got:got.join(', '),rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);say(S.result.label)}
-function hit(sec){const t=timed()||S.foe;if(!t||t.choice)return;t.hp-=(t===S.delve&&t.mods?(1+.2*t.edge)*(has(t,'warded')?.5:1):t===S.climb?t.dmg*(has(t,'warded')?.5:1):1)*power()*1.2*sec*(1+will()+.1*boost('bs'))*(S.boss?1+.05*boost('bg'):1)*(S.boss||S.raid?1+uni('boss')+worldPerk('boss'):1)*(1+uni('skill')+worldPerk('skill'))*(tal('overload')?1.35:1)*(S.boss?bossSkill():1)*(tal('giant')&&(S.boss||S.raid||S.wb||S.delve&&S.delve.room===5)?1.3:1)*(isProf('Enchanter')?1+Math.min(.4,.01*PL()):1)*(S.runeT>0?1.3:1);levels(settle)}
+function hit(sec){const t=timed()||S.foe;if(!t||t.choice)return;t.hp-=(t===S.delve&&t.mods?(1+.2*t.edge)*(has(t,'warded')?.5:1):t===S.climb?t.dmg*(has(t,'warded')?.5:1):1)*power()*1.2*sec*(1+will()+.1*boost('bs'))*(S.boss?1+.05*boost('bg'):1)*(S.boss||S.raid?1+vsBoss():1)*(1+uni('skill')+worldPerk('skill'))*(tal('overload')?1.35:1)*(S.boss?bossSkill():1)*(tal('giant')&&(S.boss||S.raid||S.wb||S.delve&&S.delve.room===5)?1.3:1)*(isProf('Enchanter')?1+Math.min(.4,.01*PL()):1)*(S.runeT>0?1.3:1);levels(settle)}
 function hunter(){let x=S.hx||0,l=1;while(x>=4+2*l){x-=4+2*l;l++}return[l,x,4+2*l]}
 const brank=()=>hunter()[0];
 const BOUNTY_ODDS=[[75,19,5,.8,.18,.012,.006,.002],[55,29,12,3,.85,.1,.04,.01],[35,34,21,7.5,2,.35,.12,.03]],BSCALE=[1,1.3,1.7,2.4,3.5,4.2,5,6];
@@ -875,7 +876,7 @@ function settle(){const b=S.boss,f=S.foe,w=S.world;
   if(S.area>=5&&S.grade>=3){const w=S.grade,u=unique(QMAX[w],w);S.result={scene:worldName(w),label:'Its guardian left something behind',got:'UNIQUE: '+u,rare:true};S.history.unshift(S.result);worldEnd(w)}S.grade++;for(const i of[...Object.values(S.equip),...S.spare])if(i.heir)i.g=S.grade;if(!awayNow)ascWait=1;const news={1:'the Gather tab (mining, foraging, fishing)',2:'dungeons, on the Hunt tab',8:'rebirth, on the Hero tab'}[S.grade];if(news){say('Unlocked: '+news);S.result={scene:'New',label:'Something new has opened',got:'You unlocked '+news+'.',rare:true}}S.zone=S.grade;S.foe=null;const t=G[S.grade]+(S.grade==8?'':'-grade')+' Ascendant';award(t);say('Guardian defeated. Title earned: '+t)}return}
  if(f&&f.hp<=0){const two=tal('twin')&&Math.random()<.15,x=killXp(f)*(two?2:1);S.cx+=x;train(f);onKill(f);if(two)loot(f);trainPet(f);if(S.prof)S.px+=(6+6*f.q+4*S.art)*PXG[S.grade];
   if(S.lure>0)S.lure--;if(S.dungeon>0&&!--S.dungeon){say('Dungeon cleared: '+gainXp(.5)+', '+gainMat(25)+' and '+boon())}
-  const key=RARE[f.q]+' '+(PRE[f.g]+creature(f)+' '+CREATURES[f.c][1]).toLowerCase(),n=Math.ceil((1+Math.floor(Math.random()*2))*(has_('pouch')?1.5:1)*(1+.15*boost('bm')+gear('mat')+.05*inv('store'))*(1+.01*mastery(f.c))*(isNative(f)?2.5:1)*(S.pet===null?1:1.1));
+  const key=RARE[f.q]+' '+(PRE[f.g]+creature(f)+' '+CREATURES[f.c][1]).toLowerCase(),n=Math.ceil((1+Math.floor(Math.random()*2))*(has_('pouch')?1.5:1)*(1+.15*boost('bm')+gear('mat')+.05*inv('store'))*(1+.01*mastery(f.c))*(isNative(f)?2.5:1)*(1+petGift('mat')));
   S.bag[key]=S.bag[key]||{n:0,v:VAL[f.q]*(f.g+1)};S.bag[key].n+=S.dmat>0?n*2:n;if(S.dmat>0)S.dmat--;
   progress('kill',f);
   say(RARE[f.q]+' '+beastName(f)+' slain: '+x+' xp, '+n+' '+key.toLowerCase());spawn()}}
@@ -922,7 +923,7 @@ function tick(){
   else if(S.boss)bossTick(mult);
   else if(S.delve)delveTick(mult);
   else if(S.climb)climbTick(mult);
-  else if(S.raid){const d=S.raid;d.hp-=power()*(1+uni('boss'))*1.2*mult*(Math.random()<dbl()?2:1);d.time--;settle();if(S.raid===d&&d.time<=0){S.raid=null;say(raidName(d)+' escaped');spawn()}}
+  else if(S.raid){const d=S.raid;d.hp-=power()*(1+vsBoss())*1.2*mult*(Math.random()<dbl()?2:1);d.time--;settle();if(S.raid===d&&d.time<=0){S.raid=null;say(raidName(d)+' escaped');spawn()}}
   else if(S.world){const w=S.world;w.hp-=power()*1.2*mult*(Math.random()<dbl()?2:1);settle();if(--w.time<=0)endWorld()}
   else if(S.hunting){if(!S.foe)spawn();S.foe.hp-=power()*1.2*mult*(Math.random()<dbl()?2:1);settle()}
  });
@@ -1152,7 +1153,7 @@ const TIPS=[
  ['ready',()=>tasksDone(),'Quest done. The area boss is ready to challenge. Beating it moves you further across the island.',()=>S.area>0],
  ['boon',()=>S.boons>0,'You have a boon. Choose one title, and its bonus is yours to keep.',()=>S.earned.length>0],
  ['dilemma',()=>S.pend.length>0&&!S.departed,'A choice is waiting on the Island tab. Each option shows what you get.',()=>S.area>1],
- ['pet',()=>petCount()>0,'You found a pet. Pets add bonus experience, and your collection is in the Journal.',()=>petCount()>0],
+ ['pet',()=>petCount()>0,'You found a pet. It gives you its gift while it walks with you. Look under Pets in the Journal.',()=>petCount()>0],
  ['unique',()=>Object.keys(S.found).length>0,'Unique gear. It has a special power that normal gear does not.',()=>Object.keys(S.found).length>0],
  ['bounty',()=>S.tab==='bounty','Bounties are extra jobs. Take one, finish it, then claim the reward.',()=>S.done>0||S.bounty],
  ['craft',()=>S.tab==='gear'&&S.gview==='craft','Supplies are potions, meals and tonics made from materials. They give short boosts.',()=>S.vet&&S.area>0],
@@ -1239,7 +1240,7 @@ let rsig='';
 function drawInfo(){
  const R2=el('result'),res=S.result,sig=JSON.stringify([res,S.history.length]);
  if(sig!==rsig){if(res&&rsig&&!res.plain)SND.play('claim');rsig=sig;R2.hidden=!res;R2.textContent='';
-  if(res){const h=document.createElement('b');h.textContent=res.label;const g=document.createElement('div');g.className='got';g.textContent=(res.plain?'':'You received: ')+res.got;R2.append(h,g);btn(R2,'OK',()=>{S.result=null},'go')}
+  if(res){const h=document.createElement('b');h.textContent=res.label;const g=document.createElement('div');g.className='got';g.textContent=(res.plain||res.pet!==undefined?'':'You received: ')+res.got;if(res.pet!==undefined&&S.pets[res.pet]){const c=res.pet,i=document.createElement('span');i.className='petp big';i.style.cssText='margin:6px auto;--q:'+(QC[petQ(c)]||'#8a94a8');i.innerHTML='<img alt="" src="'+petFace(c,petQ(c),petAge(c))+'">';R2.append(h,i,g)}else R2.append(h,g);btn(R2,'OK',()=>{S.result=null},'go')}
   }
  {const H=el('history'),k=JSON.stringify([S.history,histAll]);if(H.dataset.k!==k){H.dataset.k=k;H.textContent='';(histAll?S.history:S.history.slice(0,5)).forEach(x=>{const d=line(H,'','tale'+(x.rare?' rare':''));line(d,x.scene,'m');line(d,x.label,'gn');line(d,x.got,'rw')});if(S.history.length>5)btn(H,histAll?'Show fewer':'Show all '+S.history.length,()=>histAll=!histAll,'more')}}
  if(S.tab!=='hero')return;
@@ -1524,8 +1525,11 @@ const hoof=(x,s=1,col='#2a2226')=>P([[x-9*s,-17*s],[x+9*s,-17*s],[x+13*s,1],[x-1
 const hind=(x,y,s,col,o={})=>{grow([[x,y],[x-12*s,y*.62],[x+15*s,y*.34],[x+4*s,-7]],[27*s,20*s,8*s,8*s],col,o);(o.foot||paw)(x+3*s,s*.95,shade(col,(o.k||0)+(o.sock||0)),o)};
 const fore=(x,y,s,col,o={})=>{grow([[x,y],[x+7*s,y*.6],[x+1*s,y*.3],[x-2*s,-7]],[22*s,13*s,8.5*s,8.5*s],col,o);(o.foot||paw)(x-3*s,s*.95,shade(col,(o.k||0)+(o.sock||0)),o)};
 // an angry eye looking left, under a heavy brow
-function glare(x,y,s,o,{a=0,brow=1,slit=0,both:b=0}={}){at(x,y,a,()=>{const e=o.eye;glow(e,()=>P([[-9,2],[-4,-7,9,-5],[7,5,-3,6]],e,1.8),o.q>=3?18:9);if(o.q<5){P(slit?[[-1.4,-4],[1.2,0],[-1.4,5],[-3.4,0]]:[[-4,0],[-1,-4,2,-1],[1,4,-2,4]],'#140a08',0);dot(-3.4,-2.2,1.3,'#fff')}else dot(-1,0,2,'#fff');if(brow)S([[-13,-3],[-2,-9.5,12,-9]],OUT,4.6)},s)}
-const fangs=(L,col='#fbf4e4')=>L.forEach(([x,y,h,w=4,b=0])=>P([[x-w,y],[x-w*.2+b,y+h*.6,x+b,y+h],[x+w*.7+b*.4,y+h*.4,x+w,y]],col,1.3));
+// a pet: big soft eyes and no teeth
+let CUTE=0;
+function soft(x,y,r,o){oval(x,y,r*.86,r,'#1b1424',2.6);oval(x+r*.05,y+r*.3,r*.56,r*.54,o&&o.q>=3?o.eye:'#a8703a',0);oval(x,y+r*.1,r*.42,r*.6,'#0c0812',0);dot(x-r*.27,y-r*.36,r*.32,'#ffffff');dot(x+r*.28,y+r*.34,r*.16,'#ffffffcc')}
+function glare(x,y,s,o,{a=0,brow=1,slit=0,both:b=0}={}){if(CUTE){soft(x,y,Math.max(12.5,s*14.5),o);return}at(x,y,a,()=>{const e=o.eye;glow(e,()=>P([[-9,2],[-4,-7,9,-5],[7,5,-3,6]],e,1.8),o.q>=3?18:9);if(o.q<5){P(slit?[[-1.4,-4],[1.2,0],[-1.4,5],[-3.4,0]]:[[-4,0],[-1,-4,2,-1],[1,4,-2,4]],'#140a08',0);dot(-3.4,-2.2,1.3,'#fff')}else dot(-1,0,2,'#fff');if(brow)S([[-13,-3],[-2,-9.5,12,-9]],OUT,4.6)},s)}
+const fangs=(L,col='#fbf4e4')=>CUTE||L.forEach(([x,y,h,w=4,b=0])=>P([[x-w,y],[x-w*.2+b,y+h*.6,x+b,y+h],[x+w*.7+b*.4,y+h*.4,x+w,y]],col,1.3));
 let bseed=1;const br=()=>(bseed=bseed*16807%2147483647)/2147483647;
 // short strokes of hair, spots, and rows of scales, all for use inside a part
 const strands=(x0,y0,x1,y1,n,col,l=9)=>{bseed=n*31+7;for(let i=0;i<n;i++){const x=x0+br()*(x1-x0),y=y0+br()*(y1-y0);S([[x,y],[x+l*.6,y+l*.1,x+l,y+l*.5]],col,1.8)}};
@@ -1748,7 +1752,7 @@ spider(o){const f=o.col,s=o.sec,d=shade(f,-.5),L=(p,k)=>{limb(p,[10,8.5,7,5,1.5]
  part([[-70,-96],[-52,-128],[-14,-134],[24,-116],[34,-88],[10,-66],[-40,-62]],shade(f,.08),()=>{S([[-14,-130],[-20,-100],[-40,-84]],d,3);strands(-50,-130,20,-80,14,shade(f,.35),8)});
  for(const p of[[[-18,-80],[-82,-176],[-138,-158],[-160,-70],[-184,0]],[[-4,-76],[-30,-60],[-70,-50],[-96,-28],[-122,0]],[[14,-80],[34,-186],[74,-176],[76,-80],[66,0]],[[24,-82],[84,-150],[122,-130],[138,-62],[142,0]]])L(p,0);
  for(const x of[-78,-56])limb([[x+10,-86],[x-6,-66],[x-2,-38]],[10,9,2],shade(f,.14),0,{line:2.4});for(const x of[-79,-57])P([[x-5,-52],[x-8,-36],[x+3,-22],[x+6,-46]],o.q>1?blend(o.g,'#ffffff',.3):'#d8f0a0',1.8);
- for(const[x,y,r]of[[-62,-104,9.5],[-42,-110,9.5],[-76,-94,5],[-50,-90,5.5],[-30,-98,5],[-64,-120,4.5],[-44,-126,4.5]])eye(x,y,r,o.eye);deck({...o,q:o.q>=4?o.q:0},{hd:[-20,-134,.85,-.1]})},
+ for(const[x,y,r]of[[-62,-104,9.5],[-42,-110,9.5],[-76,-94,5],[-50,-90,5.5],[-30,-98,5],[-64,-120,4.5],[-44,-126,4.5]])CUTE?r>9&&soft(x,y-4,14,o):eye(x,y,r,o.eye);deck({...o,q:o.q>=4?o.q:0},{hd:[-20,-134,.85,-.1]})},
 
 toad(o){const f=o.col,s=o.sec,d=shade(f,-.42);
  const back=(x,k)=>{part([[x+52,-96],[x+82,-60],[x+72,-22],[x+30,-14],[x-10,-34],[x-14,-76],[x+16,-104]],shade(f,k),()=>{for(const[a,b]of[[20,-80],[44,-66],[34,-44],[58,-44]])dot(x+a,b,6,shade(f,k-.24))});part([[x+66,-16],[x+20,-26],[x-34,-16],[x-46,-3],[x-34,3],[x+66,3]],shade(f,k-.04));for(const a of[-36,-20,-4])S([[x+a,1],[x+a+6,-11]],OUT,2)};back(78,-.34);
@@ -1759,7 +1763,7 @@ toad(o){const f=o.col,s=o.sec,d=shade(f,-.42);
  part([[-140,-62],[-90,-52],[-30,-58],[-16,-34],[-50,-6],[-104,-4],[-140,-28]],blend(s,o.q?o.g:'#d8e878',.3),()=>{for(let i=0;i<4;i++)S([[-136+i*4,-44+i*11],[-76,-34+i*12,-22-i*4,-44+i*11]],shade(s,-.25),2);dot(-100,-36,10,'#ffffff77')});
  P([[-152,-88],[-90,-82,-22,-92],[-34,-58,-90,-54],[-140,-58,-152,-88]],'#6a1424',2.6);P([[-136,-66],[-100,-78,-60,-70],[-80,-58,-110,-58]],'#ff6a80',1.6);S([[-156,-90],[-90,-82,-18,-94]],OUT,4);
  part([[-160,-92],[-150,-118],[-120,-130],[-60,-134],[-24,-116],[-14,-94],[-60,-88],[-120,-86]],f,()=>{dot(-144,-108,3,OUT);for(const[x,y,r]of[[-40,-116,6],[-56,-106,5],[-32,-102,4]])dot(x,y,r,shade(f,-.22))},{line:0,lo:0,hi:0});S([[-160,-92],[-152,-120,-118,-130]],OUT,2.8);
- for(const[x,k]of[[-62,-.2],[-116,0]]){part([[x-28,-126],[x-24,-158],[x,-170],[x+26,-156],[x+28,-126],[x,-116]],shade(f,k));glow(o.eye,()=>oval(x-3,-142,17,15,o.eye,2),12);P([[x-15,-143],[x-3,-148,x+10,-143],[x-3,-137,x-15,-143]],'#140a08',0);dot(x-10,-150,3,'#fff');P([[x-28,-136],[x-26,-164,x,-170],[x+24,-168,x+28,-150],[x+4,-158,x-28,-136]],shade(f,k-.1),2.4)}
+ for(const[x,k]of[[-62,-.2],[-116,0]]){part([[x-28,-126],[x-24,-158],[x,-170],[x+26,-156],[x+28,-126],[x,-116]],shade(f,k));glow(o.eye,()=>oval(x-3,-142,17,15,o.eye,2),12);P([[x-15,-143],[x-3,-148,x+10,-143],[x-3,-137,x-15,-143]],'#140a08',0);dot(x-10,-150,3,'#fff');CUTE?soft(x-2,-143,18,o):P([[x-28,-136],[x-26,-164,x,-170],[x+24,-168,x+28,-150],[x+4,-158,x-28,-136]],shade(f,k-.1),2.4)}
  limb([[-44,-74],[-72,-46],[-92,-10]],[19,15,10],f,()=>{for(const[a,b,r]of[[-52,-66,5],[-68,-50,4]])dot(a,b,r,shade(f,-.24))});part([[-82,-12],[-110,-16],[-134,-5],[-130,3],[-82,3]],f);for(const a of[-126,-112,-98])S([[a,1],[a+5,-9]],OUT,2);deck({...o,q:o.q>=4?o.q:0},{hd:[-88,-164,1,0]})},
 
 lynx(o){const f=o.col,s=o.sec,d='#3a2a24';const spots=(L)=>L.forEach(([x,y,r])=>{dot(x,y,r,shade(f,-.42));dot(x+r*.2,y+r*.1,r*.45,shade(f,-.12))});
@@ -1832,7 +1836,7 @@ crab(o){const f=o.col,s=o.sec,d=shade(f,-.48);
  for(const[x,h,w]of[[-94,24,9],[-62,30,10],[62,30,10],[94,24,9]])P([[x-w,-134+Math.abs(x)*.12-14],[x+(x>0?w:-w)*.6,-134+Math.abs(x)*.12-14-h],[x+w,-134+Math.abs(x)*.12-14]],side(shade(f,-.1),x-w,x+w),2.4);
  deck(o,{sp:[[-46,-156,.9,-.2],[-14,-163,1.05,-.05],[22,-163,1.05,.08],[52,-156,.9,.25]],run:[[[-60,-108],[-36,-96],[-46,-84],[-24,-74]],[[60,-108],[36,-96],[46,-84],[24,-74]]]});
  for(const[x,y,r]of[[64,-150,9],[78,-142,7],[70,-138,6]]){oval(x,y,r,r*.9,'#d8d0bc',2);oval(x,y-1,r*.45,r*.4,'#4a4038',0)}P([[-88,-140],[-96,-168],[-84,-160],[-80,-182],[-72,-160],[-62,-172],[-66,-148]],'#e87a9a',2);
- for(const e of[-1,1]){S([[e*22,-140],[e*26,-172]],OUT,13);S([[e*22,-140],[e*26,-172]],f,8);oval(e*27,-184,14,14,shade(f,.1),2.6);eye(e*27-2,-184,8.5,o.eye);S([[e*13,-190],[e*40,-201]],OUT,5)}
+ for(const e of[-1,1]){S([[e*22,-140],[e*26,-172]],OUT,13);S([[e*22,-140],[e*26,-172]],f,8);oval(e*27,-184,14,14,shade(f,.1),2.6);CUTE?soft(e*27-1,-186,18,o):(eye(e*27-2,-184,8.5,o.eye),S([[e*13,-190],[e*40,-201]],OUT,5))}
  P([[-40,-92],[0,-84,40,-92],[28,-66],[0,-60],[-28,-66]],'#4a0e18',2.4);for(let i=0;i<5;i++)P([[-30+i*13,-90+Math.abs(2-i)*-.6],[-25+i*13,-74],[-19+i*13,-90]],'#fbf4e4',1.2);for(const e of[-1,1])limb([[e*44,-84],[e*36,-64],[e*16,-58]],[7,6,3],f,0,{line:2});
  // two claws, one much bigger
  const cl=(e,z)=>at(e*86,-92,0,()=>{jointed([[0,0],[34,-26],[44,-62]],15,f);limb([[0,0],[36,-20],[44,-60]],[14,16,13],f);at(46,-66,-.15,()=>{part([[-20,6],[-34,-26],[-26,-64],[-2,-92],[20,-96,1],[8,-66],[6,-42],[22,-14],[14,8]],f,()=>{pale([[-6,-90],[24,-100],[12,-60],[6,-40],[-4,-60]],s,.9);S([[-26,-30],[-18,-62]],'#ffffff66',5)});part([[14,8],[36,-6],[52,-36],[46,-74,1],[34,-50],[14,-32],[4,-14]],shade(f,-.08),()=>pale([[46,-80],[30,-50],[12,-30],[30,-24],[56,-50]],s,.9));for(const[x,y]of[[9,-66],[7,-52],[31,-50],[21,-40]])dot(x,y,3.6,'#fbf4e4')})},e*z);cl(1,.84);cl(-1,1.18);
@@ -1871,7 +1875,7 @@ scorpion(o){const f=o.col,s=o.sec,d=shade(f,-.5);
  part([[-70,-72],[-46,-104],[0,-118],[52,-112],[96,-88],[104,-60],[60,-40],[-20,-36],[-64,-48]],f,()=>{pale([[-80,-52],[0,-48],[110,-54],[60,-20],[-60,-20]],s,.7);for(let i=0;i<6;i++){S([[-34+i*24,-122],[-20+i*24,-80,-32+i*22,-36]],d,2.8);S([[-28+i*24,-108],[-17+i*24,-84]],'#ffffff44',4)}});
  deck(o,{sp:[[-30,-112,.85,-.15],[2,-120,.95],[34,-118,.95,.05],[66,-106,.85,.3]],run:[[[-40,-76],[-20,-64],[2,-76],[24,-64],[46,-76],[68,-66]]]});
  for(const[a,b,x]of[[-34,-66,-96],[4,-6,-22],[40,64,58],[70,112,126]])jointed([[a,-48],[b,-88],[x-4,-38],[x,0]],10.5,f);
- part([[-108,-72],[-96,-98],[-62,-108],[-42,-84],[-48,-54],[-84,-46],[-106,-56]],shade(f,.08),()=>S([[-94,-90],[-64,-98]],'#ffffff66',4));eye(-92,-78,6.5,o.eye);eye(-76,-88,8,o.eye);eye(-98,-66,4,o.eye);S([[-100,-88],[-66,-101]],OUT,4);
+ part([[-108,-72],[-96,-98],[-62,-108],[-42,-84],[-48,-54],[-84,-46],[-106,-56]],shade(f,.08),()=>S([[-94,-90],[-64,-98]],'#ffffff66',4));CUTE?(soft(-94,-80,9,o),soft(-73,-86,13,o)):(eye(-92,-78,6.5,o.eye),eye(-76,-88,8,o.eye),eye(-98,-66,4,o.eye),S([[-100,-88],[-66,-101]],OUT,4));
  const cl=(dy,k,z)=>at(-88,-54+dy,0,()=>{limb([[14,0],[-24,8],[-42,-14]],[11,11,10],shade(f,k));at(-46,-20,-.2,()=>{part([[14,14],[-10,24],[-38,14],[-70,-8],[-92,-16,1],[-62,-22],[-34,-14],[-16,-20],[8,-14]],shade(f,k-.06));part([[12,-12],[-4,-36],[-36,-50],[-74,-46],[-94,-28,1],[-62,-32],[-36,-22],[-14,-10]],shade(f,k),()=>S([[-10,-32],[-40,-44],[-66,-42]],'#ffffff55',4));for(const[x,y]of[[-46,-17],[-58,-21],[-34,-16]])dot(x,y,3.2,'#fbf4e4')})},z);cl(-14,-.38,.86);cl(6,0,1.04);
  for(const y of[-60,-52])P([[-104,y],[-120,y+4],[-108,y+9]],shade(s,-.2),1.6);deck({...o,q:o.q>=5?o.q:0},{hd:[-66,-104,.8,-.1]})},
 
@@ -1884,7 +1888,7 @@ moth(o){const f=o.col,s=o.sec,d=shade(f,-.5),g=o.q?o.g:'#f0c860';
  deck(o,{sp:[[-22,-190,.7,-.7],[22,-190,.7,.7]],run:[[[34,-160],[64,-172],[92,-160]],[[-34,-160],[-64,-172],[-92,-160]]]});
  furred([[-42,-200],[-20,-224],[20,-224],[42,-200],[36,-168],[0,-154],[-36,-168]],14,s,()=>strands(-36,-210,30,-164,20,shade(s,-.3),8),{dx:0,dy:.8});
  for(const e of[1,-1])at(0,0,0,()=>{S([[10,-236],[26,-282,64,-300]],OUT,5);S([[10,-236],[26,-282,64,-300]],shade(f,.2),2.4);for(let i=1;i<8;i++){const u=i/8,x=10+u*54*(.6+u*.4),y=-236-u*64*(1.3-u*.3);S([[x,y],[x+14,y+4-u*2]],OUT,2.6);S([[x,y],[x-4+u*6,y-14]],OUT,2.6)}},e);
- part([[-28,-226],[-22,-248],[0,-254],[22,-248],[28,-226],[14,-208],[-14,-208]],shade(f,-.05));for(const e of[-1,1]){oval(e*18,-230,13,15,d,2.4);glow(o.eye,()=>oval(e*18,-230,8.5,11,o.eye,0),12);dot(e*18-3,-235,3,'#fff')}S([[-8,-212],[0,-206,8,-212]],OUT,2.4);
+ part([[-28,-226],[-22,-248],[0,-254],[22,-248],[28,-226],[14,-208],[-14,-208]],shade(f,-.05));for(const e of[-1,1]){oval(e*18,-230,13,15,d,2.4);CUTE?soft(e*18,-230,15,o):(glow(o.eye,()=>oval(e*18,-230,8.5,11,o.eye,0),12),dot(e*18-3,-235,3,'#fff'))}S([[-8,-212],[0,-206,8,-212]],OUT,2.4);
  bits(g,[[-150,-40,4],[156,-20,4],[-60,-20,3],[70,-6,3],[-180,-130,3]]);deck({...o,q:o.q>=5?o.q:0},{hd:[0,-250,.9,0]})},
 
 golem(o){const f=o.col,s=o.sec,g=o.q?o.g:'#7ae8ff',rk=(p,k=0,fn)=>skin(p,shade(f,k),()=>{const[a,b,e,z]=box(p);bseed=Math.round(Math.abs(a*3+b*7))+5;for(let i=0;i<5;i++){const x=a+br()*(e-a),y=b+br()*(z-b);P([[x,y],[x+9,y-4],[x+15,y+5],[x+5,y+9]],shade(f,k+(i%2?.14:-.18)),0)}if(fn)fn()},{line:3.2,d:12,lo:.32,hi:.26}),moss=(L)=>{for(const[r,q]of[[2.6,OUT],[0,s],[-2.6,shade(s,.25)]])for(const[x,y,z]of L)dot(x+(r<0?-1.5:0),y+(r<0?-2:0),z+r,q)},cr=(p,w=4)=>glow(g,()=>{S(p,shade(g,-.2),w+2);S(p,shade(g,.5),w*.55)},14);
@@ -1927,7 +1931,7 @@ troll(o){const f=o.col,s=o.sec,d=shade(f,-.42),ft=(x,k)=>{part([[x+24,-18],[x-14
  part([[-58,-222],[-72,-248],[-104,-254],[-134,-242],[-146,-218],[-148,-186],[-132,-166],[-98,-162],[-66,-180]],shade(f,.05),()=>pale([[-160,-190],[-110,-196],[-70,-190],[-80,-150],[-150,-150]],shade(f,-.14)));
  P([[-146,-190],[-110,-182,-84,-190],[-94,-172],[-132,-170]],'#4a1018',2.2);for(const x of[-138,-94])P([[x-6,-178],[x-10,-206,x-2,-214],[x+7,-200,x+7,-178]],bone,2);fangs([[-124,-186,7],[-112,-185,7]]);
  part([[-128,-230],[-148,-224],[-178,-204],[-184,-188],[-166,-182],[-142,-192],[-122,-206]],shade(f,.1));dot(-172,-188,3,d);dot(-158,-188,2.6,d);for(const[x,y,r]of[[-160,-210,4],[-84,-200,4]])dot(x,y,r,d);
- P([[-142,-234],[-112,-226],[-80,-238],[-78,-228],[-110,-216],[-140,-222]],d,2);glare(-108,-215,.85,o,{brow:0});for(const x of[-112,-98,-84])S([[x,-252],[x+8,-272,x+22,-274]],'#2a2a2a',5);deck({...o,q:o.q>=4?o.q:0},{hd:[-98,-252,1,-.05]})},
+ CUTE||P([[-142,-234],[-112,-226],[-80,-238],[-78,-228],[-110,-216],[-140,-222]],d,2);glare(-108,-215,.85,o,{brow:0});for(const x of[-112,-98,-84])S([[x,-252],[x+8,-272,x+22,-274]],'#2a2a2a',5);deck({...o,q:o.q>=4?o.q:0},{hd:[-98,-252,1,-.05]})},
 
 wraith(o){const f=o.col,s=o.sec,g=o.q?o.g:'#8ae0ff',d=shade(f,-.5);
  const r=c.createRadialGradient(0,-130,10,0,-130,180);r.addColorStop(0,g+'55');r.addColorStop(1,g+'00');c.fillStyle=r;c.fillRect(-200,-320,400,360);
@@ -1959,7 +1963,7 @@ mantis(o){const f=o.col,s=o.sec,d=shade(f,-.48),g=o.q>1?o.g:0;
  limb([[-6,-88],[-36,-128],[-54,-176],[-60,-206]],[21,17,14,10],f,()=>{pale([[-70,-200],[-56,-160],[-40,-120],[-20,-80],[-60,-80],[-90,-160]],s,.6);S([[-2,-104],[-30,-140],[-42,-190]],'#ffffff66',4)});arm2(0,0);
  for(const[a,b]of[[-74,-26],[-60,10]])S([[a+8,-254],[a+(b<0?-14:26),-296,a+b*1.6,-318]],OUT,3.6);
  part([[-34,-244],[-62,-260],[-96,-252],[-110,-232],[-96,-210],[-82,-186],[-70,-188],[-52,-206],[-32,-220]],f,()=>{pale([[-100,-216],[-70,-222],[-50,-206],[-76,-176]],s,.8);dot(-66,-240,4,d);dot(-74,-246,2.6,d)});
- for(const[x,y,w,a]of[[-44,-238,15,.3],[-98,-238,14,-.3]]){at(x,y,a,()=>{oval(0,0,w,19,shade(o.eye,-.1),2.6);oval(-2,-3,w*.62,12,shade(o.eye,.35),0);dot(-4,2,3.4,'#140a08');dot(-6,-7,3,'#fff')})}
+ for(const[x,y,w,a]of[[-44,-238,15,.3],[-98,-238,14,-.3]]){at(x,y,a,()=>{if(CUTE){soft(0,0,19,o);return}oval(0,0,w,19,shade(o.eye,-.1),2.6);oval(-2,-3,w*.62,12,shade(o.eye,.35),0);dot(-4,2,3.4,'#140a08');dot(-6,-7,3,'#fff')})}
  for(const e of[-1,1])P([[-76+e*4,-196],[-76+e*14,-184],[-76+e*2,-176]],'#5a3a20',1.6);deck({...o,q:o.q>=4?o.q:0},{hd:[-66,-258,.8,.05]})},
 
 rhino(o){const f=o.col,s=o.sec,d=shade(f,-.42),lg=(x,k)=>{grow([[x,-104],[x-3,-58],[x,-14]],[35,26,21],f,{k});part([[x+22,-20],[x-14,-24],[x-28,-10],[x-27,2],[x+22,2]],shade(f,k-.08));for(const a of[-22,-10,3])part([[x+a+5,-2],[x+a+4,-11],[x+a-4,-11],[x+a-7,2],[x+a+5,2]],'#d8cdb4',0,{line:1.5,d:2})};lg(74,-.4);lg(-36,-.4);
@@ -1974,7 +1978,7 @@ rhino(o){const f=o.col,s=o.sec,d=shade(f,-.42),lg=(x,k)=>{grow([[x,-104],[x-3,-5
  part([[-46,-170],[-84,-178],[-118,-164],[-146,-142],[-176,-132],[-192,-112],[-188,-90],[-164,-78],[-120,-72],[-78,-70],[-44,-96],[-36,-136]],f,()=>{pale([[-200,-94],[-160,-98],[-110,-94],[-60,-80],[-120,-50],[-190,-60]],s,.7);S([[-62,-150],[-56,-120],[-64,-92]],d,3);S([[-76,-146],[-72,-118]],d,2.4);S([[-160,-136],[-150,-128]],d,2);S([[-150,-140],[-140,-131]],d,2)});
  const hn=(x,y,w,h,l)=>{const m=()=>P([[x-w,y+6],[x-w*1.1,y-h*.6,x-w-l,y-h],[x+w*.2,y-h*.6,x+w,y-4]],side(o.q>=3?blend(bone,o.g,.5):bone,x-w-l*.4,x+w),2.8);o.q>=3?glow(o.g,m,16):m();for(let i=1;i<4;i++)S([[x-w*.95-l*.1*i,y+4-h*.18*i],[x+w*(.85-i*.18),y-6-h*.15*i]],'#9a8868',1.8)};hn(-138,-140,11,40,8);hn(-172,-126,17,82,14);
  oval(-184,-104,3.4,5,'#1a1418',0);S([[-180,-86],[-150,-82],[-132,-90]],OUT,2.8);P([[-88,-172],[-92,-216,-82,-218],[-62,-202,-60,-168]],side(f,-92,-60),2.8);P([[-82,-178],[-84,-206],[-68,-178]],'#b08a86',0);
- glare(-120,-132,1,o,{a:.34});S([[-140,-146],[-104,-152]],d,4);deck({...o,q:o.q>=4?o.q:0},{hd:[-92,-176,1,-.35]})},
+ glare(-120,-132,1,o,{a:.34});CUTE||S([[-140,-146],[-104,-152]],d,4);deck({...o,q:o.q>=4?o.q:0},{hd:[-92,-176,1,-.35]})},
 
 owl(o){const f=o.col,s=o.sec,d=shade(f,-.45),w=k=>plumage(f,d,{k,L:166,b:1.7,tip:shade(s,-.1)});
  at(-30,-176,.08,()=>w(-.26),-.94);at(32,-176,-.08,()=>w(-.05),.98);
@@ -1985,7 +1989,7 @@ owl(o){const f=o.col,s=o.sec,d=shade(f,-.45),w=k=>plumage(f,d,{k,L:166,b:1.7,tip
  furred([[-72,-222],[-58,-268],[-14,-286],[30,-282],[68,-256],[76,-216],[54,-184],[4,-174],[-48,-184]],(x,y)=>y>-216?12:0,f,()=>{strands(-60,-280,60,-240,20,d,8);pale([[-20,-290],[4,-240],[26,-290],[4,-300]],s,.9)},{dx:0,dy:.7});
  for(const e of[-1,1])P([[3+e*24,-272],[3+e*70,-318,3+e*78,-300],[3+e*74,-262,3+e*56,-248]],side(e<0?f:shade(f,-.15),3-70,3+70),2.8);
  // the face: two great discs
- for(const e of[-1,1]){part([[3,-250],[3+e*22,-262],[3+e*54,-250],[3+e*62,-222],[3+e*46,-194],[3+e*18,-190],[3,-204]],s,()=>{for(let i=0;i<16;i++){const a=i/16*6.283;S([[3+e*30+Math.cos(a)*22,-225+Math.sin(a)*22],[3+e*30+Math.cos(a)*36,-225+Math.sin(a)*36]],shade(s,-.24),1.8)}});oval(3+e*29,-225,19,19,'#2a1c14',2.4);glow(o.eye,()=>dot(3+e*29,-225,15.5,o.eye),14);dot(3+e*28,-225,7,'#140a08');dot(3+e*28-4,-231,4,'#fff')}
+ for(const e of[-1,1]){part([[3,-250],[3+e*22,-262],[3+e*54,-250],[3+e*62,-222],[3+e*46,-194],[3+e*18,-190],[3,-204]],s,()=>{for(let i=0;i<16;i++){const a=i/16*6.283;S([[3+e*30+Math.cos(a)*22,-225+Math.sin(a)*22],[3+e*30+Math.cos(a)*36,-225+Math.sin(a)*36]],shade(s,-.24),1.8)}});oval(3+e*29,-225,19,19,'#2a1c14',2.4);glow(o.eye,()=>dot(3+e*29,-225,15.5,o.eye),14);dot(3+e*28,-225,CUTE?12.5:7,'#140a08');dot(3+e*28-4,-231,CUTE?5:4,'#fff')}
  P([[-52,-250],[-20,-246],[3,-228],[26,-246],[58,-250],[30,-262],[3,-246],[-24,-262]],d,2.4);P([[-7,-226],[3,-232],[13,-226],[10,-206,3,-194],[-4,-206,-7,-226]],side('#e8b030',-7,13),2.4);
  deck({...o,q:o.q>=4?o.q:0},{hd:[3,-284,1,0]})},
 
@@ -2062,7 +2066,7 @@ ogre(o){const f=o.col,s=o.sec,d=shade(f,-.4),ft=(x,k)=>{part([[x+24,-22],[x-16,-
  P([[-48,-240],[-12,-262,-6,-254],[-22,-230,-46,-222]],side(f,-48,-6),2.6);S([[-20,-252],[-14,-240]],'#e8c050',4);
  part([[-46,-244],[-62,-272],[-94,-282],[-124,-272],[-138,-246],[-150,-220],[-142,-196],[-114,-182],[-76,-184],[-50,-206]],shade(f,.04),()=>{pale([[-160,-214],[-120,-224],[-80,-212],[-70,-170],[-150,-170]],shade(f,-.12));S([[-120,-270],[-112,-244],[-122,-222]],'#c03a2c',5)});
  P([[-146,-212],[-112,-202,-82,-212],[-92,-194],[-130,-190]],'#4a1018',2.2);for(const[x,l]of[[-138,30],[-92,34]])P([[x-6,-198],[x-10,-198-l*.7,x,-198-l],[x+8,-198-l*.5,x+7,-198]],bone,2);fangs([[-124,-207,7],[-112,-205,7]]);
- part([[-124,-250],[-148,-242],[-160,-224],[-148,-214],[-124,-218]],shade(f,.1));dot(-150,-222,3,d);P([[-134,-258],[-106,-250],[-74,-262],[-72,-250],[-104,-238],[-132,-244]],d,2);glare(-102,-237,.85,o,{brow:0});
+ part([[-124,-250],[-148,-242],[-160,-224],[-148,-214],[-124,-218]],shade(f,.1));dot(-150,-222,3,d);CUTE||P([[-134,-258],[-106,-250],[-74,-262],[-72,-250],[-104,-238],[-132,-244]],d,2);glare(-102,-237,.85,o,{brow:0});
  for(const[x,e,k]of[[-62,1,-.2],[-118,-1,0]])limb([[x,-272],[x+e*22,-286],[x+e*30,-312]],[9,7,1.5],shade(bone,k),()=>{for(let i=0;i<3;i++)S([[x+e*(6+i*8)-6,-292+i*2],[x+e*(6+i*8)+6,-268-i*8]],'#a89468',1.8)},{line:2.4,d:4});deck({...o,q:o.q>=4&&o.q!==5&&o.q!==6?o.q:0},{hd:[-92,-280,1,0]})},
 
 phoenix(o){const f=o.col,s=o.sec,hot=o.q>=1&&o.q!==4?blend('#ffb030',o.g,.5):'#ffb030',d=shade(f,-.4),w=k=>plumage(f,d,{k,bars:0,tip:hot,edge:s,L:172,n:10,b:1.7});
@@ -2084,7 +2088,7 @@ kraken(o){const f=o.col,s=o.sec,d=shade(f,-.45),arm=(p,w,k)=>limb(p,w,shade(f,k)
  part([[-64,-110],[-84,-170],[-88,-236],[-56,-292],[0,-316],[56,-292],[88,-236],[84,-170],[64,-110],[0,-84]],f,()=>{pale([[-70,-120],[0,-150],[70,-120],[60,-70],[-60,-70]],shade(f,.22),.7);for(const[x,y,r]of[[-40,-262,12],[-10,-286,8],[30,-268,14],[54,-236,9],[-60,-228,8],[8,-240,7],[38,-212,8],[-30,-214,6]]){dot(x,y,r+2,d);dot(x-1,y-1,r,blend(f,s,.5))}S([[-52,-282],[-74,-236,-72,-190]],'#ffffff66',6)});
  for(const e of[-1,1])P([[e*58,-288],[e*112,-306,e*120,-256],[e*100,-248,e*84,-230]],side(shade(f,e<0?0:-.2),-110,110),2.8);
  deck(o,{sp:[[-46,-296,.95,-.45],[-16,-312,1.1,-.12],[18,-312,1.1,.12],[48,-296,.95,.45]],run:[[[-44,-250],[-26,-232],[-38,-214],[-18,-200]],[[44,-250],[26,-232],[38,-214],[18,-200]]]});
- for(const e of[-1,1]){oval(e*36,-156,25,22,shade(f,-.2),2.6);glow(o.eye,()=>oval(e*36-2,-154,18,16,o.eye,2),16);P([[e*36-14,-154],[e*36-2,-160,e*36+10,-154],[e*36-2,-148,e*36-14,-154]],'#140a08',0);dot(e*36-8,-161,4,'#fff');P([[e*8,-162],[e*30,-184,e*66,-182],[e*64,-168,e*36,-172,],[e*20,-166,e*8,-150]],d,2.4)}
+ for(const e of[-1,1]){oval(e*36,-156,25,22,shade(f,-.2),2.6);glow(o.eye,()=>oval(e*36-2,-154,18,16,o.eye,2),16);P([[e*36-14,-154],[e*36-2,-160,e*36+10,-154],[e*36-2,-148,e*36-14,-154]],'#140a08',0);dot(e*36-8,-161,4,'#fff');CUTE?soft(e*36-1,-155,21,o):P([[e*8,-162],[e*30,-184,e*66,-182],[e*64,-168,e*36,-172,],[e*20,-166,e*8,-150]],d,2.4)}
  P([[-20,-122],[0,-134,20,-122],[14,-98],[0,-78],[-14,-98]],'#2a1a18',2.6);P([[-16,-118],[0,-128,16,-118],[4,-104],[0,-90],[-4,-104]],side('#d8b070',-16,16),2);
  arm([[-20,-88],[-50,-40],[-104,-14],[-150,-28],[-160,-60],[-134,-66]],[23,20,17,12,7,2],0);arm([[20,-88],[52,-40],[108,-12],[156,-26],[168,-62],[142,-70]],[23,20,17,12,7,2],-.08);arm([[-4,-86],[-16,-46],[-36,-14],[-72,-2],[-84,-22]],[21,18,14,8,2],.04);arm([[8,-86],[22,-44],[44,-14],[78,-4],[86,-24]],[21,18,14,8,2],-.04);
  arm([[-48,-96],[-110,-84],[-160,-112],[-196,-100],[-190,-72]],[20,17,13,8,2],.02);arm([[48,-96],[112,-82],[166,-104],[200,-88],[190,-62]],[20,17,13,8,2],-.06);deck({...o,q:o.q>=4?o.q:0},{hd:[0,-314,1.1,0]})},
@@ -2340,7 +2344,7 @@ jelly(o){const f=o.col,s=o.sec,g=o.q?o.g:'#b48aff',star=(x,y,r)=>P(Array.from({l
  for(const x of[-28,4,32])furred([[x-14,-146],[x+14,-146],[x+18,-104],[x+6,-60],[x-4,-28],[x-12,-66],[x-18,-104]],8,blend(s,g,.3),()=>{for(let i=0;i<5;i++)S([[x-20,-130+i*20],[x,-122+i*20,x+20,-130+i*20]],shade(s,-.3),2.4)},{gap:13,dx:0,dy:.3});
  glow(g,()=>part([[-116,-150],[-122,-206],[-86,-268],[-20,-300],[44,-292],[100,-244],[118,-182],[106,-142],[78,-156],[52,-134],[22,-154],[-6,-132],[-36,-154],[-66,-134],[-92,-156]],f,()=>{pale([[-90,-170],[-70,-230],[-10,-266],[60,-240],[90,-176],[40,-170],[-10,-158],[-60,-172]],blend(f,g,.45),.75);bseed=91;for(let i=0;i<46;i++)dot(-120+br()*240,-300+br()*160,.8+br()*1.8,'#ffffffcc');star(-52,-226,11);star(38,-248,14);star(66,-196,9);star(-14,-196,8);S([[-52,-226],[-14,-196],[38,-248],[66,-196]],'#ffffff66',1.6);S([[-98,-200],[-84,-254,-30,-282]],'#ffffff88',8)},{d:12}),20);
  deck(o,{sp:[[-70,-282,.9,-.5],[-24,-300,1.05,-.15],[28,-298,1.05,.15],[76,-270,.9,.5]],run:[[[-104,-168],[-60,-182],[-10,-172],[40,-184],[98,-166]]]});
- for(const[x,z]of[[-42,1.05],[16,1]])at(x,-176,x<0?.2:-.2,()=>{oval(0,0,14,11,'#0c0618',2.4);glow(o.eye,()=>oval(-1,0,9,7,o.q>=3?o.eye:'#e8d8ff',0),16);oval(-2,0,2.6,6,'#1a0830',0);S([[-17,-7],[0,-15,16,-9]],OUT,4)},z);deck({...o,q:o.q>=4?o.q:0},{hd:[8,-302,1,0]})},
+ for(const[x,z]of[[-42,1.05],[16,1]])at(x,-176,x<0?.2:-.2,()=>{if(CUTE){soft(0,0,17,{q:3,eye:'#b48aff'});return}oval(0,0,14,11,'#0c0618',2.4);glow(o.eye,()=>oval(-1,0,9,7,o.q>=3?o.eye:'#e8d8ff',0),16);oval(-2,0,2.6,6,'#1a0830',0);S([[-17,-7],[0,-15,16,-9]],OUT,4)},z);deck({...o,q:o.q>=4?o.q:0},{hd:[8,-302,1,0]})},
 
 lion(o){const f=o.col,s=o.sec,d=shade(f,-.4),mn=o.q>=5?blend('#e0982c',o.g,.5):'#e8a838',g=o.q?o.g:'#ffe080',wg=k=>plumage('#f4ecd8','#c8a860',{k,bars:0,tip:mn,edge:mn,L:166,n:10,a:-1.1,b:1.5});
  at(20,-156,.06,()=>wg(-.2),1);hind(84,-108,1.05,f,{k:-.34});fore(-36,-104,1.05,f,{k:-.34});limb([[98,-124],[150,-104],[176,-132],[166,-182]],[11,8,7,6],f);glow(g,()=>{const p=[];for(let i=0;i<10;i++){const a=i*.6283-1.57,R=i%2?13:30;p.push([168+Math.cos(a)*R,-200+Math.sin(a)*R])}P(p,mn,2.4)},14);
@@ -2371,11 +2375,11 @@ function veil(w){c.globalCompositeOperation='source-atop';bseed=w*131;
  c.globalCompositeOperation='source-over'}
 // </beasts>
 // paint a beast or boss onto a 420x340 sprite, feet at (210,306)
-function beast(ctx,name,q,col,w=0){c=ctx;c.save();c.lineJoin=c.lineCap='round';c.translate(210,264);
+function beast(ctx,name,q,col,w=0,pet=0){c=ctx;CUTE=pet;c.save();c.lineJoin=c.lineCap='round';c.translate(210,264);
  if(name.startsWith('boss')){const i=+name.slice(4)%BOSS.length;c.scale(BZ[i],BZ[i]);BOSS[i]();c.restore();return}
  const g=q>0?col:'#c8d0d8',z=BFIT[name]||.86;if(!BST[name])name='wolf';c.scale(z,z);let[a,b]=BCOL[name];if(OWN[name])w=OWN[name];else if(TINT[w]){const[x,m,y,n]=TINT[w];a=blend(a,x,m);b=blend(b,y,n)}if(q===5){a=blend(a,'#2a1216',.55);b=blend(b,'#7a3428',.5)}else if(q===6){a=blend(a,'#5a4630',.5);b=blend(b,'#c8a878',.45)}else if(q===7){a=blend(blend(a,'#f4f2ff',.72),col,.12);b=blend(b,'#ffffff',.7)}
- if(q>=4){const r=c.createRadialGradient(0,-140,20,0,-140,200);r.addColorStop(0,col+(q>=6?'80':'55'));r.addColorStop(1,col+'00');c.fillStyle=r;c.fillRect(-240,-350,480,390)}
- BST[name]({col:a,sec:b,g,q,w:OWN[name]?0:w,eye:q>=3?shade(col,.25):w===7?'#f0e4ff':'#ffd23a'});if(w)veil(w);if(q>=5)bits(col,[[-180,-70,5],[-150,-240,4],[175,-190,5],[150,-30,4],[10,-300,4],[-90,-300,3],[100,-285,3]]);c.restore()}
+ if(q>=4&&!pet){const r=c.createRadialGradient(0,-140,20,0,-140,200);r.addColorStop(0,col+(q>=6?'80':'55'));r.addColorStop(1,col+'00');c.fillStyle=r;c.fillRect(-240,-350,480,390)}
+ BST[name]({col:a,sec:b,g,q,w:OWN[name]?0:w,eye:q>=3?shade(col,.25):w===7?'#f0e4ff':'#ffd23a'});if(w)veil(w);if(q>=5&&!pet)bits(col,[[-180,-70,5],[-150,-240,4],[175,-190,5],[150,-30,4],[10,-300,4],[-90,-300,3],[100,-285,3]]);CUTE=0;c.restore()}
 
 // ----- the hunter: standing three quarters to the right, drawn at 2.5x the game's units -----
 // what each rarity is made of, by fighting style: main colour, cloth or lining, trim
@@ -3160,9 +3164,9 @@ const SPRITES=new Map();
 // k: how much finer than the 420 by 340 it is laid out in. w: the world it lives in, 3 to 8
 function sprite(name,q,w=0){const boss=name.startsWith('boss'),key=name+q+'w'+w+(q===7?Math.floor(FX.t*6)%12:'')+(name==='boss8'?Object.values(S.equip).map(i=>i.id).join():'');let cv=SPRITES.get(key);if(cv)return cv;
  cv=paintBeast(name,q,w,boss?1.9:1.5);if(SPRITES.size>30)SPRITES.clear();SPRITES.set(key,cv);return cv}
-function paintBeast(name,q,w,k){const cv=document.createElement('canvas');cv.width=420*k;cv.height=340*k;cv.k=k;const x=cv.getContext('2d');x.scale(k,k);
+function paintBeast(name,q,w,k,pet=0){const cv=document.createElement('canvas');cv.width=420*k;cv.height=340*k;cv.k=k;const x=cv.getContext('2d');x.scale(k,k);
  const col=q===7?['#3d7cf6','#6a6cf5','#9a5cf0','#b060e0','#9a5cf0','#5a80e8','#2a9ad8','#12b8a8','#12c393','#12b8a8','#2a9ad8','#3a8ae8'][Math.floor(FX.t*6)%12]:q<0?'#ff5a3a':QC[q];
- ART2.beast(x,name,Math.max(q,name.startsWith('boss')?4:q),col,w);return cv}
+ ART2.beast(x,name,Math.max(q,name.startsWith('boss')?4:q),col,w,pet);return cv}
 ART2.mirror=()=>look();
 const whiteOf=img=>{if(img.white)return img.white;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const c=cv.getContext('2d');c.drawImage(img,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);return img.white=cv};
 function drawBeast(c,f,x,ground,alpha,scaleBy){
@@ -3326,11 +3330,11 @@ function drawScene(c,look,grade){
  if(FX.foe&&FX.foe.odd){const col=FX.foe.odd;c.save();c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=14;c.lineWidth=2.5;c.globalAlpha=.55+.3*Math.sin(t*4);c.beginPath();c.ellipse(252,G+2,58,9,0,0,7);c.stroke();for(let i=0;i<9;i++){const u=(t*.5+i*.111)%1,x=206+((i*41)%94);c.globalAlpha=1-u;poly(c,[[x,G-u*120-5],[x+3,G-u*120],[x,G-u*120+5],[x-3,G-u*120]],col)}c.restore()}
  if(FX.foe&&FX.foe.crown&&!FX.intro){const y=28+Math.sin(t*3)*3;c.save();c.shadowColor='#ffd040';c.shadowBlur=12;poly(c,[[238,y+14],[236,y],[245,y+8],[252,y-4],[259,y+8],[268,y],[266,y+14]],'#ffd040','#8a6000');c.restore()}
  for(const b of FX.bits){c.save();c.globalAlpha=Math.min(1,b.l*1.5);c.translate(b.x,b.y);c.rotate(b.a);c.drawImage(b.img,b.sx,b.sy,b.w,b.h,-b.dw/2,-b.dh/2,b.dw,b.dh);c.restore()}
- paintMate(c);drawPet(c,24,G);
+ paintMate(c);drawPet(c,G,0);
  const p=heroPose(),flinch=bm.k<0?0:Math.max(0,1-Math.abs(bm.k-.55)*5),idle=FX.act?0:Math.sin(t*1.7)*4;
  if(!FX.act){p.step=Math.sin(t*1.7)*.12;p.lean=Math.sin(t*1.7)*.02}
  
- c.save();c.translate(62+(p.dx||0)+idle-flinch*12,G);c.scale(1.12,1.12);drawHero(c,0,0,t,look,{...p,lean:(p.lean||0)-flinch*.22});c.restore();
+ c.save();c.translate(62+(p.dx||0)+idle-flinch*12,G);c.scale(1.12,1.12);drawHero(c,0,0,t,look,{...p,lean:(p.lean||0)-flinch*.22});c.restore();drawPet(c,G,1);
  if(bm.k>=0)beastFx(c,bm,t);
  if(flinch>.2){c.globalAlpha=flinch*.55;c.strokeStyle='#8ad0ff';c.lineWidth=2.5;c.beginPath();c.arc(66-flinch*12,G-46,38,-1.3,1.3);c.stroke();c.globalAlpha=1}
  for(const d of FX.drops){c.fillStyle=d.c;c.beginPath();c.ellipse(d.x,d.y,3.5*Math.abs(Math.cos(t*9+d.vx))+.8,3.5,0,0,7);c.fill()}
@@ -3424,16 +3428,29 @@ const PROFS={
   spec:{Brewmaster:'your supplies last 50% longer again, and the Master brew recipe',Transmuter:'supplies cost 30% less, and the Transmutation flask recipe'}},
  'Smith':{d:'upgrades gear and rerolls its bonuses',job:'Levels by upgrading and rerolling gear, and making supplies.',u:[[1,'Upgrades and supplies cost 25% less'],[1,'Every level makes your gear 1% stronger, up to 30%'],[5,'Reroll the bonus lines on Rare or better gear (tap an item on the Gear tab)']],
   spec:{Armourer:'upgrade gear up to +15 instead of +10, and the War polish recipe',Reforger:'rerolls cost half and can add one extra bonus line, and the Reforging charm recipe'}},
- 'Beast Tamer':{d:'trains a pet that fights beside you',job:'Levels by hunting with a pet following you.',u:[[1,'The pet following you adds damage, more as it levels (pick it in the Journal)'],[1,'Pets drop twice as often'],[10,'Your pet trains twice as fast'],[25,'Every pet you own adds 0.3% damage']],
-  spec:{Packmaster:'your pet adds 50% more damage, and the Pack horn recipe',Whisperer:'pets drop four times as often and train faster, and the Pet whistle recipe'}},
+ 'Beast Tamer':{d:'raises pets that fight beside you',job:'Levels by hunting with a pet at your side.',u:[[1,'Your pet fights: it adds damage, more as it levels'],[1,'Pets grow to level 50 instead of 20, and become elders at 25'],[1,'Pets turn up twice as often'],[10,'Your pets learn twice as fast'],[15,'A second pet walks with you'],[25,'Every pet you own adds 0.3% damage']],
+  spec:{Packmaster:'one more pet walks with you, your pets add 50% more damage, and the Pack horn recipe',Whisperer:'pets turn up four times as often, learn faster and give half as much again, and the Pet whistle recipe'}},
  'Enchanter':{d:'strengthens skills and adds burn and freeze',job:'Levels by using skills.',u:[[1,'Every level makes your skills hit 1% harder, up to 40%'],[5,'Your skills set the beast on fire'],[15,'Your skills freeze the beast: it takes 50% more damage for 3 seconds']],
   spec:{Runecaster:'burn does double damage and freeze lasts twice as long, and the Storm scroll recipe',Timeweaver:'skills recharge 15% faster, and the Time shard recipe'}}};
 const isProf=n=>S.prof===n;
 const adur=sec=>Math.round(dur(sec)*(isProf('Alchemist')?(1+Math.min(.6,.02*PL()))*(S.spec==='Brewmaster'?1.5:1):1));
-const petLv=c=>Math.min(50,1+Math.floor(Math.sqrt((S.petx[c]||0)/10)));
-const petDmg=()=>!isProf('Beast Tamer')?0:(S.pet===null||S.pet===undefined?0:(.03+.005*(petLv(S.pet)-1))*(S.spec==='Packmaster'?1.5:1)*(S.hornT>0?3:S.collarT>0?2:1)*(1+uni('tame')))+(PL()>=25?.003*Object.keys(S.pets).length:0);
+// ---- pets: each kind has a gift of its own, given while it walks with you. S.pets[c] is its coat (1 Common to 8 God), S.petx[c] what it has learnt ----
+const GIFT={dmg:[.08,'damage'],xp:[.1,'experience'],gold:[.2,'gold'],mat:[.25,'materials'],luck:[.06,'rarity luck'],dbl:[.05,'chance to strike twice'],cd:[.07,'faster skills'],boss:[.15,'damage to bosses'],gather:[.2,'chance to gather twice as much'],drop:[.15,'chance of gear from beasts']},
+ PGIFT='dmg mat dmg drop xp cd dbl boss gather gold xp dbl xp luck dbl luck drop gold gather mat cd gather dmg dbl boss luck gather dmg mat cd dbl boss xp cd boss gold boss dmg xp drop dmg+boss gold+mat cd+dbl drop+luck xp+luck dmg+xp'.split(' ').map(x=>x.split('+'));
+const petCap=()=>isProf('Beast Tamer')?50:20,petLv=c=>Math.min(petCap(),1+Math.floor(Math.sqrt((S.petx[c]||0)/10))),petQ=c=>Math.max(0,(S.pets[c]||1)-1),petAge=c=>{const l=petLv(c);return l<10?1:l<25?2:3};
+const petName=c=>['','Baby ','','Elder '][petAge(c)]+(petAge(c)===2?CREATURES[c][0]:CREATURES[c][0].toLowerCase());
+// how many can walk with you, and who does
+// up to three of those left at home, by the fire: the best first
+const resting=()=>{const W=walkers();return Object.keys(S.pets).map(Number).filter(c=>!W.includes(c)).sort((a,b)=>petQ(b)-petQ(a)||petLv(b)-petLv(a)||a-b).slice(0,3)};
+const petSlots=()=>isProf('Beast Tamer')?1+(PL()>=15)+(S.spec==='Packmaster'):1;
+const walkers=()=>[...new Set([S.pet,...S.pack])].filter(c=>c!==null&&c!==undefined&&S.pets[c]).slice(0,petSlots());
+const giftOf=(c,kind)=>{const L=PGIFT[c]||[];if(!L.includes(kind))return 0;const l=petLv(c);return GIFT[kind][0]*(L.length>1?.8:1)*(.5+.5*Math.min(1,(l-1)/19)+Math.max(0,l-20)/60)*(1+.15*petQ(c))*(S.spec==='Whisperer'?1.5:1)};
+const petGift=kind=>walkers().reduce((n,c)=>n+giftOf(c,kind),0),giftText=c=>PGIFT[c].map(k=>'+'+(x=>x>=10?Math.round(x):x.toFixed(1))(100*giftOf(c,k))+'% '+GIFT[k][1]).join(' and ');
+const petDmg=()=>petGift('dmg')+(!isProf('Beast Tamer')?0:walkers().reduce((n,c,i)=>n+(.03+.005*(petLv(c)-1))*(i?.3:1),0)*(S.spec==='Packmaster'?1.5:1)*(S.hornT>0?3:S.collarT>0?2:1)*(1+uni('tame'))+(PL()>=25?.003*petCount():0));
 const petOdds=()=>(isProf('Beast Tamer')?(S.spec==='Whisperer'?4:2):1)*(S.baitT>0?3:1);
-function trainPet(f){if(!isProf('Beast Tamer')||S.pet===null||S.pet===undefined)return;const before=petLv(S.pet);S.petx[S.pet]=(S.petx[S.pet]||0)+(1+f.q)*(PL()>=10?2:1)*(S.spec==='Whisperer'?2:1)*(S.treatT>0?3:1);S.px+=4+4*f.q;if(petLv(S.pet)>before)say('Your '+CREATURES[S.pet][0]+' pet reached level '+petLv(S.pet))}
+function trainPet(f){const W=walkers(),me=isProf('Beast Tamer');if(!W.length)return;if(me)S.px+=4+4*f.q;
+ for(const c of W){const l=petLv(c),a=petAge(c);S.petx[c]=(S.petx[c]||0)+(1+f.q)*(me&&PL()>=10?2:1)*(S.spec==='Whisperer'?2:1)*(S.treatT>0?3:1);if(petLv(c)>l){const n=CREATURES[c][0].toLowerCase();if(petAge(c)>a){say('Your '+n+' has grown up'+(petAge(c)>2?' into an elder':'')+'!');FX.petUp=FX.t}else if(petLv(c)%5===0||petLv(c)<5)say('Your '+n+' reached level '+petLv(c))}}}
+const walk=c=>{const W=walkers();if(W.includes(c)){const L=W.filter(x=>x!==c);S.pet=L[0]??null;S.pack=L.slice(1)}else{const L=[...W.slice(0,petSlots()-1),c];S.pet=L[0];S.pack=L.slice(1)}};
 const upMax=()=>S.spec==='Armourer'?15:10;
 const rerollCost=i=>Math.ceil(cost(60*(i.q+1)*(i.g+1))*(S.spec==='Reforger'?.5:1));
 function reroll(i){const k=rerollCost(i);if(material()<k)return;spend(k);const extra=S.spec==='Reforger'&&(i.extra||Math.random()<.3),n=(i.q>=5?2:1)+(extra?1:0);if(extra)i.extra=true;
@@ -3441,12 +3458,12 @@ function reroll(i){const k=rerollCost(i);if(material()<k)return;spend(k);const e
 function enchant(){if(!isProf('Enchanter'))return;S.px+=10+Math.floor(PL()/2);const rune=S.spec==='Runecaster'?2:1;
  const ink=1+uni('rune');if(PL()>=5)S.burn={t:4,sec:rune*ink};if(PL()>=15)S.vuln=Math.max(S.vuln||0,Math.round(3*rune*ink))}
 function chooseProf(n){S.prof=n;S.profv=1;S.spec=null;
- if(n==='Beast Tamer'){if(!Object.keys(S.pets).length){const c=Math.floor(Math.random()*40);S.pets[c]=1;S.pet=c}else if(S.pet===null||S.pet===undefined)S.pet=+Object.keys(S.pets)[0]}}
+ if(n==='Beast Tamer'){if(!Object.keys(S.pets).length){const c=Math.floor(Math.random()*40);S.pets[c]=2;S.pet=c}else if(S.pet===null||S.pet===undefined)S.pet=+Object.keys(S.pets)[0]}}
 let prsig='';
 function drawProf(){const has=!!S.prof&&!!S.profv;el('profwrap').hidden=!has;if(!has||S.tab!=='hero')return;
- const lv_=PL(),sig=JSON.stringify([S.prof,S.spec,lv_,S.grade,S.pet,S.pet===null?0:petLv(S.pet)]);if(sig===prsig)return;prsig=sig;
+ const lv_=PL(),sig=JSON.stringify([S.prof,S.spec,lv_,S.grade,S.pet,S.pack,walkers().map(c=>[petLv(c),petQ(c)]),PL()>=25?petCount():0]);if(sig===prsig)return;prsig=sig;
  const B=el('profbox'),P=PROFS[S.prof];B.textContent='';line(B,'','board').innerHTML='<b>'+S.prof+'</b><span class="m">Level '+lv_+'</span>';line(B,P.job,'m');
- if(isProf('Beast Tamer'))line(B,S.pet===null||S.pet===undefined?'No pet is following you. Pick one in the Journal.':CREATURES[S.pet][0]+' pet, level '+petLv(S.pet)+': +'+Math.round(petDmg()*100)+'% damage','ipow');
+ if(isProf('Beast Tamer'))petRow(B);
  const list=P.u.slice();CONS.filter(x=>x[2]===S.prof&&!OLDCONS.includes(x[0])).forEach(x=>list.push([x[3],x[1]+': '+x[5]]));
  const U=(at,text)=>{const d=line(B,'','brow'+(lv_>=at?'':' far'));line(d,lv_>=at?'\u2713':at+'','gbadge');line(d,text.replace(/^./,c=>c.toUpperCase()))};list.sort((a,b)=>a[0]-b[0]).forEach(([at,text])=>U(at,text));
  line(B,'Specialisation','th');
@@ -3525,7 +3542,7 @@ const GXP=[0,0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*Math.pow(2,l/
 const glv=k=>{const x=S.gx[k]||0;let a=1;while(a<99&&x>=GXP[a+1])a++;return a};
 const perk=k=>glv(k)>1?JOBS[k].per*glv(k)/100:0;
 function gatherTick(){if(++S.jt<campNow()[1])return;S.jt=0;const{s,n}=S.job,before=glv(s);
- S.gx[s]=(S.gx[s]||0)+Math.round(NODE_XP[n]*(1+uni('gather')));const got=Math.random()<campNow()[2]?2:1;addRes(s,n,got);quest('gather');if(Math.random()<.2)gainTp(1);
+ S.gx[s]=(S.gx[s]||0)+Math.round(NODE_XP[n]*(1+uni('gather')));const got=(Math.random()<campNow()[2]?2:1)*(Math.random()<petGift('gather')?2:1);addRes(s,n,got);quest('gather');if(Math.random()<.2)gainTp(1);
  if(S.prof)levels(()=>S.px+=2+n*2);
  if(Math.random()<1/250){const v=60*(n+1)*(S.grade+1);addMat(v);say('Lucky find while '+JOBS[s].n.toLowerCase()+': a gem worth '+v+' materials')}
  if(glv(s)>before){say(JOBS[s].n+' level '+glv(s));JOBS[s].nodes.forEach((x,i)=>{if(NODE_LV[i]===glv(s))say('Unlocked: '+x)})}}
@@ -3651,6 +3668,7 @@ function draw(ctx,l,town,folk,t,calls){const dark=night(),k=c=>ctx.canvas.width+
  for(const[k,x,y]of who){if(!lit&&y>=214){fire();lit=true}const f=k==='wren'?null:FOLK.find(f=>f.k===k),flip=x<170;if(k==='scout'&&folk[k]===2&&l>=9){c.save();c.beginPath();c.rect(280,20,40,43);c.clip();person(c,300,86,.36,t,'dorrit');c.restore();continue}
   c.save();c.translate(k==='scout'&&folk[k]===2?300:x,k==='scout'&&folk[k]===2?192:y);if(flip)c.scale(-1,1);person(c,0,0,.54,t+x,f?f.id:'wren',k==='wren'&&calls);c.restore()}
  if(!lit)fire();
+ resting().forEach((p,i)=>{const im=petImg(p,petQ(p),petAge(p)),s=.105,[x,y,f]=[[148,240,1],[214,246,-1],[120,250,1]][i],b=1+Math.sin(t*1.8+i*2)*.02;c.fillStyle='#00000038';c.beginPath();c.ellipse(x,y+1,im.w*s*.42,3,0,0,7);c.fill();c.save();c.translate(x,y);c.scale(-f,b);c.drawImage(im,-im.w*s/2,-im.up*s,im.w*s,im.h*s);c.restore()});
  if(calls){const b=Math.sin(t*4)*2;P([[219,148+b],[233,148+b],[233,162+b],[228,162+b],[226,167+b],[224,162+b],[219,162+b]],'#fff8e0',1.8);c.fillStyle='#c8383c';c.fillRect(224.8,151+b,2.6,5.4);c.fillRect(224.8,158+b,2.6,2.4)}
  if(dark)for(let i=0;i<9;i++){const x=20+((i*41)%320)+Math.sin(t*.7+i*2)*10,y=176+((i*23)%70)+Math.cos(t*.9+i)*6;c.globalAlpha=.4+.6*Math.sin(t*2+i*1.7)**2;light(x,y,7,'#e8ff8a',.8);c.globalAlpha=1}}
 return{draw,W,H}})();
@@ -3797,8 +3815,13 @@ function towerRoom(c,W,H,G,t,n){const a=['#5d647e','#4d6d7c','#6a5d86','#7a6a58'
  for(const x of[116,224]){const f=c.createRadialGradient(x,84,2,x,84,46+Math.sin(t*9+x)*4);f.addColorStop(0,'rgba(255,190,90,.75)');f.addColorStop(1,'rgba(255,150,50,0)');c.fillStyle=f;c.fillRect(x-52,32,104,104);c.fillStyle='#3a2a1c';c.fillRect(x-2,90,4,22);c.fillStyle='#ffb84a';c.beginPath();c.ellipse(x,84+Math.sin(t*11+x)*1.2,4,8,0,0,7);c.fill()}
  c.fillStyle=mix(a,'#000000',.6);c.fillRect(-20,G-4,W+40,H-G+24);c.strokeStyle='rgba(0,0,0,.35)';for(let i=-3;i<9;i++){c.beginPath();c.moveTo(W/2+(i-3)*34,G-4);c.lineTo(W/2+(i-3)*52,H+10);c.stroke()}c.restore()}
 // ---- pets: rare drops that follow you ----
-function addPet(c){if(S.pets[c])return null;S.pets[c]=1;if(S.pet===null)S.pet=c;const n=CREATURES[c][0]+' pet';say('A rare drop! '+n);S.result={scene:n,label:'A baby '+CREATURES[c][0].toLowerCase()+' follows you home',got:'+1% experience for owning it. Choose who walks with you in the Journal.',rare:true};return 'a '+n}
-function rollPet(){const left=Array.from({length:40},(_,i)=>i).filter(c=>!S.pets[c]);return left.length?addPet(left[Math.floor(Math.random()*left.length)]):null}
+// q is the coat it comes in. Finding one you have in a finer coat gives yours that coat
+function addPet(c,q=petRoll()){const n=CREATURES[c][0],low=n.toLowerCase(),had=S.pets[c]||0;
+ if(had>q){S.petx[c]=(S.petx[c]||0)+40*(q+1);say('Another '+low+' came by. Yours learnt from it.');return null}
+ S.pets[c]=q+1;if(!had&&walkers().length<petSlots())walk(c);say((had?'A finer coat: ':'A new pet: ')+RARE[q]+' '+low);
+ S.result={scene:had?n+' coat':n+' pet',label:had?'Your '+low+' has a new coat':'A baby '+low+' follows you home',got:RARE[q]+' '+low+'. When it walks with you: '+giftText(c)+'.',rare:true,pet:c};return(had?'a '+RARE[q]+' coat for your ':'a '+RARE[q]+' ')+low}
+const petRoll=(min=0)=>Math.max(min,Math.min(QMAX[S.grade],weigh([52,27,13,5,2,.7,.2,.05])));
+function rollPet(){const left=petLeft();return left.length?addPet(left[Math.floor(Math.random()*left.length)]):null}
 // ---------- what beasts give: experience, gear, tutorial points and gold ----------
 const PXG=[1,3,6,18,35,40,45,50,60];
 const killXp=f=>Math.round(beastXp(f.lvl)*(S.bold&&S.area>=5?BOLDXP:1)*XPM[f.q]*(f.v==='elder'?5:1)*(isNative(f)?2.5:1)*(f.q>=2&&tal('quarry')?1.4:1)*(tal('eternal')?1.3:1)*(awayNow&&tal('night')?1.25:1)*Math.max(.4,1+.15*Math.min(0,f.lvl-race()))*(S.elixir?2:1)*(1+.05*boost('bx'))*(1+wis())*(1+gear('xp'))*(1+.005*mastery(f.c))*(1+(has_('lens')?.15:0)+(has_('bless')?.25:0))*legacyXp());
@@ -3807,13 +3830,13 @@ const TPCAP=[2000,5000,10000,16000,23000],tpFull=()=>S.area<5&&S.tp>=TPCAP[S.are
 const gainTp=n=>{if(S.area<5)S.tp+=n*tpRate()};
 const OFFER=[1,2,6,20,80,250,600,1500];
 const DROP=[.02,.04,.1,.2,.4,.7,.9,1],TPQ=[1,1.5,3,8,30,80,200,500],FIRSTQ=[0,25,75,200,500,1000,2000,3000],GOLDQ=[1,1.6,3,8,25,60,140,300];
-const dropChance=f=>Math.min(1,DROP[f.q]*(1+S.dry/600)*(has_('magpie')?1.5:1)*(tal('scav')?1.33:1)*(isNative(f)?2:1)*(1+markPerk('drop'))*(S.bold&&S.area>=5?2:1));
+const dropChance=f=>Math.min(1,DROP[f.q]*(1+S.dry/600)*(has_('magpie')?1.5:1)*(tal('scav')?1.33:1)*(isNative(f)?2:1)*(1+petGift('drop'))*(1+markPerk('drop'))*(S.bold&&S.area>=5?2:1));
 // a beast's gear is usually its own rarity, sometimes one below, and rarely one above, up to the best your grade can hold
 const gearOdds=q=>{const o=[0,0,0,0,0,0,0,0],low=q?.28:0,high=q<7?.04:0;o[capQ(q)]+=1-low-high;if(low)o[capQ(q-1)]+=low;if(high)o[capQ(q+1)]+=high;return o};
 const onIsland=()=>S.area<5;
 const killPoints=f=>TPQ[f.q]*(1+f.lvl/50)*(S.bold?2:1)*(f.v==='gilded'?5:1);
 const firstSpecies=f=>S.seen[f.c]?0:10*(f.g+1)*(f.q+1),firstRank=f=>S.ranks[f.q]?0:FIRSTQ[f.q];
-const goldScale=()=>Math.pow(2.2,Math.max(0,S.grade-3)),killGold=f=>1.2*(f.v==='gilded'?5:1)*(isNative(f)?2.5:1)*(S.dgold>0?2:1)*GOLDQ[f.q]*Math.pow(2.2,Math.max(0,f.g-3))*(has_('coin')?1.5:1)*(tw('poor')?.5:1)*(S.bold?2:1)*(1+.05*inv('purse')+worldPerk('gold')+folkWork('trade')+uni('gold'))*(awayNow&&tal('night')?1.25:1);
+const goldScale=()=>Math.pow(2.2,Math.max(0,S.grade-3)),killGold=f=>1.2*(f.v==='gilded'?5:1)*(isNative(f)?2.5:1)*(S.dgold>0?2:1)*GOLDQ[f.q]*Math.pow(2.2,Math.max(0,f.g-3))*(has_('coin')?1.5:1)*(tw('poor')?.5:1)*(S.bold?2:1)*(1+.05*inv('purse')+worldPerk('gold')+folkWork('trade')+uni('gold')+petGift('gold'))*(awayNow&&tal('night')?1.25:1);
 function loot(f){
  if(onIsland()){const bonus=firstSpecies(f)+firstRank(f);gainTp(killPoints(f));S.tp+=bonus;if(bonus)say('First kill: +'+bonus+' tutorial points')}else S.gold+=killGold(f);
  S.seen[f.c]=1;S.ranks[f.q]=1;
@@ -3850,7 +3873,7 @@ const CHOICES=[
  ['The crab\u2019s hoard','Its shell is crusted with things it swallowed.',[['Keep the shells (materials)',()=>{addMat(1500);return'+1,500 materials'}],['Give them to the Warden (+600 points)',()=>reward_(600)],['Dive for more (half chance of +1,500)',()=>gamble(1500)]]],
  ['The three hunters','You found what was left of them.',[['Bury them (+900 points)',()=>reward_(900)],['Take their gear (an Epic piece)',()=>gift(3)],['Search their camp (half chance of +2,000)',()=>gamble(2000)]]],
  ['The idol in the ruins','It hums when you come close.',[['Leave it be (+1,200 points)',()=>reward_(1200)],['Draw on its power (+60 stat points)',()=>{S.free+=60;return'+60 stat points'}],['Smash it (half chance of +3,000)',()=>gamble(3000)]]],
- ['The caged beast','The Tyrant kept something alive up here.',[['Set it free (+1,500 points)',()=>reward_(1500)],['Keep it (a pet)',()=>{const l=CREATURES.map((c,i)=>i).filter(i=>!S.pets[i]);if(l.length)addPet(l[Math.floor(Math.random()*l.length)]);return'A new companion'}],['Fight it for sport (half chance of +4,000)',()=>gamble(4000)]]],
+ ['The caged beast','The Tyrant kept something alive up here.',[['Set it free (+1,500 points)',()=>reward_(1500)],['Keep it (a pet)',()=>{const l=petLeft();if(l.length)addPet(l[Math.floor(Math.random()*l.length)]);return'A new companion'}],['Fight it for sport (half chance of +4,000)',()=>gamble(4000)]]],
  ['The Warden\u2019s last question','\u201cWhat did you come here for?\u201d',[['\u201cTo survive\u201d (+2,000 points)',()=>reward_(2000)],['\u201cTo be strong\u201d (+150 stat points)',()=>{S.free+=150;return'+150 stat points'}],['\u201cEverything\u201d (half chance: points up or down by a quarter)',()=>{const d=Math.round(S.tp/4);if(Math.random()<.5){S.tp+=d;return'+'+d.toLocaleString()+' tutorial points'}S.tp-=d;return'\u2212'+d.toLocaleString()+' tutorial points'}]]]];
 let csig_='';
 function drawChoice(){const B=el('dilemma');if(S.tab!=='island')return;const i=S.pend[0],c=CHOICES[i];B.hidden=!c||S.departed;if(B.hidden){csig_='';return}
@@ -3862,8 +3885,8 @@ function drawBold(){const B=el('boldbox'),pay=Math.round(20*(boldPay()-1))*5,sig
 // ---------- the departure shop (tutorial points) and the gold shop ----------
 function shopGear(slot,q){const sets=Object.keys(SETS),it=makeGear(slot||SLOTS[Math.floor(Math.random()*SLOTS.length)],sets[Math.floor(Math.random()*sets.length)],q);addGear(it);return gname(it)}
 function shopUnique(u,q){makeUnique(u,q);return uname(u)}
-const petLeft=()=>CREATURES.map((c,i)=>i).filter(i=>!S.pets[i]);
-const shopPet=()=>{const l=petLeft();addPet(l[Math.floor(Math.random()*l.length)])};
+const petLeft=()=>Array.from({length:beastCount()},(_,i)=>i).filter(i=>!S.pets[i]);
+const shopPet=(min=0)=>{const l=petLeft();addPet(l[Math.floor(Math.random()*l.length)],petRoll(min))};
 // id, name, what it is, price, how many you may buy (0 = any number), buy, sold out
 const perkItem=(id,name,what,price,group)=>[id,name,what,price,1,()=>{S.perks[id]=true},null,group];
 const oneOff=(id,name,what,price,max,buy,out,group)=>[id,name,what,price,max,buy,out,group];
@@ -3874,7 +3897,7 @@ const DEPART=[
  perkItem('pebble','Lucky pebble','+2% rarity luck.',600,0),
  oneOff('crate','Crate of junk','Somewhere between nothing much and a Legendary.',900,0,()=>shopGear(null,Math.random()<.05?4:Math.random()<.25?3:1),null,0),
  oneOff('tome','Warden\u2019s tome','+60 stat points.',1500,3,()=>{S.free+=60},null,1),
- oneOff('pet','Island companion','A random pet you do not have.',1500,2,shopPet,()=>!petLeft().length,1),
+ oneOff('pet','Island companion','A random pet you do not have.',1500,2,()=>shopPet(),()=>!petLeft().length,1),
  oneOff('chest','Legendary gear chest','A random Legendary piece, made for the worlds ahead.',3000,3,()=>shopGear(null,4),null,1),
  perkItem('pouch','Deep pouch','+50% materials from beasts, forever.',3000,1),
  perkItem('coin','Merchant\u2019s coin','+50% gold from beasts, forever.',4000,1),
@@ -3917,7 +3940,7 @@ const SHOP=()=>[['Gear',[
 // works you build up over a lifetime. They survive a rebirth
 const INV=[['arms','Weapon master','+2% damage each time.',800,25],['books','Library','+2% experience each time.',800,25],['purse','Trade routes','+5% gold each time.',700,20],['store','Deep cellars','+5% materials from beasts each time.',500,20],['charm','Star chart','+1% rarity luck each time.',1500,15]];
 // three of these each day, the same for everyone
-const DEALS=[['dbest','Masterwork chest',()=>'A '+RARE[QMAX[S.grade]]+' '+gradeWord()+' piece, the best there is at your grade.',6000,()=>shopGear(null,QMAX[S.grade])],['dpet','Exotic companion',()=>'A random pet you do not have.',4000,shopPet,()=>!petLeft().length],
+const DEALS=[['dbest','Masterwork chest',()=>'A '+RARE[QMAX[S.grade]]+' '+gradeWord()+' piece, the best there is at your grade.',6000,()=>shopGear(null,QMAX[S.grade])],['dpet','Exotic companion',()=>'A random pet you do not have, with a Rare coat or better.',4000,()=>shopPet(2),()=>!petLeft().length],
  ['duni','Sealed relic',()=>'A random unique with a power of its own.',5000,()=>unique(QMAX[S.grade]-1)],['dstat','Grand tome',()=>'+'+50*gradeN()+' stat points.',3000,()=>{S.free+=50*gradeN()}],
  ['dboon','Old song',()=>'Three boons to choose.',2500,()=>{S.boons+=3}],['dbreak','A guardian\u2019s secret',()=>'The next guardian has a fifth less health.',1500,()=>{S.breaker=true},()=>S.breaker],['dmat','Cartload of materials',()=>big(cartload())+' materials.',900,()=>addMat(cartload())]];
 const cartload=()=>Math.max(1500*Math.pow(S.grade+1,3),late()?3000*matKill():0);
@@ -3960,10 +3983,26 @@ function drawShop(){const B=el('shop');if(S.tab!=='island')return;B.hidden=onIsl
  if(shopTab==='Today'){line(B,'Three things, only for today.','m');deals().forEach(([id,name,what,price,buy,out])=>{const have=boughtToday(id);item(id,name,what(),scaled(price),have>0||out&&out(),()=>{if(S.day.d!==today())S.day={d:today(),got:{}};S.day.got[id]=have+1;return buy()},have?'Bought':'Sold out')});return}
  line(B,{Gear:'Goods and prices change with your grade.',Supplies:'For the hunts ahead.','Lasting works':'These grow with every payment, and survive a rebirth.'}[shopTab],'m');
  SHOP().find(x=>x[0]===shopTab)[1].forEach(([id,n,what,price,buy,out,opts])=>item(id,n,what,price,!!(out&&out()),buy,id==='keys'?'Full':'Done',opts))}
-function onKill(f){S.kills++;mateKill();if(tal('endless'))S.ek++;charge(1);if(tal('rush')&&S.kills%5===0)S.frenzy=Math.max(S.frenzy,10);loot(f);if(Math.random()<(1+f.q)*(1+uni('pet'))*petOdds()/2500)addPet(f.c)}
+function onKill(f){S.kills++;mateKill();if(tal('endless'))S.ek++;charge(1);if(tal('rush')&&S.kills%5===0)S.frenzy=Math.max(S.frenzy,10);loot(f);if(Math.random()<(1+f.q)*(1+uni('pet'))*petOdds()/(petCount()?1800:600))addPet(f.c,f.q)}
 const petCount=()=>Object.keys(S.pets).length;
-function drawPet(c,x,ground){if(S.pet===null||S.pet===undefined)return;const name=CREATURES[S.pet][0].toLowerCase(),img=sprite(name,1),fly=FLY.includes(name),y=ground-(fly?44+Math.sin(FX.t*3)*7:Math.abs(Math.sin(FX.t*4))*5);
- c.save();c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x,ground+3,13,3,0,0,7);c.fill();c.translate(x,y);c.scale(-1,1);c.drawImage(img,-32,-44,64,52);c.restore()}
+// a pet is its beast with a bigger head, shorter legs and softer eyes, less so as it grows. The picture is cut to size; ax and ay are where it stands
+const PETP={},FACEON=['owl','bat','jelly','wisp','moth','wraith','kraken','spider','crab','troll','ogre','golem','shaman'];
+function petImg(c,q,age){const key=c+'-'+q+'-'+age;if(PETP[key])return PETP[key];
+ const name=CREATURES[c][0].toLowerCase(),k=[0,1.25,.55,.12][age],Z=1.3,src=paintBeast(name,Math.min(q,6)===q?q:7,0,Z,1),W=420,H=430,G0=264,G1=390,cv=document.createElement('canvas');cv.width=W*Z;cv.height=H*Z;const x=cv.getContext('2d');x.scale(Z,Z);x.imageSmoothingQuality='high';
+ const N=140,sw=420/N,face=FACEON.includes(name),big=u=>1+k*(face?.06:.5*(1-smooth((u-.14)/.44))-.12);let tot=0;for(let i=0;i<N;i++)tot+=big(i/N)*sw;let dx=(W-tot)/2;
+ const leg=62,lk=1-.34*k*(FLY.includes(name)?0:1);const at=v=>Math.round(v*Z)/Z;for(let i=0;i<N;i++){const b=big((i+.5)/N),w=sw*b,lh=leg*b*lk,top=G0-leg,X=at(dx),R=at(dx+w)-X,Y=at(G1-lh);x.drawImage(src,i*sw*Z,0,sw*Z,top*Z,X,Y-top*b,R,top*b);x.drawImage(src,i*sw*Z,top*Z,sw*Z,(340-top)*Z,X,Y,R,(340-top)*b*lk);dx+=w}
+ const d=x.getImageData(0,0,cv.width,cv.height).data;let l=cv.width,t=cv.height,r=0,m=0;for(let y=0;y<cv.height;y+=3)for(let i=0;i<cv.width;i+=3)if(d[(y*cv.width+i)*4+3]>110){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,y);m=Math.max(m,y)}
+ l=Math.max(0,l-6);t=Math.max(0,t-6);r=Math.min(cv.width,r+7);m=Math.min(cv.height,m+7);const out=document.createElement('canvas');out.width=r-l;out.height=m-t;out.getContext('2d').drawImage(cv,-l,-t);out.w=(r-l)/Z;out.h=(m-t)/Z;out.up=(G1*Z-t)/Z;return PETP[key]=out}
+const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+const PETF={};
+// the same as a square picture, for the journal
+function petFace(c,q,age){const key=c+'-'+q+'-'+age;if(PETF[key])return PETF[key];const s=petImg(c,q,age),cv=document.createElement('canvas');cv.width=cv.height=168;const x=cv.getContext('2d'),k=150/Math.max(s.width,s.height);x.imageSmoothingQuality='high';x.drawImage(s,84-s.width*k/2,84-s.height*k/2,s.width*k,s.height*k);return PETF[key]=cv.toDataURL()}
+// who walks with you, at the hunt. Those of a Beast Tamer run in and strike
+function drawPet(c,G,front){const W=walkers(),t=FX.t,fights=isProf('Beast Tamer')&&FX.foe&&!FX.foe.gone&&!FX.intro;
+ W.map((p,i)=>[p,i]).filter(x=>x[1]<2===!!front).reverse().forEach(([p,i])=>{const name=CREATURES[p][0].toLowerCase(),a=petAge(p),im=petImg(p,petQ(p),a),s=[0,.15,.18,.215][a]*(i?.86:1),fly=FLY.includes(name),T=5.2,k=((t+i*1.7)%T)/.95,go=fights&&k<1&&t>2?Math.sin(k*Math.PI):0;
+  const ground=G+[5,12,-2][i],px=[128,96,20][i]+go*[66,92,170][i],py=ground-(fly?38+i*14+Math.sin(t*3+i)*6:Math.abs(Math.sin(t*4+i*1.3))*4)-Math.sin(Math.min(1,k)*Math.PI)*go*26;
+  if(go>.96&&FX.petHit!==Math.floor((t+i*1.7)/T)*3+i&&!calm){FX.petHit=Math.floor((t+i*1.7)/T)*3+i;for(let n=0;n<12;n++)FX.parts.push({x:px+34,y:py-26,vx:Math.random()*150-40,vy:Math.random()*-130+20,g:260,c:n%2?'#fff':QC[petQ(p)]||'#ffd040',s:2.4,l:.5})}
+  c.save();c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(px,ground+2,im.w*s*.4,3.4,0,0,7);c.fill();c.translate(px,py);if(go)c.rotate(-.22*Math.cos(k*Math.PI));c.scale(k<.5||!go?-1:1,1);c.drawImage(im,-im.w*s/2,-im.up*s,im.w*s,im.h*s);c.restore()})}
 // ---- goals ----
 // [id, words, how far you are, steps, shown when, picture, extra reward for the step numbered i (from 0), on top of the stat points]
 const Gold=n=>onIsland()?Boon():R(big(n*goldScale())+' gold',()=>{S.gold+=Math.round(n*goldScale())}),Gear=q=>R('a piece of '+RARE[capQ(q)]+' gear or better',()=>gift(q)),Uniq=()=>R('a unique',()=>unique(QMAX[S.grade]-1));
@@ -4000,16 +4039,28 @@ function drawGoals(){if(S.tab!=='journal')return;const data=GOALS.filter(g=>!g[4
    if(ok)btn(d,'Claim',()=>{const got=goalClaim(g);if(got)S.result={scene:'Goals',label:g[1]+': goal complete',got}},'go')});
   if(L.length>5)btn(B,goalAll?'Show fewer':'Show all '+L.length+' goals',()=>goalAll=!goalAll,'more')}
  drawPets()}
-let ptsig='';
-function drawPets(){const sig=JSON.stringify([S.pets,S.pet]);if(sig===ptsig)return;ptsig=sig;
- const P=el('pets');P.textContent='';line(P,petCount()+' of 40 pets found (+'+petCount()+'% experience). Any kill can drop that beast\u2019s pet; rarer beasts drop it more often.','m');
- const row=line(P,'','res');Object.keys(S.pets).map(Number).forEach(c=>btn(row,CREATURES[c][0]+(S.pet===c?' (following)':''),()=>S.pet=S.pet===c?null:c,S.pet===c?'on':''))}
+let ptsig='',petPick=-1,petAll=false;
+// one line for each pet at your side
+function petRow(B){const W=walkers();if(!W.length){line(B,petCount()?'No pet is at your side. Choose one under Pets in the Journal.':'You have no pet yet. Any beast you beat might follow you home.','m');return}
+ W.forEach(c=>{const l=petLv(c),x=S.petx[c]||0,lo=10*(l-1)*(l-1),hi=10*l*l,full=l>=petCap(),d=line(B,'','goalr petr');d.style.setProperty('--q',QC[petQ(c)]||'#8a94a8');d.innerHTML='<img alt="" src="'+petFace(c,petQ(c),petAge(c))+'">';const t=line(d,'');line(t,petName(c)+', level '+l,'gn');if(!full)line(t,'','bar').innerHTML='<i style="width:'+Math.max(0,Math.min(100,100*(x-lo)/(hi-lo)))+'%"></i>';line(t,giftText(c),'rw')});
+ if(isProf('Beast Tamer'))line(B,(W.length>1?'Together they fight for +':'It fights for +')+Math.round((petDmg()-petGift('dmg'))*100)+'% damage.','m')}
+function drawPets(){if(S.tab!=='journal'||!S.open.pets)return;const W=walkers(),sig=JSON.stringify([S.pets,W.map(c=>[c,petLv(c),Math.floor((S.petx[c]||0)/20)]),petSlots(),petPick,petAll,S.grade,S.spec]);if(sig===ptsig)return;ptsig=sig;
+ const B=el('pets'),all=CREATURES.map((_,i)=>i).filter(c=>c<beastCount()||S.pets[c]),mine=all.filter(c=>S.pets[c]).sort((a,b)=>petQ(b)-petQ(a)||petLv(b)-petLv(a)||a-b),rest=all.filter(c=>!S.pets[c]);B.textContent='';
+ line(B,'A pet gives its gift while it walks with you, and grows by hunting. Each one you own also adds 1% experience.','m');
+ if(mine.length){line(B,W.length>1?'At your side':petSlots()>1&&W.length?'At your side. There is room for '+(petSlots()-W.length)+' more':'At your side','ugrp');petRow(B)}
+ if(petPick>=0&&(petPick<beastCount()||S.pets[petPick])){const c=petPick,own=!!S.pets[c],d=line(B,'','ucard');d.innerHTML='<span class="petp big'+(own?'':' dark')+'" style="--q:'+(own?QC[petQ(c)]||'#8a94a8':'#5a6074')+'"><img src="'+petFace(c,own?petQ(c):0,own?petAge(c):1)+'" alt=""></span>';const t=line(d,'');
+  line(t,own?petName(c):CREATURES[c][0],'gn'+(own&&petQ(c)?' q'+petQ(c):''));line(t,own?RARE[petQ(c)]+' coat, level '+petLv(c)+' of '+petCap():'Not found yet','m');line(t,own?giftText(c):'Gift: '+PGIFT[c].map(k=>GIFT[k][1]).join(' and '),'rw');
+  line(t,own?petQ(c)<7?'Beat a rarer '+CREATURES[c][0].toLowerCase()+' and it may bring a finer coat, which makes the gift stronger.':'There is no finer coat than this.':c>=40?'Lives only in '+worldName(c-37).replace(/^The /,'the ')+'.':'Lives in the '+[0,1,2,3,4,5,6,7,8].filter(g=>g<=S.grade&&stage(g).some(s=>s.c===c)).map(g=>G[g]).join(' and ').replace(/^$/,'higher')+'-grade grounds.','m');
+  if(own)btn(B,W.includes(c)?'Let it rest':petSlots()>W.length||!W.length?'Walk with me':'Walk with me instead of '+CREATURES[W[W.length-1]][0].toLowerCase(),()=>walk(c),W.includes(c)?'':'go')}
+ const wall=(L,own)=>{const g=line(B,'','uwall petw');L.forEach(c=>{const b=document.createElement('button'),q=document.createElement('span'),i=document.createElement('img');q.className='petp'+(own?'':' dark');q.style.setProperty('--q',own?QC[petQ(c)]||'#8a94a8':'#5a6074');i.alt='';q.append(i);b.append(q);if(own){const e=document.createElement('em');e.textContent=petLv(c);b.append(e)}b.className=(c===petPick?'sel ':'')+(W.includes(c)?'own':'');b.setAttribute('aria-label',CREATURES[c][0]+(own?', level '+petLv(c):', not found yet'));b.onclick=()=>{petPick=petPick===c?-1:c;draw(true);if(petPick>=0)el('pets').previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'})};g.append(b);later(i,()=>petFace(c,own?petQ(c):0,own?petAge(c):1))})};
+ if(mine.length){line(B,'Yours, '+mine.length+' of '+all.length,'ugrp');wall(mine,true)}
+ if(rest.length){if(petAll||!mine.length){line(B,rest.length+' still to find','ugrp');wall(rest,false)}if(mine.length)btn(B,petAll?'Hide the ones still to find':'Show the '+rest.length+' still to find',()=>petAll=!petAll,'more')}}
 // ---- the journal: each section is a cover that opens, with what is inside written on it ----
 let jnsig='';
-function drawJournal(){if(S.tab!=='journal')return;const met=goalsMet().length,open=GOALS.filter(g=>!g[4]||g[4]()),L={goals:['Goals',met?met+' to claim':open.reduce((n,g)=>n+goalAt(g),0)+' done'],uniques:['Unique gear',Object.keys(S.found).length+' of '+Object.keys(UNI).length],pets:['Pets',petCount()+' of 40'],mastery:['Beast mastery',Object.keys(S.mast).length+' of 40 beasts'],history:['Encounters',S.history.length+' lately'],log:['System messages','']},sig=JSON.stringify(L);if(sig===jnsig)return;jnsig=sig;
+function drawJournal(){if(S.tab!=='journal')return;const met=goalsMet().length,open=GOALS.filter(g=>!g[4]||g[4]()),L={goals:['Goals',met?met+' to claim':open.reduce((n,g)=>n+goalAt(g),0)+' done'],uniques:['Unique gear',Object.keys(S.found).length+' of '+Object.keys(UNI).length],pets:['Pets',petCount()+' of '+Math.max(petCount(),beastCount())],mastery:['Beast mastery',Object.keys(S.mast).length+' of '+Math.max(Object.keys(S.mast).length,beastCount())+' beasts'],history:['Encounters',S.history.length+' lately'],log:['System messages','']},sig=JSON.stringify(L);if(sig===jnsig)return;jnsig=sig;
  for(const id in L){const h=el(id).previousElementSibling;h.classList.add('cover');h.innerHTML='<img src="'+consIcon('j-'+id)+'" alt=""><span></span><em></em>';h.children[1].textContent=L[id][0];h.children[2].textContent=L[id][1];h.classList.toggle('call',id==='goals'&&met>0)}}
 // ---- rebirth ----
-const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
+const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','pack','petx','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
 // ================= a copy of your character, kept online =================
 // The copy is locked on this device with a code only you have. The service holds a sealed box and cannot open it.
 // The code stays on this device, outside the save, so an exported save never gives it away
@@ -4088,7 +4139,7 @@ function drawRebirth(){const open=S.grade>=8||S.souls>0;el('rwrap').hidden=!open
  btn(B,sure?'Tap again to go to the door':'Be reborn',()=>{if(sure){sure=false;newLife()}else sure=true},sure?'go':'',!!timed())}
 // everything that multiplies damage and experience from these systems
 const legacyDmg=()=>soulDmg()*(1+.01*S.mon)*(1+perk('mine'))*(1+.05*relics())*(1+.02*S.souls)*(1+.02*inv('arms')+folkWork('guard'));
-const legacyXp=()=>soulXp()*(1+.01*S.mon)*(1+potion('insight'))*(1+meal())*(1+perk('fish'))*(1+.05*relics())*(1+.02*S.souls)*(1+.01*petCount())*(1+.02*inv('books')+worldPerk('xp')+folkWork('study')+(tal('pantheon')?.1*Object.keys(godsOf()).length:0));
+const legacyXp=()=>soulXp()*(1+.01*S.mon)*(1+potion('insight'))*(1+meal())*(1+perk('fish'))*(1+.05*relics())*(1+.02*S.souls)*(1+.01*petCount()+petGift('xp'))*(1+.02*inv('books')+worldPerk('xp')+folkWork('study')+(tal('pantheon')?.1*Object.keys(godsOf()).length:0));
 // ================= boss fights: watch what it does, and answer =================
 // three answers. Red moves are dodged, blue ones blocked, purple ones interrupted
 const ANSWER={dodge:['Dodge','#e0453f'],block:['Block','#2f74dd'],stop:['Interrupt','#9a41d6']};
