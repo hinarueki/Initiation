@@ -378,7 +378,7 @@ export function cleanHero(d, name) {
   if (d.uq && typeof d.uq === 'object') for (const k of SLOT_NAMES) if (word(d.uq[k])) uq[k] = d.uq[k];
   return {
     n: name, g, r, st: d.st, p: CHOICES.path.includes(d.p) ? d.p : '', pr: CHOICES.prof.includes(d.pr) ? d.pr : '', e: num(d.e, g), w: part(d.w, .5, 1.6), d: part(d.d, 0, .75), sk, mk, ta,
-    ul: g >= 3 && ULT_IDS[d.st].includes(d.ul) ? d.ul : '', wn: SLOT_NAMES.map((_, i) => { const q = Math.floor(Number(list(d.wn)[i] ?? -1)); return q >= 0 && q <= 7 ? q : -1; }), uq, pl: d.pl === true, sn: STANCE[d.sn] ? d.sn : 'bold', tt: isTitle(d.tt) ? d.tt : '', kw: KEEPSAKES.includes(d.kw) ? d.kw : ''
+    ul: g >= 3 && ULT_IDS[d.st].includes(d.ul) ? d.ul : '', wn: SLOT_NAMES.map((_, i) => { const q = Math.floor(Number(list(d.wn)[i] ?? -1)); return q >= 0 && q <= 7 ? q : -1; }), uq, hm: once(list(d.hm)).filter(x => mk.includes(x)), ws: typeof d.ws === 'string' && /^[0-2]{13}$/.test(d.ws) ? d.ws : '', pl: d.pl === true, sn: STANCE[d.sn] ? d.sn : 'bold', tt: isTitle(d.tt) ? d.tt : '', kw: KEEPSAKES.includes(d.kw) ? d.kw : ''
   };
 }
 
