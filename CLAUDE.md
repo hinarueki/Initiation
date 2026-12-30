@@ -59,12 +59,12 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 - `btn(box,text,action,class,disabled)` makes a button that saves and redraws. `line(box,text,class)` adds text. `el(id)` finds an element. `say(text)` shows a short message.
 - Put new CSS before the first `</style>`. The second style block, `#lookcss`, is rewritten by the day and night themes.
 - Full-screen story scenes go through `playScene({bg, cast, pages, pick, end})`. One that must not be missed is put in `S.scenes`, which is saved, and `runScenes()` plays it when nothing else is open.
-- A boss waits while a first-time tip is open, because the tip can cover the answer buttons.
+- A boss with something new to explain (`S.boss.brief`) waits until the player taps Start.
 - `isLive()` is true only on the live site. Use it to keep test tools away from players.
 
 ## Where things are in `index.html`
 
-Search for these: `AREAS` (Tutorial Island), `STEPS` and `TIPS` (staged unlocks and first-time tips), `jumpTo` (red dots), `ART2` (hunter, beast and boss drawings), `FX` (battle animation), `PROFS` (professions), `campStory` (Wren and the camp), `DUNGEONS`, `UNI` (unique gear), `GODS` and `bless` (god blessings), `DEPART` and `SHOP` (the two shops), `arrival` (the opening scene), `THEMES` (day and night looks), `christmas` (the gift scene).
+Search for these: `CAMPART` (the camp), `shopFront` (the shops), `AREAS` (Tutorial Island), `STEPS` and `TIPS` (staged unlocks and first-time tips), `jumpTo` (red dots), `ART2` (hunter, beast and boss drawings), `FX` (battle animation), `PROFS` (professions), `campStory` (Wren and the camp), `DUNGEONS`, `UNI` (unique gear), `GODS` and `bless` (god blessings), `DEPART` and `SHOP` (the two shops), `arrival` (the opening scene), `THEMES` (day and night looks), `christmas` (the gift scene).
 
 Added in update 31: `TALES` (the six worlds: chapters, choices, endings), `FIGHT` and `bossTick` (what each boss does and how it is answered), `TAL` (five talents to choose from at each grade), `FOLK`, `WREN` and `CAMP` (the settlement and Wren's story), `INV` and `DEALS` (lasting works and daily deals in the gold shop), `farewell`, `goodbye` and `voyage` (leaving the island), `person` and `wardenArt` (drawing people).
 
@@ -84,12 +84,25 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - The lines between `// <arena>` and `// </arena>` (duel rules `spar`, house duelists `SHADES`, points, weekly goals) stand in both `index.html` and `worker/index.mjs`. **Change both together.** `together.cjs` checks that they match.
 - `cleanHero` in the Worker and `tidyHero` in the game drop anything unknown, so another player's data can never break or cheat a game. A new skill effect, mark, ultimate or gear slot may need adding to the lists in `cleanHero`.
 - `myHero()` is the copy of you others see. Its `w` is your power against the usual at your level, which is why grades matter little in a duel.
-- `duelScene` plays a finished duel from its log. Each side has an animation engine of its own, made by `fighter()` from `FX`. `actFx` and `shotFx` draw what a hunter leaves in the air, for the hunt and for duels.
+- A duel is three rounds (`ROUNDS`). Each side picks a stance before each, the one that beats the other lands a free blow, and `spar` works the whole fight out again from the start with the stances so far, which always gives the same blows up to there. `nextStance` is what the other hunter picks: about two times in three it is `lean`, which the player is told. The Worker keeps a duel under way in `bouts` (`act: 'duel'` with `rounds`, then `act: 'round'`) and pays once at the end. Pages without `rounds` still get the whole duel in one answer.
+- `duelScene` plays each round from the log. Each side has an animation engine of its own, made by `fighter()` from `FX`. `actFx` and `shotFx` draw what a hunter leaves in the air, for the hunt and for duels.
 - `wkCount` counts towards the weekly goal, `WKGIFT` holds its gifts, `ldPrize` the ladder's. The target follows the number of recent players and how last week went.
 - `MEET` is the encounter with another player: `S.ally` hunts beside you, `S.race` is a race.
 - Away from the live site `pretend()` stands in for the service, with made-up hunters. New service answers need adding there too.
 - Players can only send ready-made words (`WORDS`). Keep it that way: open chat would need moderating.
 - Hiding (Menu, Players) removes a player from lists, duels, gifts and meetings.
+
+## The look (update 33)
+
+- **Figures** (inside `ART2`): `hunter` draws a hunter from what they wear, `kit` works that out, `folk` draws everyone else (`CAST` says how they look, `person` draws one). `PAL` holds the colours for each style and rarity, and `HELM`, `HATS` and `HOODS` the headgear by tier. `drawHero(c, x, ground, t, look, pose)` is the way in, used everywhere from the hunt to the duels.
+- **Item pictures**: `piece` draws one item alone, `pieceImg` keeps it as a picture, and `gearPic(item, size)` is the tile with its rarity border. A new gear slot or style needs a case in `piece`.
+- **Small pictures**: `consIcon(id)` with `CICON` for goods (shop goods start with `s-`), `resImg(job, n)` for ore, plants and fish, `skPic` for skills, `faceImg(id)` and `duelFace(hero)` for faces, `noticePic` for bounties. All are drawn once and kept.
+- **Gear screen**: `drawGear` with `alcove` as the backdrop. `wearAt(item)` says which slot an item would go to.
+- **Hero**: four pages in `S.hview` (stats, skills, powers, profession).
+- **Camp**: `CAMPART.draw` paints the camp by its level. What never moves is painted once and kept, so anything new that can change belongs in its `key`.
+- **Shops**: `shopFront` is the picture, `shopTab` the open shelf. Everything on sale needs a picture in `CICON` under `s-` and its id.
+- **Bounties**: `drawBounty` pins `S.board` up as notices.
+- **Tips** never interrupt: `tipFree()` is false during scenes, fights against the clock, encounters, open windows and while the page is hidden, and for a moment after. Tips queue one at a time. What a player must know before a boss is shown in the fight box by `bossNews`, and the fight starts when they tap.
 
 ## The tower, rebirth, backup, sound, seasons, menu (update 33)
 
@@ -113,12 +126,12 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## State on 30 December 2026
 
-- Newest update: number 33: the tower, the soul tree, online backup, titles to wear, sound, seasons, the new menu, a summary after being away, and better rewards at high grades.
+- Newest update: number 33: a new look for hunters, gear, hero, camp, gathering, shops and bounties, duels in three rounds, tips that wait, the tower, the soul tree, online backup, titles to wear, sound, seasons, the new menu, a summary after being away, and better rewards at high grades.
 - Update 32 was other hunters: duels with a weekly ladder, a goal everyone fills together, a daily gift, and meeting other players' hunters. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - The first season, Lantern Nights, starts by itself on 1 February 2027.
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner. Sound in particular was only measured, never heard.
 - Marks, ultimates, the newer skills, the tower and the soul tree were balanced with simulated players only. Nobody has been reborn in real play yet, as far as known.
-- Duels were balanced by simulating them: even hunters win half, two grades up wins about two in three, and the right stance is worth about 20 points in a hundred. The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
+- Duels were balanced by simulating them: even hunters win half, someone who always follows the clue wins about three in four, two grades up wins about two in three, and all three rounds right wins nearly always. The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
 - Ideas put off so far: guilds and live boss fights with several players. Trading and open chat are best avoided.
