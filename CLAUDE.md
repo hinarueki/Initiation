@@ -138,5 +138,6 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - Asked for next by the owner, not started. Do them in this order, one at a time, and push each to the branch when done:
   1. Marks (`MARKS`, 21 of them, drawn by `markBack` and `markFront`): new designs that suit the new hunters, are unique, stay with the player's choices, and never hide the character or the armour. Keep every mark's id and bonus.
   2. Armour that looks different by set. `SETS` has three, and so far a set only changes the bonus: `kit` and `piece` never see it. Other hunters' sets are not sent yet, so `cleanHero` and `tidyHero` would need it too.
-  3. All 40 beasts redrawn in the style of the new hunters (`B` and its painters inside `ART2`, with bosses in `BOSS`). The largest job: go in groups of about ten.
+  3. Unique gear (`UNI`, 21 pieces, worn ones drawn by `drawUnique`) redrawn in the new style, each one clearly special and cooler than ordinary gear, on the hunter and in its item picture. Keep every id, slot, set and power. Other hunters' uniques are already sent (`uq`).
+  4. All 40 beasts redrawn in the style of the new hunters (`B` and its painters inside `ART2`, with bosses in `BOSS`). The largest job: go in groups of about ten.
 - Ideas put off so far: guilds and live boss fights with several players. Trading and open chat are best avoided.
