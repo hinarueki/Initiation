@@ -145,7 +145,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## State on 31 December 2026
 
-- Newest update on the branch: number 34, all of the owner's list from 31 December: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels and boons. **Check on `main` whether it has gone live before assuming so.**
+- Update 34 went live on 31 December 2026: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels, boons, and the pace checked again.
 - Update 33 (30 December) was the new look for hunters and screens, duels in three rounds, the tower, the soul tree, online backup, titles, sound, seasons and the new menu. Update 32 was other hunters: duels, ladder, weekly goal, gifts. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
 - Update 30 was the Christmas gift. The gift, fairy lights and snow switch themselves off on 7 January 2027 (`XMAS_END`). The code can be removed after that.
 - The first season, Lantern Nights, starts by itself on 1 February 2027.
