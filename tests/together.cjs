@@ -47,6 +47,11 @@ const service=async()=>{
   let r=await as(5,{});assert(r.good&&!r.odd&&on(r)&&!r.wait);assert.equal((await act(5,'climb',{floor:12,hero:hero(4),sum:{...SUM,l:200}})).s,200);assert(sql.prepare("SELECT COUNT(*) AS n FROM tower WHERE name='P5'").get().n);
   // the clock of the phone set a day forward: off every list, and back on once the hunt is at the real time
   r=await as(5,{a:1000+day});assert.equal(r.odd,'time');assert(on(r)&&!r.good,'a clock that ran ahead costs nobody their place');assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM tower WHERE name='P5'").get().n,1);assert.equal((await act(5,'climb',{floor:12,hero:hero(4),sum:{...SUM,a:1000+day}})).s,403);r=await as(5,{a:1100});assert(r.good&&on(r));
+  // moved to another browser with that fault inside: nothing to go back to, so after a minute the hunt is timed from there. Only twice a day, and never when the level does not fit
+  const gone=()=>sql.prepare('DELETE FROM players WHERE pid=?').run(me(5)),me=n=>require('crypto').createHash('sha256').update(pid(n)).digest('base64url').slice(0,22),minute=()=>sql.exec('UPDATE absent SET at=at-60000,seen=seen-60000'),state=()=>sql.prepare('SELECT why, more FROM absent WHERE pid=?').get(me(5)),row=sql.prepare('SELECT * FROM pace WHERE pid=?').get(me(5));
+  for(const n of[1,2]){gone();r=await as(5,{a:1100+n*day});assert(r.odd==='time'&&!on(r));assert.equal(state().why,'time');assert(state().more>1000);r=await as(5,{a:1100+n*day});assert.equal(r.odd,'time','not before a minute');minute();r=await as(5,{a:1130+n*day});assert(r.good&&on(r)&&!state())}
+  gone();r=await as(5,{a:1100+3*day});minute();r=await as(5,{a:1130+3*day});assert(r.odd==='time'&&!on(r),'a third time that day');minute();r=await as(5,{a:1130+3*day,c:400});assert(r.odd==='time'&&!on(r));
+  sql.prepare('UPDATE pace SET u=?,a=?,cu=?,ca=?,at=? WHERE pid=?').run(row.u,row.a,row.cu,row.ca,row.at,me(5));r=await as(5,{a:1100});assert(r.good&&on(r)&&!state());
   // the same day really gone by, with a day's worth of levels
   at(5,24);r=await as(5,{a:1000+day,c:120});assert(r.good&&on(r));
   // levels from nowhere, then the same levels after the time they take
@@ -74,7 +79,7 @@ const service=async()=>{
   // a clock that ran ahead is never counted against anyone
   sql.exec('DELETE FROM watch');for(let i=0;i<3;i++){assert.equal((await join(5,3,{sum:{...SUM,a:9e6+i}})).odd,'time');assert((await up(5,45)).good)}assert.equal(W(5),undefined);
   // with the maker's key
-  r=await own('players');assert(r.hunters.some(h=>h.name==='P5'&&h.timed));assert(!JSON.stringify(r).includes(pid(5)));r=await own('ban',{id:key(5),on:true});assert(r.hunters.some(h=>h.name==='P5'&&h.banned&&h.why==='maker'));assert((await up(5,45)).banned);assert.equal((await own('ban',{id:key(5),on:false})).s,200);r=await up(5,45);assert(!r.banned&&on(r));
+  r=await own('players');assert(r.hunters.some(h=>h.name==='P4'&&h.away==='hide'),'the maker sees who is hidden');assert(r.hunters.some(h=>h.name==='P5'&&h.timed));assert(!JSON.stringify(r).includes(pid(5)));r=await own('ban',{id:key(5),on:true});assert(r.hunters.some(h=>h.name==='P5'&&h.banned&&h.why==='maker'));assert((await up(5,45)).banned);assert.equal((await own('ban',{id:key(5),on:false})).s,200);r=await up(5,45);assert(!r.banned&&on(r));
   // banned before they open the new version: an unfair save is still sent back, a fair one is not
   {const was={l:200,k:78240,at:Date.now()-30*3600000};for(const[n,race,odd]of[[3,370,'grow'],[4,300,undefined]]){sql.prepare('DELETE FROM pace WHERE pid=?').run(key(n));sql.prepare('INSERT OR REPLACE INTO players (pid,name,grade,race,seen) VALUES (?,?,5,?,?)').run(key(n),'P'+n,race,Date.now()-5*3600000);await own('ban',{id:key(n),on:true});const r=await join(n,5,{sum:{...SUM,c:305,k:80240},was});assert(r.banned);assert.equal(r.odd,odd)}}
   // whoever is let back is back at once, whether they opened the game while banned or only later, and the maker can see their level meanwhile

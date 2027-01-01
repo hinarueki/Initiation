@@ -30,6 +30,8 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS pace (pid TEXT PRIMARY KEY, v INTEGER, u REAL, a REAL, cu REAL, ca REAL, at INTEGER, open INTEGER)'),
     // who was caught with more than a hunt could give, how often, and who is banned
     db.prepare('CREATE TABLE IF NOT EXISTS watch (pid TEXT PRIMARY KEY, name TEXT, n INTEGER, out INTEGER, banned INTEGER, why TEXT, at INTEGER, race INTEGER, seen INTEGER)'),
+    // who checks in but is not on the list, and why: hidden by choice, a clock that ran ahead, or an old page. Only the maker sees it
+    db.prepare('CREATE TABLE IF NOT EXISTS absent (pid TEXT PRIMARY KEY, name TEXT, why TEXT, more INTEGER, at INTEGER, seen INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS tower (week INTEGER, pid TEXT, name TEXT, floor INTEGER, score INTEGER, PRIMARY KEY (week, pid))'),
     db.prepare('CREATE TABLE IF NOT EXISTS saves (id TEXT PRIMARY KEY, data TEXT, n INTEGER, at INTEGER, who TEXT)')
   ]);
@@ -88,9 +90,9 @@ async function load(){$('note').textContent='Loading…';$('list').textContent='
  catch(e){$('note').textContent='Could not load. Try Refresh.'}}
 const GR='GFEDCBAS'.split('').concat('God'),ago=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
 async function hunters(ban){const N=$('whonote'),B=$('people');N.textContent='Loading…';
- try{const r=await fetch(ban?'/inbox/ban':'/inbox/players',{method:ban?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:ban?JSON.stringify(ban):undefined});if(!r.ok)throw 0;const {now,hunters:L}=await r.json();B.textContent='';N.textContent=L.length?'A ban takes someone off the player list, duels and every board at once. Their own game goes on. Somebody who is not on this page at all has chosen to be hidden (Menu, Players), or has not opened the game for 60 days.':'Nobody yet.';
-  for(const p of L){const a=document.createElement('article'),h=document.createElement('b'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');h.textContent=p.name||'No name';t.textContent=p.seen?GR[p.grade]+'-grade, level '+p.race+'. Seen '+ago(now-p.seen):'Not on the list now. '+(p.timed?'Level '+p.level+' when last checked, '+ago(now-p.timed):'Has not opened the new version');
-   s.textContent=p.banned?(p.why==='twice'?'BANNED, caught cheating twice. '+ago(now-p.banned):'BANNED by you '+ago(now-p.banned)):[p.seen&&(p.timed?'Checked':'Not checked yet, has not opened the new version'),p.n&&'caught '+p.n+(p.n>1?' times':' time'),p.open>now&&'waits '+Math.ceil((p.open-now)/36e5)+' hours for the boards',!p.seen&&p.why==='back'&&'let back by you, shows up when they next play'].filter(Boolean).join(', ');
+ try{const r=await fetch(ban?'/inbox/ban':'/inbox/players',{method:ban?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:ban?JSON.stringify(ban):undefined});if(!r.ok)throw 0;const {now,hunters:L}=await r.json();B.textContent='';N.textContent=L.length?'A ban takes someone off the player list, duels and every board at once. Their own game goes on. Whoever plays but is not on the player list is here too, with the reason.':'Nobody yet.';
+  for(const p of L){const why={hide:'Hidden by their own choice, in Menu, Players',time:'The clock of their game is ahead by '+(p.more>90?Math.round(p.more/60)+' hours':p.more+' minutes')+'. This clears by itself a few minutes after they open the game',old:'Plays an old version. Closing the game and opening it again helps',name:'Has no name others could see',room:'More than ten players share their internet connection'}[p.away],a=document.createElement('article'),h=document.createElement('b'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');h.textContent=p.name||'No name';t.textContent=p.seen?GR[p.grade]+'-grade, level '+p.race+'. Seen '+ago(now-p.seen):'Not on the list now. '+(p.timed?'Level '+p.level+' when last checked, '+ago(now-p.timed):'Has not opened the new version');
+   s.textContent=p.banned?(p.why==='twice'?'BANNED, caught cheating twice. '+ago(now-p.banned):'BANNED by you '+ago(now-p.banned)):[!p.seen&&why&&why+'. Last played '+ago(now-p.last),p.seen&&(p.timed?'Checked':'Not checked yet, has not opened the new version'),p.n&&'caught '+p.n+(p.n>1?' times':' time'),p.open>now&&'waits '+Math.ceil((p.open-now)/36e5)+' hours for the boards',!p.seen&&p.why==='back'&&'let back by you, shows up when they next play'].filter(Boolean).join(', ');
    b.textContent=p.banned?'Lift the ban':'Ban';b.style.marginTop='8px';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=p.banned?'Tap again to let them back':'Tap again to ban '+(p.name||'them');return}b.disabled=true;hunters({id:p.id,on:!p.banned})};a.append(h,t,s,document.createElement('br'),b);
    if(!p.banned&&p.open>now){const c=document.createElement('button');c.textContent='Let them in now';c.style.cssText='margin:8px 0 0 8px';c.onclick=()=>{c.disabled=true;hunters({id:p.id,on:false})};a.append(c)}B.append(a)}}
  catch(e){N.textContent='That did not work. Try again.'}}
@@ -180,7 +182,7 @@ async function people(request, db, path) {
   }
   const { results } = await db.prepare('SELECT p.pid AS id, p.name, p.grade, p.race, p.seen, t.at AS timed, t.open, w.n, w.banned, w.why FROM players p LEFT JOIN pace t ON t.pid = p.pid LEFT JOIN watch w ON w.pid = p.pid ORDER BY p.race DESC LIMIT 200').all();
   // those who are not on the list: banned, caught, waiting, or let back and not seen since. Their level is worked out from when they were last timed
-  const gone = (await db.prepare('SELECT w.pid AS id, w.name, w.n, w.banned, w.why, t.at AS timed, t.open, t.u FROM watch w LEFT JOIN pace t ON t.pid = w.pid WHERE w.pid NOT IN (SELECT pid FROM players) ORDER BY w.at DESC LIMIT 100').all()).results.map(({ u, ...h }) => ({ ...h, level: u === null ? null : levelAt(u) }));
+  const gone = (await db.prepare('SELECT w.pid AS id, w.name, w.n, w.banned, w.why, t.at AS timed, t.open, t.u, a.why AS away, a.more, a.seen AS last FROM watch w LEFT JOIN pace t ON t.pid = w.pid LEFT JOIN absent a ON a.pid = w.pid WHERE w.pid NOT IN (SELECT pid FROM players) ORDER BY w.at DESC LIMIT 100').all()).results.concat((await db.prepare('SELECT a.pid AS id, a.name, t.at AS timed, t.open, t.u, a.why AS away, a.more, a.seen AS last FROM absent a LEFT JOIN pace t ON t.pid = a.pid WHERE a.pid NOT IN (SELECT pid FROM players) AND a.pid NOT IN (SELECT pid FROM watch) ORDER BY a.seen DESC LIMIT 100').all()).results).map(({ u, ...h }) => ({ ...h, level: u === null ? null : levelAt(u) }));
   return reply({ now: Date.now(), hunters: [...gone, ...results] });
 }
 
@@ -310,7 +312,13 @@ function measure(row, x, now) {
 async function timed(request, db, me, x, was, now) {
   const row = await db.prepare('SELECT * FROM pace WHERE pid = ?').bind(me).first(), keep = r => db.prepare('INSERT INTO pace (pid, v, u, a, cu, ca, at, open) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET v = excluded.v, u = excluded.u, a = excluded.a, cu = excluded.cu, ca = excluded.ca, at = excluded.at').bind(me, r.v, r.u, r.a, r.cu, r.ca, r.at, r.open).run();
   if (row) {
-    const r = measure(row, x, now);
+    let r = measure(row, x, now);
+    // A game goes back by itself when its hunt ran ahead of time. One that still has not after a minute has nothing to go back to, because it was moved to another browser
+    // or phone with a code. As long as its level fits the time that passed, it is timed from here on, or that hunter would be left out for good. Twice a day at most
+    if (r.why === 'time' && r.cu >= 0) {
+      const a = await db.prepare("SELECT at FROM absent WHERE pid = ? AND why = 'time'").bind(me).first();
+      if (a && now - a.at > 45e3 && await count(db, me, 'clock', 2)) { r = { ...r, ca: EARLY / 2, why: '' }; await keep(r); return r; }
+    }
     // written every ten minutes at most, because the free database allows only so many writes a day
     if (!r.why && (now - row.at > 6e5 || r.v !== row.v)) await keep(r);
     return r;
@@ -350,12 +358,12 @@ async function players(request, db, data) {
   // a clock that ran ahead is no cheating: they keep the place they had and nothing new counts until the hunt is back in real time
   if (bad && (banned || pace?.why !== 'time') || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
   if (bad && (banned || pace?.why !== 'time')) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
+  let room = true;
   // a page from before update 36 cannot be timed, so it gets its answer but changes nothing in the list
   if (data.hide !== true && name && sum && !hidden) {
     // a scrambled network address, only to stop one person filling the list
     const who = await sha('players' + (request.headers.get('CF-Connecting-IP') || ''));
     const known = await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first();
-    let room = true;
     if (!known) {
       const same = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE who = ?').bind(who).first();
       const all = await db.prepare('SELECT COUNT(*) AS n FROM players').first();
@@ -367,6 +375,14 @@ async function players(request, db, data) {
     // written at most every five minutes, because the free database allows only so many writes a day
     const hero = room && cleanHero(data.hero, name);
     if (hero) await db.prepare('INSERT INTO heroes (pid, data, at) VALUES (?, ?, ?) ON CONFLICT(pid) DO UPDATE SET data = excluded.data, at = excluded.at WHERE heroes.at < excluded.at - 300000').bind(me, JSON.stringify(hero), now).run();
+  }
+  // why somebody who plays is not on the list, for the maker's own page
+  const away = data.hide === true ? 'hide' : !sum ? 'old' : bad ? pace?.why === 'time' && !banned ? 'time' : '' : pace?.open > now ? '' : !name ? 'name' : room ? '' : 'room';
+  const was = await db.prepare('SELECT why, seen FROM absent WHERE pid = ?').bind(me).first();
+  if (!away) { if (was) await db.prepare('DELETE FROM absent WHERE pid = ?').bind(me).run(); }
+  else if (was ? was.why !== away || now - was.seen > 6e5 : await count(db, await sha('absent' + (request.headers.get('CF-Connecting-IP') || '')), 'absent', 30)) {
+    await db.prepare('INSERT INTO absent (pid, name, why, more, at, seen) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET name = excluded.name, more = excluded.more, seen = excluded.seen, at = CASE WHEN why = excluded.why THEN at ELSE excluded.at END, why = excluded.why').bind(me, name, away, away === 'time' ? Math.ceil(-pace.ca / 60) : 0, now, now).run();
+    await db.prepare('DELETE FROM absent WHERE seen < ?').bind(now - KEEP_DAYS * 864e5).run();
   }
   const timing = pace ? { now, ...(pace.why ? { odd: pace.why } : { good: true }), ...(pace.open > now ? { wait: Math.ceil((pace.open - now) / 36e5) } : {}) } : {}, newer = data.v >= 37 ? { new: await latest(db) } : {};
   if (banned) return reply({ players: [], banned: true, ...timing, ...newer });
