@@ -40,7 +40,7 @@ An idle RPG browser game with its own world and names. These notes let a new ses
 
     npm install playwright && npx playwright install chromium
     node tests/screens.cjs       # opens every tab in several states. Expect "broken: 0"
-    node tests/playthrough.cjs   # plays from the start to a rebirth in four parts at once. Expect "errors []"
+    node tests/playthrough.cjs   # plays from the start to a rebirth in five parts at once. Expect "errors []"
     node tests/together.cjs      # two players meeting through the real Worker, limits and cheating. Expect "errors []"
 
 - They need Node 22 or later. `playthrough.cjs` and `together.cjs` run the real Worker against a temporary database, so nothing live is touched.
@@ -84,7 +84,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - The lines between `// <arena>` and `// </arena>` (duel rules `spar`, house duelists `SHADES`, points, weekly goals) stand in both `index.html` and `worker/index.mjs`. **Change both together.** `together.cjs` checks that they match.
 - `cleanHero` in the Worker and `tidyHero` in the game drop anything unknown, so another player's data can never break or cheat a game. A new skill effect, mark, ultimate or gear slot may need adding to the lists in `cleanHero`.
 - `myHero()` is the copy of you others see. Its `w` is your power against the usual at your level, which is why grades matter little in a duel.
-- A duel is three rounds (`ROUNDS`). Each side picks a stance before each, the one that beats the other lands a free blow, and `spar` works the whole fight out again from the start with the stances so far, which always gives the same blows up to there. `nextStance` is what the other hunter picks: about two times in three it is `lean`, which the player is told. The Worker keeps a duel under way in `bouts` (`act: 'duel'` with `rounds`, then `act: 'round'`) and pays once at the end. Pages without `rounds` still get the whole duel in one answer.
+- A duel is five rounds (`ROUNDS`). `plan` settles before the start what the other hunter will do in each, and how hard (1 to 3). The game always shows this round's move and the next one, and both are always true. Strike beats Trick, Trick beats Guard, Guard beats Strike (`STANCE`). `clash` says who wins: the winner lands a free blow (`FORCE`), and the same move twice running never wins, for either side. `behind` is the skill that makes a free blow harder. `spar` works the whole fight out again from the start with the moves so far, which always gives the same blows up to there. The Worker keeps a duel under way in `bouts` (`act: 'duel'`, then `act: 'round'`) and pays once at the end. Pages with another number of rounds are told to reopen the game.
 - `duelScene` plays each round from the log. Each side has an animation engine of its own, made by `fighter()` from `FX`. `actFx` and `shotFx` draw what a hunter leaves in the air, for the hunt and for duels.
 - `wkCount` counts towards the weekly goal, `WKGIFT` holds its gifts, `ldPrize` the ladder's. The target follows the number of recent players and how last week went.
 - `MEET` is the encounter with another player: `S.ally` hunts beside you, `S.race` is a race.
@@ -134,7 +134,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## Edited saves (update 35)
 
-- `tooMuch(x)` in the shared block says which numbers in a save no hunt could give, one letter each. `sumUp()` makes the short sum it looks at. **When a reward grows or a new way to earn something is added, check that honest saves still stay well below these limits.** The tightest are stat points (2.6 times above the luckiest simulated player) and stored double experience (3.8 times).
+- `tooMuch(x)` in the shared block says which numbers in a save no hunt could give, one letter each. `sumUp()` makes the short sum it looks at. **When a reward grows or a new way to earn something is added, check that honest saves still stay well below these limits.** Measured again for update 38: the fullest honest save stays at 55% of the limit for stat points and 30% for stored double experience, and far below the others. (Before that, honest hunters in A and S came within a tenth of the limit for stat points.)
 - `fairPlay()` runs when the page opens, when a save is loaded, every minute and before each check-in. `putRight()` sets back only what is too high, and the level to the start of the grade when experience was affected. `S.fix` records it, `weighed()` is the scene that explains it once.
 - The save as it was is kept in `localStorage` under `KEY+'_before'`, so a wrong catch can be undone by hand.
 - It runs before the page has finished loading, so anything it uses must be a function or stand above the `fairPlay();catchUp()` line. A fault in it is swallowed, so test it through `putRight()`.
@@ -160,19 +160,38 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - The owner's private inbox page has "Players and bans": every hunter with level, when they were seen, whether they have been checked, and a button to ban or let back (`/inbox/players`, `/inbox/ban`, opened by the same key as the inbox). Hunters who are not on the list (banned, caught, waiting) show the level they were last timed at. Whoever the owner lets back is on the lists again at their next check-in, without the two days' wait. Never put a player's id or name in this repository to ban them.
 - **New versions**: the service tells open pages the newest update number (`new`), and `renewNow` reloads the page when nothing is going on, at most every ten minutes and three times for one version. Pages from before update 37 do not do this.
 
+## Treasure, journeys and the hill (update 38)
+
+- **Chests** (search for `treasure chests`): `S.chest` holds the unopened ones by rarity, `PICKONE` is the one that lets the player choose a unique. They come with levels (`nextChest`, `chestLv`, `S.chLv` is the last level paid), from area bosses and guardians, from encounters, journeys and the world boss, and while hunting (`S.chT` counts down, `CHWAIT` minutes apart by grade). `chestLoot(q)` gives everything at once, so closing the scene early loses nothing.
+- `showOn(paint, end)` is the full-screen stage for such moments: `panel`, `go` for a button, `boom`, `ring`, `text`, `floor`, `finish`. Nothing else opens while `stageOff` is set. Chests and gods use it.
+- Rewards in words become pictures through `gotPics` and `GOTP`. **A new kind of reward text needs a line in `GOTP`**, or the box falls back to words. `FX.find` shows a good drop in the fight picture.
+- **Gods**: `godCall` opens `godScene` by itself when an encounter with a god is waiting. `GODSAY` has how each one comes, what it says and the favour it brings.
+- **Salvage**: `many` is the set of pieces chosen, `uniCopies` the spare copies of uniques that are not the best, `S.ucopy` the switch that salvages weaker copies as they come in.
+- **Lists that fold out** use `foldOut(key)`, which remembers in `STAYS` whether they are open. A plain `<details>` in something that redraws closes by itself.
+- **World boss**: every three days from 4 January 2027 (`bossOf`, `bossEnd`, `BOSS3` in the shared block). The number simply goes on from the weekly ones. The service keeps the last five, `wbOwed` lists the prizes not yet claimed.
+- **Journeys** (`TRIPS`, `S.trips`, `S.roads`): from camp level 5. Someone from the camp is away for 1, 4 or 8 hours and does no work meanwhile. The right person for a road also finds a chest. `tripGain` is what they bring.
+- **The hill** (`HILL`, `S.hill`, `hl(key)` is how far a place is built): after camp level 10. Six places in three steps each, about two weeks for all of it for someone who looks in every few hours. Their effects are read with `hl` where they matter: `dur`, `salvageValue`, `godChance`, `chRoll`, `trainPet`, `tripMax`. Drawn by `CAMPART.hill` and `CAMPART.spot`. Inside `CAMPART` and `ART2` the letter `S` is a drawing tool and not the save, so read the save through a function from outside.
+
+## Who is missing from the list, and why (update 38)
+
+- A phone that slept while the game asked for the time used to make the game's clock run ahead. Answers that took longer than 15 seconds are ignored now, and a check-in corrects a clock that is ahead.
+- A hunt that ran ahead (`why` is `time`) costs nobody their place. If a game has nothing to go back to, because the save was moved to another browser with a code, `timed()` counts from there on, at most twice a day and only when the level fits. Without that such a hunter was left out for good.
+- The table `absent` notes why somebody who checks in is not on the list. The owner's private page shows it under "Players and bans".
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
 - `KILLX` is the experience a beast is worth at each grade, so a higher number means faster levels. It is the main dial for pace.
 - `TPCAP` is the tutorial points each island area pays in full. After that they come at a tenth.
 - `QMAX` is the best gear rarity each grade can drop.
-- These were set by simulated players who hunt without stopping and use every bounty. In hours of non-stop play the island takes them about 22, and D, C, B, A and S about 30, 50, 75, 70 and 75, a little quicker than update 33 in D and close to it after that. The same player can be twice as lucky or unlucky in one grade, mostly through the skills offered, so compare at least four players at a time.
-- Players who look in for ten minutes every four hours take about 2.5 days for the island, 4 days for D, 4 for C and 6 for B. Someone who looks in once a day takes about twice as long. Test changes on these as well, not only on non-stop players.
+- These were set by simulated players who hunt without stopping and use every bounty. In hours of non-stop play the island takes them about 20, and D, C, B and A about 30, 45, 75 and 65. Update 38 made the island about a fifth quicker with its chests, and `KILLX` was lowered from D upwards (7% in D, 25% from A on) so that chests, journeys and the hill do not speed up the later grades. The same player can be twice as lucky or unlucky in one grade, mostly through the skills offered, so compare at least four players at a time.
+- Players who look in for ten minutes every four hours take about 2 days for the island, 4 for D and 4 for C. Someone who looks in once a day takes about twice as long. Test changes on these as well, not only on non-stop players.
 - Double experience is common enough that an active player nearly always has it, and the figures above count on that. In the gold shop the Scroll of insight and the dungeon keys go up in price with each one bought that day (`daily`, `dayAdd`), because a flat price let gold buy endless dungeons.
 - Before balancing from a player's save, run `tooMuch(sumUp())` on it. If it names anything, the save was edited. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
 
-## State on 1 January 2027
+## State on 2 January 2027
 
+- Update 38 ("Treasure") is ready and waits for the owner's go ahead: chests, gods in person, duels in five rounds, a world boss every three days, easier salvage, journeys and the hill. The fixes for the clock and for hunters missing from the list went live on 1 January without a news entry.
 - Update 37 ("Online time") went live on 1 January 2027: the hunt runs on the service's clock, bans, and pages that reload themselves.
 - Update 36 ("Real time") went live on 1 January 2027: the service times every hunt with its own clock.
 - Update 35 ("Zeddly") went live on 31 December 2026: edited saves are spotted, put right and kept off the boards, and save codes are sealed.
@@ -183,5 +202,6 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - Profession and recipe numbers are first guesses and have not been tuned from real play.
 - The automated checks use a simulated browser. Nothing has been tested on a real iPhone except by the owner. Sound in particular was only measured, never heard.
 - Everything from D-grade up was balanced with simulated players only. Nobody has been reborn in real play yet, as far as known.
-- Duels were balanced by simulating them: even hunters win half, someone who always follows the clue wins about three in four, two grades up wins about two in three, and all three rounds right wins nearly always. The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
+- Duels were measured with 3,000 fights each: against a hunter of the same level a player who picks at random wins about six in ten, one who answers the move shown wins about eight in ten, and one who also thinks of the next move nearly always. The three styles are within a few points of each other. Two grades down at random wins one in five, and thinking ahead turns that into four in five.
+- The size of the weekly goal is a first guess and corrects itself from week to week, by up to two and a half times.
 - Ideas put off so far: guilds and live boss fights with several players. Trading and open chat are best avoided.

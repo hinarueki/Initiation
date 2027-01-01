@@ -505,8 +505,8 @@ const tooMuch = x => {
   if (n('h') > 500 + 40 * n('d')) out.push('h');
   if (n('g') > (2e6 + 20 * k) * worth) out.push('g');
   if (n('r') > 1e7) out.push('r');
-  if (n('l') < 600 && n('s') > 2000 + 5 * [112, 506, 1700, 7800, 15500, 28000, 46000, 75000, 110000][f]) out.push('s');
-  if (n('e') > 3e6 + 10 * k) out.push('e');
+  if (n('l') < 600 && n('s') > 2000 + 5 * [112, 506, 1700, 7800, 15500, 28000, 80000, 190000, 260000][f]) out.push('s');
+  if (n('e') > 3e6 + 16 * k) out.push('e');
   if (n('k') > 1e8) out.push('k');
   if (n('l') >= 200 && k < n('l') * n('l') / 20) out.push('l');
   return out.join('');
