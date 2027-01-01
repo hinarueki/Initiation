@@ -173,7 +173,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## State on 1 January 2027
 
-- Update 37 ("Online time") is built and waits for the owner's go ahead: the hunt runs on the service's clock, bans, and pages that reload themselves.
+- Update 37 ("Online time") went live on 1 January 2027: the hunt runs on the service's clock, bans, and pages that reload themselves.
 - Update 36 ("Real time") went live on 1 January 2027: the service times every hunt with its own clock.
 - Update 35 ("Zeddly") went live on 31 December 2026: edited saves are spotted, put right and kept off the boards, and save codes are sealed.
 - Update 34 went live the same day: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels, boons, and the pace checked again.
