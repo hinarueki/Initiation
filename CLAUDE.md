@@ -189,9 +189,9 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - Double experience is common enough that an active player nearly always has it, and the figures above count on that. In the gold shop the Scroll of insight and the dungeon keys go up in price with each one bought that day (`daily`, `dayAdd`), because a flat price let gold buy endless dungeons.
 - Before balancing from a player's save, run `tooMuch(sumUp())` on it. If it names anything, the save was edited. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
 
-## State on 2 January 2027
+## State on 1 January 2027
 
-- Update 38 ("Treasure") is ready and waits for the owner's go ahead: chests, gods in person, duels in five rounds, a world boss every three days, easier salvage, journeys and the hill. The fixes for the clock and for hunters missing from the list went live on 1 January without a news entry.
+- Update 38 ("Treasure") went live on 1 January 2027: chests, gods in person, duels in five rounds, a world boss every three days, easier salvage, journeys and the hill. The fixes for the clock and for hunters missing from the list went live on 1 January without a news entry.
 - Update 37 ("Online time") went live on 1 January 2027: the hunt runs on the service's clock, bans, and pages that reload themselves.
 - Update 36 ("Real time") went live on 1 January 2027: the service times every hunt with its own clock.
 - Update 35 ("Zeddly") went live on 31 December 2026: edited saves are spotted, put right and kept off the boards, and save codes are sealed.
