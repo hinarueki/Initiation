@@ -37,7 +37,7 @@ const service=async()=>{
  await step('nobody grows faster than time goes by',async()=>{const at=(n,h)=>sql.prepare('UPDATE pace SET at=at-?*3600000 WHERE pid=?').run(h,require('crypto').createHash('sha256').update(pid(n)).digest('base64url').slice(0,22)),as=(n,x,more)=>join(n,4,{sum:{...SUM,...x},...more}),on=r=>r.players.some(p=>p.you),day=86400;
   let r=await as(5,{});assert(r.good&&!r.odd&&on(r)&&!r.wait);assert.equal((await act(5,'climb',{floor:12,hero:hero(4),sum:{...SUM,l:200}})).s,200);assert(sql.prepare("SELECT COUNT(*) AS n FROM tower WHERE name='P5'").get().n);
   // the clock of the phone set a day forward: off every list, and back on once the hunt is at the real time
-  r=await as(5,{a:1000+day});assert.equal(r.odd,'time');assert(!on(r)&&!r.good);assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM tower WHERE name='P5'").get().n,0);assert.equal((await act(5,'climb',{floor:12,hero:hero(4),sum:{...SUM,a:1000+day}})).s,403);r=await as(5,{a:1100});assert(r.good&&on(r));
+  r=await as(5,{a:1000+day});assert.equal(r.odd,'time');assert(on(r)&&!r.good,'a clock that ran ahead costs nobody their place');assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM tower WHERE name='P5'").get().n,1);assert.equal((await act(5,'climb',{floor:12,hero:hero(4),sum:{...SUM,a:1000+day}})).s,403);r=await as(5,{a:1100});assert(r.good&&on(r));
   // the same day really gone by, with a day's worth of levels
   at(5,24);r=await as(5,{a:1000+day,c:120});assert(r.good&&on(r));
   // levels from nowhere, then the same levels after the time they take

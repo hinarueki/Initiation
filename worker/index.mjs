@@ -88,7 +88,7 @@ async function load(){$('note').textContent='Loading…';$('list').textContent='
  catch(e){$('note').textContent='Could not load. Try Refresh.'}}
 const GR='GFEDCBAS'.split('').concat('God'),ago=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
 async function hunters(ban){const N=$('whonote'),B=$('people');N.textContent='Loading…';
- try{const r=await fetch(ban?'/inbox/ban':'/inbox/players',{method:ban?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:ban?JSON.stringify(ban):undefined});if(!r.ok)throw 0;const {now,hunters:L}=await r.json();B.textContent='';N.textContent=L.length?'A ban takes someone off the player list, duels and every board at once. Their own game goes on.':'Nobody yet.';
+ try{const r=await fetch(ban?'/inbox/ban':'/inbox/players',{method:ban?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:ban?JSON.stringify(ban):undefined});if(!r.ok)throw 0;const {now,hunters:L}=await r.json();B.textContent='';N.textContent=L.length?'A ban takes someone off the player list, duels and every board at once. Their own game goes on. Somebody who is not on this page at all has chosen to be hidden (Menu, Players), or has not opened the game for 60 days.':'Nobody yet.';
   for(const p of L){const a=document.createElement('article'),h=document.createElement('b'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');h.textContent=p.name||'No name';t.textContent=p.seen?GR[p.grade]+'-grade, level '+p.race+'. Seen '+ago(now-p.seen):'Not on the list now. '+(p.timed?'Level '+p.level+' when last checked, '+ago(now-p.timed):'Has not opened the new version');
    s.textContent=p.banned?(p.why==='twice'?'BANNED, caught cheating twice. '+ago(now-p.banned):'BANNED by you '+ago(now-p.banned)):[p.seen&&(p.timed?'Checked':'Not checked yet, has not opened the new version'),p.n&&'caught '+p.n+(p.n>1?' times':' time'),p.open>now&&'waits '+Math.ceil((p.open-now)/36e5)+' hours for the boards',!p.seen&&p.why==='back'&&'let back by you, shows up when they next play'].filter(Boolean).join(', ');
    b.textContent=p.banned?'Lift the ban':'Ban';b.style.marginTop='8px';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=p.banned?'Tap again to let them back':'Tap again to ban '+(p.name||'them');return}b.disabled=true;hunters({id:p.id,on:!p.banned})};a.append(h,t,s,document.createElement('br'),b);
@@ -346,8 +346,9 @@ async function players(request, db, data) {
   // a save that was put right, one that does not add up, or one that grew faster than time allows takes its places on the boards with it
   const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, cheated = data.fix === true || !!tooMuch(data.sum) || pace?.why === 'grow';
   const mark = await judge(db, me, name, cheated, !!pace && !pace.why, !!data.was && data.fix !== true, pace?.open > now && !!name, now), banned = !!mark?.banned, bad = banned || !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
-  if (bad || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
-  if (bad) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
+  // a clock that ran ahead is no cheating: they keep the place they had and nothing new counts until the hunt is back in real time
+  if (bad && (banned || pace?.why !== 'time') || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
+  if (bad && (banned || pace?.why !== 'time')) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
   // a page from before update 36 cannot be timed, so it gets its answer but changes nothing in the list
   if (data.hide !== true && name && sum && !hidden) {
     // a scrambled network address, only to stop one person filling the list

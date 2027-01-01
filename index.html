@@ -189,10 +189,10 @@ function setClock(t){if(!(t>1.7e12))return;const first=CLK===null;CLK=t;CLKP=per
  // what was played without a connection has been paid. What is left is the time away, up to a full day for every time the game was opened since
  if(first){if(!S.t||S.t>t)S.t=t;S.t=t-Math.min(Math.max(0,t-S.t-S.off*1000),awayMost()*1000*(1+(clkMore=Math.max(0,S.offn-1))));S.off=0}
  if(S.t>t+5000)S.t=t}
-async function askTime(){if(clkBusy||performance.now()-clkAsk<(CLK===null?8000:3000))return;clkBusy=true;clkAsk=performance.now();const t0=performance.now(),half=()=>(performance.now()-t0)/2;
- try{const r=await fetch(SERVICE+'/time',{cache:'no-store',credentials:'omit'});if(!r.ok)throw 0;const d=await r.json();setClock(d.now+half());renew(d.new)}
+async function askTime(){if(clkBusy||performance.now()-clkAsk<(CLK===null?8000:3000))return;clkBusy=true;clkAsk=performance.now();const t0=performance.now(),d0=Date.now(),took=()=>Math.max(performance.now()-t0,Date.now()-d0),half=()=>(performance.now()-t0)/2;
+ try{const r=await fetch(SERVICE+'/time',{cache:'no-store',credentials:'omit'});if(!r.ok)throw 0;const d=await r.json();if(took()>15000)throw 1;setClock(d.now+half());renew(d.new)}
  // the place the game itself comes from knows the time as well, to the second
- catch(e){try{const r=await fetch('sw.js?c='+Math.random(),{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('date')||'');if(r.ok&&t)setClock(t+half())}catch(x){}}
+ catch(e){if(e===1){clkBusy=false;clkAsk=-1e9;return askTime()}try{const r=await fetch('sw.js?c='+Math.random(),{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('date')||'');if(r.ok&&t&&took()<30000)setClock(t+half())}catch(x){}}
  clkBusy=false;if(CLK!==null)catchUp();else if(!clkSeen.told&&S.name&&Date.now()-S.t>6e5){clkSeen.told=1;say('No connection. Your time away is added when you are back online')}}
 let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{});if(stored&&stored.name&&stored.ob===undefined)S.vet=true}catch(e){}
 const gi=r=>TH.filter(t=>r>=t).length-1;
@@ -4865,8 +4865,8 @@ if(!isLive()){const box=document.createElement('details'),sum=document.createEle
  for(const[label,go]of[['Show \u201cwhile you were away\u201d',()=>{S.t-=3*36e5;catchUp()}],['Rebirth: go to the door',()=>{if(S.grade<8)jumpG(8,1);S.tips=[];newLife()}],['Give 20 soul points',()=>{S.sp+=20;S.souls=S.souls||120;S.lives=S.lives||1;S.tab='hero';S.un.hero=1}]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{el('menudlg').close();go();save();draw(true)};box.append(b)}
  el('reset').after(box)}
 // ---------- who is playing: a quiet check-in while the game is open, listed under Menu ----------
-async function checkIn(){if(rosterBusy||!S.name||!S.style)return;rosterBusy=true;rosterAt=Date.now();wkRoll();fairPlay();const fx=S.fix&&!S.fix.sent,was=sinceFix();let back=false;
- try{const r=await api('/players',{pid:myId(),v:37,sum:sumUp(),...(was?{was}:{}),...(fx?{fix:true}:{}),hide:!!S.hide,name:S.name,grade:S.grade,race:race(),tier:['Low','Mid','High','High'][gstep()],title:wearing(),style:S.style,path:S.path,prof:S.prof,spec:S.spec,hero:S.hide?null:myHero(),tally:{week:S.wk.w,n:S.wk.n},got:ack});if(fx){S.fix.sent=1;ladder=twr=null;twAt=0}if(r.now&&isLive()&&(CLK===null||r.now-clock()>3000))setClock(r.now);renew(r.new);banned(!!r.banned);roster=r.players;goal=r.goal||null;gotMail(r.mail||[]);if(r.odd){back=setBack(r.odd,r.now);ladder=twr=null;twAt=0}else if(r.good)markGood(r.now)}catch(e){}
+async function checkIn(){if(rosterBusy||!S.name||!S.style)return;rosterBusy=true;rosterAt=Date.now();wkRoll();fairPlay();const fx=S.fix&&!S.fix.sent,was=sinceFix(),c0=performance.now(),d0=Date.now();let back=false;
+ try{const r=await api('/players',{pid:myId(),v:37,sum:sumUp(),...(was?{was}:{}),...(fx?{fix:true}:{}),hide:!!S.hide,name:S.name,grade:S.grade,race:race(),tier:['Low','Mid','High','High'][gstep()],title:wearing(),style:S.style,path:S.path,prof:S.prof,spec:S.spec,hero:S.hide?null:myHero(),tally:{week:S.wk.w,n:S.wk.n},got:ack});if(fx){S.fix.sent=1;ladder=twr=null;twAt=0}if(r.now&&isLive()&&(CLK===null||r.now-clock()>3000||clock()-r.now>9000&&Math.max(performance.now()-c0,Date.now()-d0)<8000))setClock(r.now);renew(r.new);banned(!!r.banned);roster=r.players;goal=r.goal||null;gotMail(r.mail||[]);if(r.odd){back=setBack(r.odd,r.now);ladder=twr=null;twAt=0}else if(r.good)markGood(r.now)}catch(e){}
  rosterBusy=false;if(back){draw();return}if(el('playersdlg').open)drawPlayers();if(S.un.meet&&!S.hide&&!ladder&&goal)await getLadder();if(!twr)await getTower();await sendClimb();findMate();draw()}
 el('playersbtn').onclick=openPlayers;el('wear').onclick=openTitles;
 el('hidebtn').onclick=()=>{S.hide=!S.hide;save();if(roster&&S.hide)roster=roster.filter(p=>!p.you);drawPlayers();rosterBusy=false;checkIn()};
