@@ -152,6 +152,14 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - A save that update 35 had put right is timed from that day (`sinceFix`), once, and more strictly than others. What the list last said about that hunter counts too. A hunter who never stops slays up to 2.3 beasts a second at C and B, and the limit is 2.5.
 - Checks run at the live address with the real Worker. At any other address `pretend()` answers and nothing is timed.
 
+## Online time and bans (update 37)
+
+- **The time**: on the live site `clock()` is the service's time (`/time`, or the date the game's own address gives if the service is down), moved on by `performance.now()`. The phone's clock is only used to notice that it slept, which makes the game ask again. Use `clock()` for anything that gives the player something, and `Date.now()` only for screen matters. Away from the live site `clock()` is the phone's clock.
+- `S.t` is how far the hunt has been played. Until the time is known (`CLK` is null) the hunt runs while the page is open, `S.off` counts those seconds and the time away waits. `setClock` pays the rest. `S.offn` counts openings without a connection, so several absences in a row are each worth up to a full day.
+- **Bans**: `judge()` in the Worker keeps who was caught in `watch`. Caught once: off the boards until the hunt fits again. Caught twice: banned until the owner lifts it. A clock that ran ahead never counts. A banned hunter's rows leave `players`, `heroes`, `ladder`, `tower` and `raid`, and the game says so once (`banned`). Their own hunt goes on.
+- The owner's private inbox page has "Players and bans": every hunter with level, when they were seen, whether they have been checked, and a button to ban or let back (`/inbox/players`, `/inbox/ban`, opened by the same key as the inbox). Never put a player's id or name in this repository to ban them.
+- **New versions**: the service tells open pages the newest update number (`new`), and `renewNow` reloads the page when nothing is going on, at most every ten minutes and three times for one version. Pages from before update 37 do not do this.
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
@@ -165,6 +173,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 
 ## State on 1 January 2027
 
+- Update 37 ("Online time") is built and waits for the owner's go ahead: the hunt runs on the service's clock, bans, and pages that reload themselves.
 - Update 36 ("Real time") went live on 1 January 2027: the service times every hunt with its own clock.
 - Update 35 ("Zeddly") went live on 31 December 2026: edited saves are spotted, put right and kept off the boards, and save codes are sealed.
 - Update 34 went live the same day: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels, boons, and the pace checked again.

@@ -179,7 +179,21 @@ const boost=(k,more=0)=>{const x=S[k]+more;return x<=25?x:25+50*(1-Math.exp((25-
 const dur=sec=>Math.round(sec*(1+.1*boost('bt'))*(1+perk('forage'))*(1+uni('brew')));
 const GODS=[['The Ashen Stag','bd',8],['The Silent Archivist','bx',8],['The Laughing Coin','bl',6],['The Storm Mother','bs',6],['The Hollow Gardener','bm',8]];
 const INFO={Agility:'Gives a chance to strike twice.',Wisdom:'Increases the experience you earn from kills.',Willpower:'Makes Power strike and openings hit harder, and skills recharge faster.',Damage:'Raises your power, so beasts and guardians fall faster.',Perception:'Your luck. Helps you find rarer beasts, which give more XP and better materials.'};
-const fresh=()=>({age:0,fix:null,sv:0,dry:0,dry4:0,fine:0,want:null,wantT:600,wanted:0,pack:[],twf:0,tree:{},sp:0,twist:'',recall:[],keeps:0,keepsakes:[],kw:'',fest:{id:'',k:'',n:0,got:0,s:0},climb:null,twl:0,twb:0,tww:0,tws:{w:0,k:0,n:0,sent:1},snd:0,wear:'',mon:0,autoP:'',autoM:false,wk:{w:0,n:0,c:0},wkp:{w:0,n:0,c:0},inbox:[],mgot:[],ldw:0,sn:'bold',dw:0,rw:0,champ:0,ally:null,race:null,ob:1,mk:{},ult:null,uc:0,ults:0,odd:0,sm:0,rh:0,ward:0,dgold:0,ek:0,plain:false,mkh:{},boldw:0,tal:{},gods:null,inv:{},wq:null,wc:{},wrathT:0,scenes:[],town:'',folk:{},wren:0,won:0,treatT:0,collarT:0,baitT:0,runeT:0,focusT:0,polishT:0,hornT:0,hide:false,open:{},hview:'stats',camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
+const fresh=()=>({off:0,offn:0,ban:0,age:0,fix:null,sv:0,dry:0,dry4:0,fine:0,want:null,wantT:600,wanted:0,pack:[],twf:0,tree:{},sp:0,twist:'',recall:[],keeps:0,keepsakes:[],kw:'',fest:{id:'',k:'',n:0,got:0,s:0},climb:null,twl:0,twb:0,tww:0,tws:{w:0,k:0,n:0,sent:1},snd:0,wear:'',mon:0,autoP:'',autoM:false,wk:{w:0,n:0,c:0},wkp:{w:0,n:0,c:0},inbox:[],mgot:[],ldw:0,sn:'bold',dw:0,rw:0,champ:0,ally:null,race:null,ob:1,mk:{},ult:null,uc:0,ults:0,odd:0,sm:0,rh:0,ward:0,dgold:0,ek:0,plain:false,mkh:{},boldw:0,tal:{},gods:null,inv:{},wq:null,wc:{},wrathT:0,scenes:[],town:'',folk:{},wren:0,won:0,treatT:0,collarT:0,baitT:0,runeT:0,focusT:0,polishT:0,hornT:0,hide:false,open:{},hview:'stats',camp:0,campLv:1,profv:0,spec:null,petx:{},burn:null,told:{},toldOld:false,vet:false,un:{},tips:[],newTab:{},details:false,perks:{},bold:false,pend:[],offer:false,sure:false,tp:0,seen:{},ranks:{},gold:0,departed:false,bought:{},dry:0,drops:0,last:'',day:{d:0,got:{}},area:0,prog:[0,0],tab:'island',pid:'',wbDay:0,wbTries:0,wbClaim:0,wbSend:[],name:'',grade:0,prof:null,cx:0,px:0,st:{Damage:8,Perception:8,Agility:8,Wisdom:8,Willpower:8},free:0,weapon:0,charm:0,slay:0,seek:0,art:0,elixir:0,bag:{},evo:0,titles:[],zone:0,hunting:false,cd:{},frenzy:0,bounty:null,board:[],refresh:0,done:0,foe:null,boss:null,style:null,skills:{},load:[],skillTaken:0,skillPick:null,auto:false,dot:null,vuln:0,dmat:0,luckT:0,pouch:{},world:null,worlds:0,tries:0,mast:{},res:{},potion:null,meal:null,dbest:{},dfail:{},lurk:null,lurkT:240,raid:null,raids:0,found:{},gx:{},job:null,jt:0,delve:null,clears:{},pets:{},pet:null,goal:{},kills:0,souls:0,lives:0,curve:2,gview:'wear',equip:{},spare:[],nid:1,result:null,history:[],tab:'hunt',path:null,bd:0,bx:0,bl:0,bq:0,bm:0,bs:0,bt:0,ba:0,bg:0,earned:[],god:null,hx:null,boons:0,pick:null,enc:null,encT:30,dungeon:0,lure:0,tonic:0,breaker:false,log:[],t:Date.now()});
+// ---------- the time ----------
+// The hunt goes by the clock of the service, never by the phone's, which anyone can set. CLK is the time it gave and CLKP when, by a counter that only runs forward.
+// Until it has answered, the hunt runs on for as long as the page is open (S.off counts that), and the time away waits. S.t is how far the hunt has been played
+let CLK=null,CLKP=0,clkOld=true,clkAsk=-1e9,clkBusy=false,clkSeen=null,clkPaid=0,clkMore=0;
+const clock=()=>!isLive()?Date.now():CLK!==null?CLK+performance.now()-CLKP:S.t?S.t+S.off*1000:Date.now();
+function setClock(t){if(!(t>1.7e12))return;const first=CLK===null;CLK=t;CLKP=performance.now();clkOld=false;
+ // what was played without a connection has been paid. What is left is the time away, up to a full day for every time the game was opened since
+ if(first){if(!S.t||S.t>t)S.t=t;S.t=t-Math.min(Math.max(0,t-S.t-S.off*1000),awayMost()*1000*(1+(clkMore=Math.max(0,S.offn-1))));S.off=0}
+ if(S.t>t+5000)S.t=t}
+async function askTime(){if(clkBusy||performance.now()-clkAsk<(CLK===null?8000:3000))return;clkBusy=true;clkAsk=performance.now();const t0=performance.now(),half=()=>(performance.now()-t0)/2;
+ try{const r=await fetch(SERVICE+'/time',{cache:'no-store',credentials:'omit'});if(!r.ok)throw 0;const d=await r.json();setClock(d.now+half());renew(d.new)}
+ // the place the game itself comes from knows the time as well, to the second
+ catch(e){try{const r=await fetch('sw.js?c='+Math.random(),{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('date')||'');if(r.ok&&t)setClock(t+half())}catch(x){}}
+ clkBusy=false;if(CLK!==null)catchUp();else if(!clkSeen.told&&S.name&&Date.now()-S.t>6e5){clkSeen.told=1;say('No connection. Your time away is added when you are back online')}}
 let S=fresh(),stored=null;try{stored=JSON.parse(localStorage.getItem(KEY));S=Object.assign(S,stored||{});if(stored&&stored.name&&stored.ob===undefined)S.vet=true}catch(e){}
 const gi=r=>TH.filter(t=>r>=t).length-1;
 // long-haul progression: every grade's levels cost many times more than the one before
@@ -395,11 +409,11 @@ const FESTS={
   pages:[['','The fog comes up to the gate, and stops, as if it is waiting to be asked in.','Open the gate a little'],['wren','Do not ask it in. For two weeks the dead walk about and want to talk. They are mostly very dull.','What do they want?'],['wren','To be listened to. The beasts have whispers caught in their fur. Shake them loose, and we will hear them out, one at a time, with tea.','I will']]},
  long:{from:[12,18],to:[1,3],n:'The Long Night',c:'#4a90d8',t:'embers',title:'Keeper of the Long Night',wear:['Falling snow','Just over you. Nowhere else.'],
   pages:[['','The lamp by the gate burns low, and the morning does not come.','Find Wren'],['wren','It is only the long night. It ends. It always ends. We just have to keep one fire going until it does.','With what?'],['wren','Embers. Every beast has one, right in the middle. That is how they get through the winter too. Bring me what you can.','I will']]}};
-const XMAS_END=new Date(2027,0,7),festive=()=>Date.now()<XMAS_END; // the Christmas gift, further down
+const XMAS_END=new Date(2027,0,7),festive=()=>clock()<XMAS_END; // the Christmas gift, further down
 let festTest='',fesig='';
 const festSpan=(f,y)=>[new Date(y,f.from[0]-1,f.from[1]),new Date(f.to[0]<f.from[0]?y+1:y,f.to[0]-1,f.to[1]+1)];
 // the one going on now: its key, its year, and when it ends. Never during the Christmas gift
-function festNow(){if(festTest)return{k:festTest,id:festTest+'-test',end:Date.now()+5*864e5};if(festive())return null;const now=new Date(),y=now.getFullYear();for(const k in FESTS)for(const at of[y-1,y]){const[a,b]=festSpan(FESTS[k],at);if(now>=a&&now<b)return{k,id:k+'-'+at,end:+b}}return null}
+function festNow(){if(festTest)return{k:festTest,id:festTest+'-test',end:clock()+5*864e5};if(festive())return null;const now=new Date(clock()),y=now.getFullYear();for(const k in FESTS)for(const at of[y-1,y]){const[a,b]=festSpan(FESTS[k],at);if(now>=a&&now<b)return{k,id:k+'-'+at,end:+b}}return null}
 // worth reaching for: how much to gather, and what it brings
 const FSTEP=[100,500,1500,3500,7000,12000];
 const festGift=(k,i)=>[()=>Boon(2),()=>all2(Dbl(1200),Str(1200)),()=>R('something to wear: '+FESTS[k].wear[0],()=>{if(!S.keepsakes.includes(k))S.keepsakes.push(k);S.kw=k}),()=>R('a piece of gear, as good as your grade allows',()=>gift(QMAX[S.grade])),()=>R('the title '+FESTS[k].title,()=>award(FESTS[k].title)),()=>R('2% more damage and experience, for good',()=>{S.keeps++})][i]();
@@ -408,7 +422,7 @@ function fest(){if(Date.now()-festAt>20000||festTest&&(!festIs||festIs.k!==festT
 function festCount(n){const f=fest();if(!f)return;const a=FSTEP.findIndex(x=>x>S.fest.n);S.fest.n+=n;if(a>=0&&S.fest.n>=FSTEP[a]){say(FESTS[f.k].n+': a gift is ready');if(S.tab!=='island')S.newTab.island=1}}
 const festReady=()=>!!fest()&&S.fest.got<FSTEP.length&&S.fest.n>=FSTEP[S.fest.got];
 function festClaim(){const f=fest();if(!festReady())return;const g=festGift(f.k,S.fest.got++),out=g.go();S.result={scene:FESTS[f.k].n,label:'A gift from '+FESTS[f.k].n,got:typeof out==='string'&&g.d.startsWith('a piece')?out:g.d,rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);SND.play('claim')}
-function drawFest(){const f=fest(),B=el('fest');B.hidden=!f;if(!f||S.tab!=='island')return;const F=FESTS[f.k],n=S.fest.n,at=S.fest.got,days=Math.ceil((f.end-Date.now())/864e5),sig=JSON.stringify([f.id,Math.floor(n),at,days,S.grade]);if(sig===fesig)return;fesig=sig;B.textContent='';B.style.setProperty('--c',F.c);
+function drawFest(){const f=fest(),B=el('fest');B.hidden=!f;if(!f||S.tab!=='island')return;const F=FESTS[f.k],n=S.fest.n,at=S.fest.got,days=Math.ceil((f.end-clock())/864e5),sig=JSON.stringify([f.id,Math.floor(n),at,days,S.grade]);if(sig===fesig)return;fesig=sig;B.textContent='';B.style.setProperty('--c',F.c);
  line(B,F.n,'fname');line(B,days>1?days+' days left':'The last day','m');
  if(at>=FSTEP.length){line(B,'You have had every gift. Stay and enjoy the lights.');return}
  const from=at?FSTEP[at-1]:0,to=FSTEP[at],g=festGift(f.k,at);line(B,n>=to?big(n)+' '+F.t+'. A gift is waiting.':big(n)+' of '+big(to)+' '+F.t);const bar=line(B,'','bar'),i=document.createElement('i');i.style.width=100*Math.max(0,Math.min(1,(n-from)/(to-from)))+'%';bar.append(i);
@@ -875,7 +889,7 @@ function drawIsland(){if(S.tab!=='island')return;drawBoard();
  else{const go={gather:['Go to camp',()=>S.tab='gather'],bounty:['Go to the bounty board',()=>S.tab='bounty'],dungeon:['Go to dungeons',()=>{S.open.dungeons=true;S.tab='hunt';setTimeout(()=>el('dwrap').scrollIntoView({behavior:'smooth'}),60)}]}[to]||['Go hunting',()=>{S.tab='hunt';S.hunting=true;S.zone=S.grade;if(!S.foe)spawn()}];btn(Q,go[0],go[1],'go',!!timed())}}
 // ---------- world boss: one a week, shared by everyone, one attack a day ----------
 const WB_NAMES=['The Leviathan of Tides','The Ashfall Colossus','The Thousand-Eyed Serpent','The Stormwing Tyrant','The Hollow King','The Frost Maw','The Devouring Star'];
-const wbToday=()=>Math.floor(Date.now()/864e5),wbWeek=()=>Math.floor((wbToday()+3)/7),wbEndsAt=()=>((wbWeek()+1)*7-3)*864e5,wbName=w=>WB_NAMES[w%WB_NAMES.length];
+const wbToday=()=>Math.floor(clock()/864e5),wbWeek=()=>Math.floor((wbToday()+3)/7),wbEndsAt=()=>((wbWeek()+1)*7-3)*864e5,wbName=w=>WB_NAMES[w%WB_NAMES.length];
 const wbLeft=()=>S.wbDay===wbToday()?0:1;
 function wbStart(){if(timed()||!wbLeft())return;const day=wbToday(),week=wbWeek();S.wbDay=day;S.wb={week,day,time:60,full:1e15,hp:1e15,used:-1,c:week%40,q:5};S.foe=null;S.dot=null;S.burn=null;S.cd={};FX.foe=null;FX.ghost=null;S.hunting=true;S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),60)}
 function wbEnd(){const w=S.wb,dmg=Math.round(w.full-w.hp);S.wb=null;if(dmg>0)S.wbSend.push({week:w.week,day:w.day,damage:dmg});S.result={scene:'World boss',label:wbName(w.week),got:'You dealt '+dmg.toLocaleString()+' damage.'+(isLive()?' Check your place on the '+(S.area>=5?'Worlds':'Island')+' tab.':' Scores only count in the live game.'),rare:true};say(wbName(w.week)+': '+dmg.toLocaleString()+' damage');spawn();setTimeout(wbSync,300)}
@@ -896,7 +910,7 @@ const wbNote=B=>line(B,'4th to 10th: '+RARE[wbPrize(4).q]+' gear and '+wbMats(4)
 function wbClaim(){const p=board&&board.prev;if(!p||S.wbClaim===p.week)return;S.wbClaim=p.week;const prize=wbPrize(p.rank),best=prize.q+(prize.up&&Math.random()<.1?1:0),mats=wbMats(p.rank);addMat(mats);
  const got=[mats+' materials',shopGear(null,best)];S.result={scene:'World boss reward',label:'You placed '+p.rank+' of '+p.players,got:got.join(', '),rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);say('World boss reward claimed')}
 // time left on today's boss, and when the next one arrives in the player's own time
-function wbClock(){const t=el('wbtime');if(!t)return;const end=wbEndsAt(),sec=Math.max(0,Math.ceil((end-Date.now())/1000)),two=n=>String(n).padStart(2,'0');
+function wbClock(){const t=el('wbtime');if(!t)return;const end=wbEndsAt(),sec=Math.max(0,Math.ceil((end-clock())/1000)),two=n=>String(n).padStart(2,'0');
  const d=Math.floor(sec/86400);t.textContent='Ends in '+(d?d+'d ':'')+Math.floor(sec/3600)%24+'h '+two(Math.floor(sec/60)%60)+'m '+two(sec%60)+'s. Next boss '+new Date(end).toLocaleDateString([],{weekday:'long'})+' at '+new Date(end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'}
 function drawBoard(){if(S.tab!=='island')return;if(isLive()&&Date.now()-boardAt>30000)wbSync();
  const day=wbToday(),week=wbWeek(),left=wbLeft(),sig=JSON.stringify([day,week,left,S.grade,S.area,!!timed(),board,S.wbClaim]);if(sig===bsig){wbClock();return}bsig=sig;
@@ -3658,7 +3672,7 @@ function drawSkills(){
   if(usable(id))btn(d,on?'Take it off':lo.length<slots()?'Carry this skill':'Carry this, in place of '+SK[lo[0]][0],()=>{if(on)S.load=S.load.filter(x=>x!==id);else{const others=S.load.filter(x=>x!==id&&S.skills[x]!==undefined&&!usable(x));S.load=[...lo.slice(1-slots()),id,...others]}},on?'':'go')}
  const rest=Object.entries(S.skills).filter(x=>!lo.includes(x[0])).sort((a,b)=>b[1]-a[1]);if(rest.length){line(B,'Also learned','th');const g=line(B,'','skgrid');rest.forEach(([id])=>cell(g,id))}
 }
-function save(){S.sv=36;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.sv=37;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 el('reset').onclick=function(){if(this.dataset.sure){{const snd=S.snd;S=fresh();S.snd=snd}S.hx=0;jsig=dsig=gsig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig='';evShown='';asig='';xsig='';tsig='';rsig='';qsig='';csig='';ksig='';FX.foe=null;delete el('bounty').dataset.k;save();draw(true);this.dataset.sure='';this.textContent='Start a new life';el('menudlg').close();scrollTo(0,0)}else{this.dataset.sure=1;this.textContent='Tap again to erase your save'}};
 // ================= while you were away =================
 let awayLog=null,awayRep=null;
@@ -3678,8 +3692,14 @@ function showAway(){if(!awayRep||stageOff||document.hidden||document.querySelect
  const w=awaits();if(w.length){line(B,'Waiting for you','th');w.forEach(([,t,k])=>btn(B,t,()=>{el('awaydlg').close();S.tab=k;jumpTo(k)},'pick'))}
  el('awaydlg').showModal();const cv=el('awayart'),c=cv.getContext('2d');cv.width=680;cv.height=240;c.scale(2,2);backdrop(c,340,220,S.camp?1:Math.min(8,S.grade),3,!!S.camp);c.save();c.translate(S.camp?118:170,108);c.scale(.82,.82);drawHero(c,0,0,1,look(),{});c.restore();if(S.camp)person(c,214,108,.8,1,'wren')}
 const awayMost=()=>(has_('roll')?172800:86400)+(soul('sleep')?86400:0);
-// a clock that was set back would leave the hunt standing still until it caught up
-function catchUp(){if(S.t-Date.now()>5000)S.t=Date.now();const n=Math.min(awayMost(),Math.floor((Date.now()-S.t)/1000));if(n>0){awayNow=n>120;if(n>=600&&S.name&&S.style)awayLog=awayMark();for(let i=0;i<n;i++)tick();awayNow=false;if(awayLog){awayDone(awayLog,n);awayLog=null}S.t+=n*1000;if(Date.now()-S.t>1000)S.t=Date.now();save()}draw()}
+function catchUp(){const p=performance.now(),d=Date.now();
+ if(isLive()){
+  // the phone slept, or its clock was moved: ask for the time again
+  if(!clkSeen||Math.abs(d-clkSeen.d-(p-clkSeen.p))>5000)clkOld=true;if(!clkSeen){clkPaid=0;S.offn=Math.min(30,S.offn+(stored?1:0))}clkSeen={d,p,told:clkSeen&&clkSeen.told};if(clkOld)askTime();
+  if(CLK===null){const n=Math.floor((p-clkPaid)/1000);if(n>0){clkPaid+=n*1000;for(let i=0;i<Math.min(n,86400);i++)tick();S.off+=n;save()}draw();return}
+  S.offn=0}
+ else if(S.t-d>5000)S.t=d;
+ const n=Math.min(awayMost()*(1+clkMore),Math.floor((clock()-S.t)/1000));clkMore=0;if(n>0){awayNow=n>120;if(n>=600&&S.name&&S.style)awayLog=awayMark();for(let i=0;i<n;i++)tick();awayNow=false;if(awayLog){awayDone(awayLog,n);awayLog=null}S.t+=n*1000;if(clock()-S.t>1000)S.t=clock();save()}draw()}
 // ================= long-game systems =================
 // ---- gathering: RuneScape-style levels to 99, trained instead of hunting ----
 const JOBS={mine:{n:'Mining',perk:'damage',per:.5,nodes:['Copper','Iron','Silver','Mithril','Adamant','Runite','Starmetal']},
@@ -3851,7 +3871,7 @@ const delveLv=z=>z<8?Math.round(TH[z]+.35*(TH[z+1]-TH[z])):560;
 const DODDS=[[0,72,23,5,0,0,0,0],[0,0,78,19,2.8,.2,0,0],[0,0,0,85,12.5,2,.45,.05]];
 // keys: hold up to three, one comes back every four hours
 const keyMax=()=>has_('keyring')?5:3,KEYMS=144e5;
-function dkeys(){if(S.keys===undefined){S.keys=keyMax();S.keyT=0}while(S.keys<keyMax()&&Date.now()-S.keyT>=KEYMS){S.keys++;S.keyT+=KEYMS}return S.keys}
+function dkeys(){if(S.keys===undefined){S.keys=keyMax();S.keyT=0}if(S.keyT>clock())S.keyT=clock();while(S.keys<keyMax()&&clock()-S.keyT>=KEYMS){S.keys++;S.keyT+=KEYMS}return S.keys}
 const MODS={armoured:['Armoured','your normal attacks deal a third less. Lean on skills'],warded:['Warded','your skills deal half damage'],savage:['Savage','hits you far harder'],regen:['Regenerating','heals while you fight'],hasty:['Hasty','only 40 seconds to kill it']};
 const dcost=(z,f=0)=>cost(60*(z+1)*(z+1)*DCOST[f]);
 // how many beasts of your level a clear is worth: less in a dungeon you have outgrown
@@ -3864,7 +3884,7 @@ function room(){const d=S.delve,boss=d.room===5,f=d.diff,keys=Object.keys(MODS),
  const p=calmPow()*(1+dbl()),lvl=delveLv(d.z),weak=Math.max(.72,1-.07*(S.dfail[d.z+':'+f]||0));
  const full=Math.round(Math.max(typPow(lvl)*1.2*ROOM_SECS[d.room-1]*DSECS[f],p*1.2*ROOM_SECS[d.room-1]*.4)*weak*(mods.includes('hasty')?.75:1));
  Object.assign(d,{full,hp:full,mods,time:boss?100:mods.includes('hasty')?40:60,used:-1,choice:0,stun:0,q:boss?4:Math.min(3,d.room-1),c:(d.z*7+d.room*3)%40});S.foe=null;S.dot=null}
-function enter(z){const f=Math.min(dfsel,dbest(z),2),k=dcost(z,f);if(timed()||material()<k||!dkeys())return;spend(k);if(S.keys===keyMax())S.keyT=Date.now();S.keys--;S.delve={z,diff:f,room:1,life:100,edge:0,loot:0};room();S.hunting=true;S.zone=Math.min(z,S.grade);S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
+function enter(z){const f=Math.min(dfsel,dbest(z),2),k=dcost(z,f);if(timed()||material()<k||!dkeys())return;spend(k);if(S.keys===keyMax())S.keyT=clock();S.keys--;S.delve={z,diff:f,room:1,life:100,edge:0,loot:0};room();S.hunting=true;S.zone=Math.min(z,S.grade);S.cd={};S.tab='hunt';setTimeout(()=>el('foe').scrollIntoView({behavior:'smooth'}),80)}
 function delveFail(why){const d=S.delve,k=d.z+':'+d.diff;S.dfail[k]=(S.dfail[k]||0)+1;S.delve=null;const name=DUNGEONS.find(x=>x[0]===d.z)[1];
  S.result={scene:name,label:name+' ('+DIFF[d.diff]+') failed in room '+d.room,got:why+' You learned its ways, so it will be a little weaker next time.',plain:1};say(why);spawn()}
 // one second of a dungeon fight
@@ -3887,9 +3907,9 @@ function settleDelve(){const d=S.delve;if(d.choice||d.hp>0)return;d.hp=0;if(d.ro
  S.result={scene:name,label:name+' ('+DIFF[f]+') cleared',got:got.join(', '),rare:true};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);say(name+' cleared on '+DIFF[f]);spawn()}
 const relics=()=>Object.keys(S.clears).reduce((n,z)=>n+dbest(z),0);
 let dsig='',dfsel=0,hsig='';
-function drawDungeons(){const open=S.grade>=2;el('dwrap').hidden=!open;if(!open||S.tab!=='hunt')return;const sig=JSON.stringify([S.clears,S.dbest,dfsel,S.grade,dkeys(),Math.ceil((S.keyT+KEYMS-Date.now())/6e4),!!timed(),DUNGEONS.map(([z])=>material()>=dcost(z,dfsel))]);if(sig===dsig)return;dsig=sig;const B=el('dungeons');B.textContent='';
+function drawDungeons(){const open=S.grade>=2;el('dwrap').hidden=!open;if(!open||S.tab!=='hunt')return;const sig=JSON.stringify([S.clears,S.dbest,dfsel,S.grade,dkeys(),Math.ceil((S.keyT+KEYMS-clock())/6e4),!!timed(),DUNGEONS.map(([z])=>material()>=dcost(z,dfsel))]);if(sig===dsig)return;dsig=sig;const B=el('dungeons');B.textContent='';
  line(B,'Five rooms on one health bar. Monsters grow with your strength, so skills, openings, potions and meals win the day.','m');
- const k=dkeys(),wait=Math.ceil((S.keyT+KEYMS-Date.now())/6e4);line(B,'Keys: '+k+' of '+keyMax()+'. Each run uses one.'+(k<keyMax()?' Next in '+Math.floor(wait/60)+'h '+wait%60+'m.':''),'m');
+ const k=dkeys(),wait=Math.ceil((S.keyT+KEYMS-clock())/6e4);line(B,'Keys: '+k+' of '+keyMax()+'. Each run uses one.'+(k<keyMax()?' Next in '+Math.floor(wait/60)+'h '+wait%60+'m.':''),'m');
  const top=line(B,'','res');DIFF.forEach((n,f)=>btn(top,n,()=>dfsel=f,dfsel===f?'on':''));
  DUNGEONS.filter(x=>x[0]<=S.grade).forEach(([z,n])=>{const locked=dfsel>dbest(z);btn(B,n+(locked?'':' ('+dcost(z,dfsel)+' materials)'),()=>enter(z),'pick',locked||!!timed()||!dkeys()||material()<dcost(z,dfsel));
   line(B.lastChild,locked?'Clear it on '+DIFF[dfsel-1]+' first':dbest(z)>dfsel?'Cleared. '+Math.round(100*DUNI[dfsel])+'% chance of a unique':'First clear: a relic. '+Math.round(100*DUNI[dfsel])+'% chance of a unique','rw');if(!locked&&delveWorth(z,dfsel))line(B.lastChild,'Worth '+delveWorth(z,dfsel)+' beasts in experience and materials','rw')});
@@ -4092,7 +4112,7 @@ const DEALS=[['dbest','Masterwork chest',()=>'A '+RARE[QMAX[S.grade]]+' '+gradeW
  ['duni','Sealed relic',()=>'A random unique with a power of its own.',5000,()=>unique(QMAX[S.grade]-1)],['dstat','Grand tome',()=>'+'+50*gradeN()+' stat points.',3000,()=>{S.free+=50*gradeN()}],
  ['dboon','Old song',()=>'Three boons to choose.',2500,()=>{S.boons+=3}],['dbreak','A guardian\u2019s secret',()=>'The next guardian has a fifth less health.',1500,()=>{S.breaker=true},()=>S.breaker],['dmat','Cartload of materials',()=>big(cartload())+' materials.',900,()=>addMat(cartload())]];
 const cartload=()=>Math.max(1500*Math.pow(S.grade+1,3),late()?3000*matKill():0);
-const today=()=>Math.floor(Date.now()/864e5),deals=()=>[0,1,2].map(i=>DEALS[(today()+i*2)%DEALS.length]);
+const today=()=>Math.floor(clock()/864e5),deals=()=>[0,1,2].map(i=>DEALS[(today()+i*2)%DEALS.length]);
 const boughtToday=id=>S.day.d===today()?S.day.got[id]||0:0,dayAdd=id=>{if(S.day.d!==today())S.day={d:today(),got:{}};S.day.got[id]=(S.day.got[id]||0)+1},daily=(id,n,x)=>Math.round(scaled(n)*Math.pow(x,boughtToday(id))/50)*50;
 Object.assign(CICON,{'s-box':['chest','#a86a38'],'s-order':['hammer','#a8b0bc'],'s-forge':['wedge','#ff8a3a'],'s-scroll':['scroll','#8a5af0'],'s-points':['book','#3a6ad0'],'s-keys':['key','#e8b830'],'s-lure':['burner','#a060e0'],'s-xp':['scroll','#3aa8d8'],'s-inv-arms':['blade','#c8d0da'],'s-inv-books':['book','#a83a34'],'s-inv-purse':['coins','#e8a020'],'s-inv-store':['barrel','#a87040'],'s-inv-charm':['star','#6a9af0'],
  's-dbest':['chest','#d8a020'],'s-dpet':['paw','#e08a4a'],'s-duni':['gem','#a060f0'],'s-dstat':['book','#c89020'],'s-dboon':['harp','#e0b040'],'s-dbreak':['skull','#e8e0d0'],'s-dmat':['sack','#e8b020'],
@@ -4209,7 +4229,7 @@ let jnsig='';
 function drawJournal(){if(S.tab!=='journal')return;const met=goalsMet().length,open=GOALS.filter(g=>!g[4]||g[4]()),L={goals:['Goals',met?met+' to claim':open.reduce((n,g)=>n+goalAt(g),0)+' done'],uniques:['Unique gear',Object.keys(S.found).length+' of '+Object.keys(UNI).length],pets:['Pets',petCount()+' of '+Math.max(petCount(),beastCount())],mastery:['Beast mastery',Object.keys(S.mast).length+' of '+Math.max(Object.keys(S.mast).length,beastCount())+' beasts'],history:['Encounters',S.history.length+' lately'],log:['System messages','']},sig=JSON.stringify(L);if(sig===jnsig)return;jnsig=sig;
  for(const id in L){const h=el(id).previousElementSibling;h.classList.add('cover');h.innerHTML='<img src="'+consIcon('j-'+id)+'" alt=""><span></span><em></em>';h.children[1].textContent=L[id][0];h.children[2].textContent=L[id][1];h.classList.toggle('call',id==='goals'&&met>0)}}
 // ---- rebirth ----
-const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['age','fix','sv','tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','pack','petx','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
+const SOULS=[0,0,0,3,7,15,30,60,120],KEEP=['off','offn','ban','age','fix','sv','tree','sp','keeps','keepsakes','kw','fest','twb','tww','tws','snd','titles','wear','mon','autoP','autoM','wk','wkp','inbox','mgot','ldw','sn','dw','rw','champ','ults','odd','plain','boldw','inv','folk','wren','town','hide','camp','campLv','job','perks','bold','pend','offer','tp','seen','ranks','gold','departed','bought','dry','drops','last','day','area','prog','pid','wbDay','wbTries','wbClaim','wbSend','keys','keyT','dbest','res','found','raids','done','name','pets','pet','pack','petx','mast','gx','clears','goal','kills','souls','lives','history','t','curve'];
 // ================= a copy of your character, kept online =================
 // The copy is locked on this device with a code only you have. The service holds a sealed box and cannot open it.
 // The code stays on this device, outside the save, so an exported save never gives it away
@@ -4306,7 +4326,7 @@ const FIGHT=[
  {n:'That Which Waits',mv:[['dodge','\u2026'],['block','\u2026'],['stop','\u2026']],gap:7,hurt:26,way:'dark',tip:'It makes no sound. Watch the colour of its glow.'},
  {n:'The First God',mv:[['dodge','A star falls out of its hand'],['block','All of its arms move at once'],['stop','It begins to unsay you']],gap:6,hurt:26,way:'all',tip:'It has beaten everyone who came before you, and remembers how each of them fought.'}];
 // the last boss borrows other habits as it weakens
-const wayOf=b=>{const w=FIGHT[b.ix].way;return w!=='all'?w:b.hp>b.full*.66?'tide':b.hp>b.full*.33?'twin':'mirror'};
+const wayOf=b=>{const w=FIGHT[b.ix??bossIx()].way;return w!=='all'?w:b.hp>b.full*.66?'tide':b.hp>b.full*.33?'twin':'mirror'};
 const highTide=b=>wayOf(b)==='tide'&&Math.floor((b.s||0)/10)%2===1;
 const bossSkill=()=>highTide(S.boss)?1.6:wayOf(S.boss)==='tide'?.7:1;
 const answerFor=(b,k)=>wayOf(b)==='mirror'?{dodge:'block',block:'dodge',stop:'stop'}[k]:k;
@@ -4556,7 +4576,8 @@ function drawTitles(){const B=el('titlebox'),now=wearing();B.textContent='';line
 const agoText=m=>m<60?Math.max(1,m)+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' d ago';
 function openPlayers(){drawPlayers();el('playersdlg').showModal();checkIn()}
 function drawPlayers(){const B=el('playerslist');B.textContent='';
- if(!roster)line(B,'Loading\u2026 If this stays, check your connection and open it again.','m');
+ if(S.ban)line(B,'This hunter is banned from the player list, duels and the boards. Your own hunt goes on. If this is wrong, send a message with Feedback in the menu.','warn');
+ else if(!roster)line(B,'Loading\u2026 If this stays, check your connection and open it again.','m');
  else{if(!isLive())line(B,'These hunters are made up, for trying things out. The live game shows real players.','m');line(B,roster.filter(p=>p.online).length+' online now, '+roster.length+' players'+(S.un.meet?'. Tap one to meet them.':''),'m');
   const T=['Low','Mid','High'];
   [...roster].sort((a,b)=>b.online-a.online||b.grade-a.grade||T.indexOf(b.tier)-T.indexOf(a.tier)).forEach(p=>{const d=line(B,'','prow'+(p.online?' on':''));line(d,p.name+(p.you?' (you)':''),'gn');line(d,p.online?'Online':'Seen '+agoText(p.ago),'m');if(isTitle(p.title))line(d.firstChild,p.title,'ttl');
@@ -4725,7 +4746,7 @@ function openGuide(){const t=TIPS.filter(x=>S.told[x[0]]).map(x=>x[2]);showNews(
 el('menubtn').onclick=el('menubtn2').onclick=openMenu;el('menux').onclick=()=>el('menudlg').close();el('titlesbtn').onclick=openTitles;el('backupbtn').onclick=openBackup;el('guidebtn').onclick=openGuide;
 el('sndrow').querySelectorAll('button').forEach((x,i)=>x.onclick=()=>{SND.set(i);drawMenu()});
 for(const d of['titledlg','bkdlg'])el(d).addEventListener('close',()=>{if(el('menudlg').open)drawMenu()});
-fairPlay();catchUp();draw(true);setInterval(catchUp,1000);setInterval(fairPlay,60000);setInterval(()=>{showAway();bkTick()},1500);document.addEventListener('visibilitychange',()=>{if(document.hidden)bkTick(true)});
+fairPlay();catchUp();draw(true);setInterval(catchUp,1000);setInterval(fairPlay,60000);setInterval(()=>{showAway();bkTick();renewNow()},1500);document.addEventListener('visibilitychange',()=>{if(document.hidden)bkTick(true)});
 // ================= feedback and update notifications =================
 const send=(path,data)=>fetch(SERVICE+path,{method:'POST',credentials:'omit',body:JSON.stringify(data)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Try again later');return r});
 el('fbbtn').onclick=()=>{el('fbstatus').textContent=isLive()?'':'Sending works in the live game, not in this private copy.';el('fbdlg').showModal()};
@@ -4789,7 +4810,7 @@ function putRight(){if(!S.name||!S.style)return false;const why=tooMuch(sumUp())
  const top=parOf(race())+20;S.twl=Math.min(S.twl,top);S.twb=Math.min(S.twb,top);S.tws={w:0,k:0,n:0,sent:1};if(S.twf>top)S.twf=top;
  for(const[n,t]of[[25,'Stairclimber'],[75,'Cloudwalker'],[150,'Nothing Above']])if(S.twb<n){S.titles=S.titles.filter(x=>x!==t);if(S.wear===t)S.wear=''}
  S.boss=S.raid=S.climb=S.delve=S.world=S.foe=null;S.cd={};
- S.fix={n:(last?last.n:0)+1,at:Date.now(),why,sent:0};if(!S.scenes.includes('fair')&&!(last&&Date.now()-last.at<36e5))S.scenes.push('fair');save();return true}
+ S.fix={n:(last?last.n:0)+1,at:clock(),why,sent:0};if(!S.scenes.includes('fair')&&!(last&&Date.now()-last.at<36e5))S.scenes.push('fair');save();return true}
 // The service holds every hunt against its own clock. When it finds one fast enough it says so, and the save as it stands then is kept as a place to go back to.
 // When it does not (the phone's clock was moved, or the save was edited), the hunt goes back there and is given the time that really went by
 const GOOD=KEY+'_good',kept=k=>{try{const x=JSON.parse(localStorage.getItem(k)),d=x&&x.s||x;return d&&d.name&&d.pid===S.pid?{d,at:+x.at||0}:null}catch(e){return null}};
@@ -4800,16 +4821,23 @@ function setBack(why,now){const good=kept(GOOD),b=good||kept(KEY+'_before'),f=S.
  // the time that really passed, by the clock of the service. For a save put right earlier that is the time since, and never before the day it could happen
  const from=good?good.at:f.at<now?Math.max(f.at,Date.UTC(2026,11,30,22,36)):now,gone=Math.max(0,now-from);
  try{localStorage.setItem(KEY+'_ahead',JSON.stringify(S))}catch(e){}
- loadData(b.d);S.boss=S.raid=S.climb=S.delve=S.world=null;if(!good)S.age=0;S.t=Date.now()-gone;catchUp();
+ loadData(b.d);S.boss=S.raid=S.climb=S.delve=S.world=null;if(!good)S.age=0;S.off=0;S.t=clock()-gone;catchUp();
  if(why==='time'&&good){S.result={scene:'The clock',label:'The clock on this phone jumped ahead',got:'The hunt is back at the real time. Everything you earned in real time is still yours',plain:1,rare:false};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15)}
  else{S.fix={n:((f&&f.n)||0)+1,at:now,why:'t',sent:1,ok:good?1:0};if(!S.scenes.includes('fair'))S.scenes.push('fair')}
  if(!good)S.fix.ok=1;const c=bkGet();if(c)backupNow(true,true);rosterAt=0;save();draw(true);return true}
+// Banned by the maker, or caught twice: off everything that others can see. The hunt on this phone goes on
+function banned(on){if(!on){S.ban=0;return}if(S.ban)return;S.ban=1;ladder=twr=null;S.result={scene:'The boards',label:'This hunter is banned',got:'You are off the player list, duels, the ladder, the tower and the world boss. Your own hunt goes on. If this is wrong, send a message with Feedback in the menu',plain:1,rare:false};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15)}
+// a newer version is out: the page loads again by itself once nothing is going on. At most every ten minutes, and three times for one version
+let newer=0;function renew(n){if(isLive()&&n>NEWS[0][0])newer=n}
+let touched=0;addEventListener('pointerdown',()=>{touched=performance.now()},true);
+const idleNow=()=>(document.hidden||performance.now()-touched>20000)&&!timed()&&!S.enc&&!stageOff&&!S.scenes.length&&!document.querySelector('dialog[open]')&&el('room').hidden&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+function renewNow(){if(!newer||!idleNow())return;let k={};try{k=JSON.parse(localStorage.getItem(KEY+'_new'))||{}}catch(e){}if(k.n!==newer)k={n:newer,c:0,at:0};if(k.c>2||Date.now()-k.at<6e5&&Date.now()>=k.at)return;try{localStorage.setItem(KEY+'_new',JSON.stringify({n:newer,c:k.c+1,at:Date.now()}))}catch(e){return}save();location.reload()}
 // the Warden explains, once
 function weighed(){return{bg:'room',cast:'warden',pages:[['warden','Stand still a moment, {name}. The scales do not balance.','What is wrong?'],
  ['warden','You were carrying things no hunt could have given you. I have put them back to what yours could.','And the rest?'],
  ['warden','Your story, your gear and your companions are as you left them. The way on is open. Walk it, this time.','I understand']],
  end:()=>{S.result={scene:'The Warden\u2019s scales',label:'This save was changed outside the game',got:'Levels, stat points, boons, gold and supplies that did not fit the beasts you have slain were set back',plain:1,rare:false};S.history.unshift(S.result);S.history.length=Math.min(S.history.length,15);S.tab='hunt'}}}
-function loadData(d){S=Object.assign(fresh(),d);twsig=chsig=fesig=bbsig='';if(d.ob===undefined)S.vet=true;tipsig=null;S.t=Date.now();evShown='';besig=asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;migrateRes();fairPlay();save();draw(true);}
+function loadData(d){const at=CLK===null&&isLive()?0:clock();S=Object.assign(fresh(),d);S.off=S.offn=0;twsig=chsig=fesig=bbsig='';if(d.ob===undefined)S.vet=true;tipsig=null;S.t=at;evShown='';besig=asig=xsig=tsig=rsig=qsig=cpsig=prsig=csig=ksig=jsig=dsig=gsig=msig=rsig2=matesig=msig2=lsig=usig=lsig2=hsig=shown='';FX.foe=null;delete el('bounty').dataset.k;migrateRes();fairPlay();save();draw(true);}
 // ---------- test jump: only outside the live game, so players never see it ----------
 function midF(){const d=fresh(),r=Math.ceil(TH[1]+.3*(TH[2]-TH[1]));let cx=0;for(let l=0;l<2*r;l++)cx+=need(l);
  Object.assign(d,{name:S.name||'Tester',style:S.style||'Melee',grade:1,area:2,cx:Math.ceil(cx),free:40,kills:200,drops:10,tab:'island',hunting:true,zone:1,t:Date.now()});
@@ -4838,7 +4866,7 @@ if(!isLive()){const box=document.createElement('details'),sum=document.createEle
  el('reset').after(box)}
 // ---------- who is playing: a quiet check-in while the game is open, listed under Menu ----------
 async function checkIn(){if(rosterBusy||!S.name||!S.style)return;rosterBusy=true;rosterAt=Date.now();wkRoll();fairPlay();const fx=S.fix&&!S.fix.sent,was=sinceFix();let back=false;
- try{const r=await api('/players',{pid:myId(),v:36,sum:sumUp(),...(was?{was}:{}),...(fx?{fix:true}:{}),hide:!!S.hide,name:S.name,grade:S.grade,race:race(),tier:['Low','Mid','High','High'][gstep()],title:wearing(),style:S.style,path:S.path,prof:S.prof,spec:S.spec,hero:S.hide?null:myHero(),tally:{week:S.wk.w,n:S.wk.n},got:ack});if(fx){S.fix.sent=1;ladder=twr=null;twAt=0}roster=r.players;goal=r.goal||null;gotMail(r.mail||[]);if(r.odd){back=setBack(r.odd,r.now);ladder=twr=null;twAt=0}else if(r.good)markGood(r.now)}catch(e){}
+ try{const r=await api('/players',{pid:myId(),v:37,sum:sumUp(),...(was?{was}:{}),...(fx?{fix:true}:{}),hide:!!S.hide,name:S.name,grade:S.grade,race:race(),tier:['Low','Mid','High','High'][gstep()],title:wearing(),style:S.style,path:S.path,prof:S.prof,spec:S.spec,hero:S.hide?null:myHero(),tally:{week:S.wk.w,n:S.wk.n},got:ack});if(fx){S.fix.sent=1;ladder=twr=null;twAt=0}if(r.now&&isLive()&&(CLK===null||r.now-clock()>3000))setClock(r.now);renew(r.new);banned(!!r.banned);roster=r.players;goal=r.goal||null;gotMail(r.mail||[]);if(r.odd){back=setBack(r.odd,r.now);ladder=twr=null;twAt=0}else if(r.good)markGood(r.now)}catch(e){}
  rosterBusy=false;if(back){draw();return}if(el('playersdlg').open)drawPlayers();if(S.un.meet&&!S.hide&&!ladder&&goal)await getLadder();if(!twr)await getTower();await sendClimb();findMate();draw()}
 el('playersbtn').onclick=openPlayers;el('wear').onclick=openTitles;
 el('hidebtn').onclick=()=>{S.hide=!S.hide;save();if(roster&&S.hide)roster=roster.filter(p=>!p.you);drawPlayers();rosterBusy=false;checkIn()};
@@ -4930,7 +4958,7 @@ function arrival(preview){
   say_('A place between worlds. Before I send you on, I must record who you are. What is your name?',i,key('Tell the Warden',done,'go'))};
  const pick=()=>{style='';say_(name+'. It is recorded. Now choose how you will fight. You will not be able to change it.',...[['Melee','a sword, up close'],['Archer','a bow, from range'],['Mage','a staff and spells']].map(([n,d])=>key(n+': '+d,()=>{style=n;sure()},'pick')))};
  const sure=()=>say_({Melee:'The blade.',Archer:'The bow.',Mage:'The arcane.'}[style]+' Is this your choice?',key('Yes, send me',go,'go'),key('Let me think again',pick));
- const go=()=>{el('roomx').textContent='Skip';if(!preview){try{localStorage.setItem(SEEN,NEWS[0][0])}catch(e){}S.name=name;S.tab='island';setStyle(style);S.t=Date.now();save();draw(true);scrollTo(0,0)}
+ const go=()=>{el('roomx').textContent='Skip';if(!preview){try{localStorage.setItem(SEEN,NEWS[0][0])}catch(e){}S.name=name;S.tab='island';setStyle(style);S.off=0;S.t=CLK===null&&isLive()?0:clock();save();draw(true);scrollTo(0,0)}
   say_('Then go, '+name+'. Survive, grow, and we may speak again.');setTimeout(()=>{talk.hidden=true;leaving=T||.01},calm?300:1500)};
  box.hidden=false;box.classList.remove('out');el('roomx').hidden=false;el('roomx').textContent=preview?'Close':'Back';el('roomx').onclick=()=>{off();box.hidden=true};
  greet();size();addEventListener('resize',size);if(vv){vv.addEventListener('resize',size);vv.addEventListener('scroll',size)}raf=requestAnimationFrame(frame);
@@ -5085,6 +5113,7 @@ function islandLook(){const d=new Date(Date.now()-216e5),part=d.getHours()<12?'d
  islandArt(el('isle'),k);if(festive())festoon(el('isle'));else if(fk)festDress(el('isle'),fk);const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 islandLook();setInterval(islandLook,30000);document.addEventListener('visibilitychange',islandLook);
 const NEWS=[
+ [37,'1 January','Online time',['The hunt now runs on online time. What the clock on your phone says no longer matters','Without a connection your hunt goes on while the game is open, and your time away is added when you are back online','The game loads new versions by itself when you are not in the middle of something','Hunters caught cheating twice are banned from the boards, duels and the player list']],
  [36,'1 January','Real time',['The hunt now keeps to real time. Setting a phone\u2019s clock forward no longer gives anything','If your clock was wrong, the hunt goes back to the real time, and what you earned in real time stays yours','The duel ladder, the tower board and the list of players only show hunters whose progress fits the time they have played']],
  [35,'31 December','Zeddly',['The Warden weighs every save now. Numbers that no hunt could give are put back to what the hunt could have earned','Only saves that add up count on the duel ladder and the tower board, so both are fair for everyone','Save codes are sealed. One that was changed no longer loads. Codes you made before today still work','If you play the game as it is, you will not notice any of this']],
  [34,'31 December','Beasts, pets and worlds',['Every beast, boss and hunting ground is drawn again. Six new beasts live in one world each and nowhere else','Tap a world on the map to read what lives there and what can be found there','44 unique pieces, many of them new. Some come from one world, some suit one profession. Sold one? The journal can have it made again','Your armour set now shows: fur and fangs, feathers and scarves, or stars and runes. The changes to your body are drawn again too, and you can hide each one','Every pet has a gift of its own, grows up, and can come in rare coats. Beast Tamers walk with several at once','Bounty ranks. From hunter level 5 there are wanted posters for named beasts','Luck now helps with boons, Epic or better ones come more than twice as often, and in the worlds they bring stat points as well','Goals pay rewards that you claim yourself, in the journal','Swapping gear shows what goes up and what goes down','Better beasts and boons are out there now, so an ordinary beast gives a little less experience. Scrolls of insight and dungeon keys cost more each time you buy one on the same day','Fixed: at high grades only your first skill was used by auto-cast, and roaming bosses were tougher than the game said']],

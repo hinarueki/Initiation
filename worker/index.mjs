@@ -28,12 +28,16 @@ async function setup(db) {
     // the best climb of each hunter this week, and saves kept for players. A save arrives locked, and only the player's own code opens it
     // how far each hunter had come when they were last timed, see `timed`
     db.prepare('CREATE TABLE IF NOT EXISTS pace (pid TEXT PRIMARY KEY, v INTEGER, u REAL, a REAL, cu REAL, ca REAL, at INTEGER, open INTEGER)'),
+    // who was caught with more than a hunt could give, how often, and who is banned
+    db.prepare('CREATE TABLE IF NOT EXISTS watch (pid TEXT PRIMARY KEY, name TEXT, n INTEGER, out INTEGER, banned INTEGER, why TEXT, at INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS tower (week INTEGER, pid TEXT, name TEXT, floor INTEGER, score INTEGER, PRIMARY KEY (week, pid))'),
     db.prepare('CREATE TABLE IF NOT EXISTS saves (id TEXT PRIMARY KEY, data TEXT, n INTEGER, at INTEGER, who TEXT)')
   ]);
 }
 const get = async (db, k) => (await db.prepare('SELECT v FROM meta WHERE k = ?').bind(k).first())?.v;
 const set = (db, k, v) => db.prepare('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, v).run();
+
+const latest = db => get(db, 'news').then(n => Number(n) || 0, () => 0);
 
 async function keys(db) {
   let saved = await get(db, 'vapid');
@@ -73,15 +77,23 @@ export const newest = html => Number(/const NEWS=\[[^\[]*\[(\d+),/.exec(html)?.[
 const INBOX_HASH = '610dacc369115f6a8cedc34e279318b7ef60458f2bb022cd154350a9164b8717';
 const INBOX = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Initiation inbox</title><link rel="manifest" href="/inbox.webmanifest"><link rel="apple-touch-icon" href="${GAME}icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inbox">
 <style>body{font:16px system-ui;max-width:560px;margin:auto;padding:16px;background:#e8eeea;color:#182a22}article{background:#fff;border-radius:8px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#567}button{font:inherit;padding:8px 14px}</style></head><body>
-<h1>Feedback inbox</h1><form id="keyform" hidden><p>Paste your private inbox link here once.</p><input id="keyin" aria-label="Private inbox link" autocomplete="off" style="font:inherit;width:100%;box-sizing:border-box;padding:8px;margin-bottom:8px"><button>Open inbox</button></form><p><button id="again">Refresh</button> <button id="notify" hidden>Notify me on this phone</button></p><p id="pushnote" role="status"></p><p id="note" role="status"></p><div id="list"></div><script>
+<h1>Feedback inbox</h1><form id="keyform" hidden><p>Paste your private inbox link here once.</p><input id="keyin" aria-label="Private inbox link" autocomplete="off" style="font:inherit;width:100%;box-sizing:border-box;padding:8px;margin-bottom:8px"><button>Open inbox</button></form><p><button id="again">Refresh</button> <button id="notify" hidden>Notify me on this phone</button></p><p id="pushnote" role="status"></p><details id="who" hidden><summary>Players and bans</summary><p id="whonote" role="status"></p><div id="people"></div></details><p id="note" role="status"></p><div id="list"></div><script>
 const $=id=>document.getElementById(id);let key=location.hash.slice(1);
 try{if(key)localStorage.setItem('inbox',key);else key=localStorage.getItem('inbox')||''}catch(e){}
 history.replaceState(null,'',location.pathname);
 async function load(){$('note').textContent='Loading…';$('list').textContent='';
- try{const r=await fetch('/inbox/list',{headers:{Authorization:'Bearer '+key}});if(r.status===403){$('note').textContent='Open this page with your private inbox link.';$('keyform').hidden=false;return}$('keyform').hidden=true;$('notify').hidden=false;
+ try{const r=await fetch('/inbox/list',{headers:{Authorization:'Bearer '+key}});if(r.status===403){$('note').textContent='Open this page with your private inbox link.';$('keyform').hidden=false;return}$('keyform').hidden=true;$('notify').hidden=$('who').hidden=false;if($('who').open)hunters();
   if(!r.ok)throw 0;const {messages}=await r.json();$('note').textContent=messages.length?messages.length+' newest messages':'No messages yet.';
   for(const m of messages){const a=document.createElement('article'),h=document.createElement('small'),t=document.createElement('div');h.textContent=m.kind+' · '+(m.name||'No name')+' · '+new Date(m.at).toLocaleString();t.textContent=m.message;a.append(h,t);$('list').append(a)}}
  catch(e){$('note').textContent='Could not load. Try Refresh.'}}
+const GR='GFEDCBAS'.split('').concat('God'),ago=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
+async function hunters(ban){const N=$('whonote'),B=$('people');N.textContent='Loading…';
+ try{const r=await fetch(ban?'/inbox/ban':'/inbox/players',{method:ban?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:ban?JSON.stringify(ban):undefined});if(!r.ok)throw 0;const {now,hunters:L}=await r.json();B.textContent='';N.textContent=L.length?'A ban takes someone off the player list, duels and every board at once. Their own game goes on.':'Nobody yet.';
+  for(const p of L){const a=document.createElement('article'),h=document.createElement('b'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');h.textContent=p.name||'No name';t.textContent=p.seen?GR[p.grade]+'-grade, level '+p.race+'. Seen '+ago(now-p.seen):'Not on the list now';
+   s.textContent=p.banned?(p.why==='twice'?'BANNED, caught cheating twice. '+ago(now-p.banned):'BANNED by you '+ago(now-p.banned)):[p.seen&&(p.timed?'Checked':'Not checked yet, has not opened the new version'),p.n&&'caught '+p.n+(p.n>1?' times':' time'),p.open>now&&'new here, waits for the boards'].filter(Boolean).join(', ');
+   b.textContent=p.banned?'Lift the ban':'Ban';b.style.marginTop='8px';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=p.banned?'Tap again to let them back':'Tap again to ban '+(p.name||'them');return}b.disabled=true;hunters({id:p.id,on:!p.banned})};a.append(h,t,s,document.createElement('br'),b);B.append(a)}}
+ catch(e){N.textContent='That did not work. Try again.'}}
+$('who').ontoggle=()=>{if($('who').open)hunters()};
 $('again').onclick=load;load();
 $('keyform').onsubmit=e=>{e.preventDefault();key=$('keyin').value.trim().split('#').pop();try{localStorage.setItem('inbox',key)}catch(x){}load()};
 $('notify').onclick=async()=>{const say=t=>$('pushnote').textContent=t;
@@ -126,13 +138,51 @@ async function inbox(request, env, path) {
   return reply({ messages: results });
 }
 
+// ---------- bans ----------
+const BANNED = 'You are banned from the boards, duels and the player list. If that is wrong, send a message with the Feedback button';
+const watched = (db, me) => db.prepare('SELECT * FROM watch WHERE pid = ?').bind(me).first();
+const note = (db, me, name, n, out, banned, why, at) => db.prepare('INSERT INTO watch (pid, name, n, out, banned, why, at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET name = excluded.name, n = excluded.n, out = excluded.out, banned = excluded.banned, why = excluded.why, at = excluded.at').bind(me, name, n, out, banned, why, at).run();
+// takes a hunter out of everything others can see
+const offAll = (db, me, tables = ['players', 'heroes', 'ladder', 'tower', 'raid']) => db.batch(tables.map(t => db.prepare('DELETE FROM ' + t + ' WHERE pid = ?').bind(me)));
+// Someone caught once may come back when their hunt is right again. Caught a second time, they are banned until the maker lifts it.
+// out is 1 from being caught until the hunt fits again, so one and the same cheat is never counted twice. before: caught already, before any of this was kept
+async function judge(db, me, name, cheated, fits, before, now) {
+  let m = await watched(db, me);
+  if (!m && before) m = { name, n: 1, out: 0, banned: 0, why: '', at: now, fresh: true };
+  if (cheated && !m?.out) { const n = (m?.n || 0) + 1; m = { name: name || m?.name || '', n, out: 1, banned: m?.banned || (n > 1 ? now : 0), why: m?.banned ? m.why : n > 1 ? 'twice' : '', at: now, fresh: true }; }
+  else if (!cheated && fits && m?.out) m = { ...m, out: 0, fresh: true };
+  if (m?.fresh) await note(db, me, m.name, m.n, m.out, m.banned, m.why, m.at);
+  return m;
+}
+// the maker's list of hunters, with a button to ban each one or let them back. Only the private inbox key opens it
+async function people(request, db, path) {
+  if (!await isOwner(request)) return reply({ error: 'Not allowed' }, 403);
+  if (path === '/inbox/ban') {
+    if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+    let b;
+    try { b = await request.json(); } catch { return reply({ error: 'Bad request' }, 400); }
+    if (typeof b?.id !== 'string' || !/^[\w-]{22}$/.test(b.id)) return reply({ error: 'Bad request' }, 400);
+    const now = Date.now(), m = await watched(db, b.id), p = await db.prepare('SELECT name FROM players WHERE pid = ?').bind(b.id).first();
+    if (!m && !p) return reply({ error: 'That hunter has gone' }, 404);
+    const name = p?.name || m?.name || '';
+    if (b.on === true) { await note(db, b.id, name, m?.n || 0, m?.out || 0, now, 'maker', now); await offAll(db, b.id); }
+    else await note(db, b.id, name, 0, 0, 0, '', now);
+  }
+  const { results } = await db.prepare('SELECT p.pid AS id, p.name, p.grade, p.race, p.seen, t.at AS timed, t.open, w.n, w.banned, w.why FROM players p LEFT JOIN pace t ON t.pid = p.pid LEFT JOIN watch w ON w.pid = p.pid ORDER BY p.race DESC LIMIT 200').all();
+  const gone = (await db.prepare('SELECT pid AS id, name, n, banned, why FROM watch WHERE (banned > 0 OR n > 0) AND pid NOT IN (SELECT pid FROM players) ORDER BY at DESC LIMIT 100').all()).results;
+  return reply({ now: Date.now(), hunters: [...gone, ...results] });
+}
+
 async function handle(request, env, ctx) {
   const url = new URL(request.url), db = env.DB;
   if (request.method === 'OPTIONS') return reply({});
   if (request.method === 'GET' && (url.pathname === '/inbox' || url.pathname === '/inbox/list')) return inbox(request, env, url.pathname);
   if (request.method === 'GET' && url.pathname === '/inbox-sw.js') return new Response(INBOX_SW, { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' } });
   if (request.method === 'GET' && url.pathname === '/inbox.webmanifest') return new Response(MANIFEST, { headers: { 'Content-Type': 'application/manifest+json' } });
+  // the time, which the hunt goes by instead of the phone's own clock, and the number of the newest update, so an open game knows when to reload
+  if (request.method === 'GET' && url.pathname === '/time') return reply({ now: Date.now(), new: await latest(db) });
   await setup(db);
+  if (url.pathname === '/inbox/players' || url.pathname === '/inbox/ban') return people(request, db, url.pathname);
   if (request.method === 'POST' && url.pathname === '/inbox/subscribe') {
     if (!await isOwner(request)) return reply({ error: 'Not allowed' }, 403);
     let body;
@@ -212,6 +262,7 @@ async function attack(request, db, data) {
   // a score that could not be sent yesterday still counts, as long as it is the same boss
   if (data.week !== week || (day !== now && day !== now - 1) || weekOf(day) !== week) return reply({ error: 'That boss has left' }, 409);
   const me = await sha(data.pid), who = await sha(week + (request.headers.get('CF-Connecting-IP') || ''));
+  if ((await watched(db, me))?.banned) return reply({ error: BANNED }, 403);
   const mine = await db.prepare('SELECT last FROM raid WHERE week = ? AND pid = ?').bind(week, me).first();
   if (mine && mine.last >= day) return reply({ error: 'One attack a day' }, 429);
   if (!mine) {
@@ -281,9 +332,10 @@ async function players(request, db, data) {
     await db.batch([db.prepare('DELETE FROM players WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me), db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me)]);
   }
   // a save that was put right, one that does not add up, or one that grew faster than time allows takes its places on the boards with it
-  const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, bad = !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
-  if (bad || data.fix === true) await db.batch([db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me)]);
-  if (bad) await db.prepare('DELETE FROM players WHERE pid = ?').bind(me).run();
+  const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, cheated = data.fix === true || !!tooMuch(data.sum) || pace?.why === 'grow';
+  const mark = await judge(db, me, name, cheated, !!pace && !pace.why, !!data.was && data.fix !== true, now), banned = !!mark?.banned, bad = banned || !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
+  if (bad || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
+  if (bad) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
   // a page from before update 36 cannot be timed, so it gets its answer but changes nothing in the list
   if (data.hide !== true && name && sum && !hidden) {
     // a scrambled network address, only to stop one person filling the list
@@ -302,10 +354,11 @@ async function players(request, db, data) {
     const hero = room && cleanHero(data.hero, name);
     if (hero) await db.prepare('INSERT INTO heroes (pid, data, at) VALUES (?, ?, ?) ON CONFLICT(pid) DO UPDATE SET data = excluded.data, at = excluded.at WHERE heroes.at < excluded.at - 300000').bind(me, JSON.stringify(hero), now).run();
   }
+  const timing = pace ? { now, ...(pace.why ? { odd: pace.why } : { good: true }), ...(pace.open > now ? { wait: Math.ceil((pace.open - now) / 36e5) } : {}) } : {}, newer = data.v >= 37 ? { new: await latest(db) } : {};
+  if (banned) return reply({ players: [], banned: true, ...timing, ...newer });
   const { results } = await db.prepare('SELECT players.pid, name, grade, info, seen, heroes.at AS hero FROM players LEFT JOIN heroes ON heroes.pid = players.pid ORDER BY seen DESC LIMIT 100').all();
   const champ = (await db.prepare('SELECT pid FROM ladder WHERE week = ? AND pts > 0 ORDER BY pts DESC, wins DESC, pid LIMIT 1').bind(weekOf(today()) - 1).first())?.pid;
-  const out = { players: results.map(({ pid, seen, info, hero, ...r }) => ({ ...r, ...JSON.parse(info || '{}'), id: pid, ready: !!hero, champ: pid === champ, online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) };
-  if (pace) { out.now = now; if (pace.why) out.odd = pace.why; else out.good = true; if (pace.open > now) out.wait = Math.ceil((pace.open - now) / 36e5); }
+  const out = { players: results.map(({ pid, seen, info, hero, ...r }) => ({ ...r, ...JSON.parse(info || '{}'), id: pid, ready: !!hero, champ: pid === champ, online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })), ...timing, ...newer };
   // only newer versions of the game ask for these
   if (data.v >= 32) { out.goal = await weekly(db, me, bad ? null : data.tally); out.mail = await post(db, me, data.got); }
   return reply(out);
@@ -529,6 +582,7 @@ async function settleDuel(db, me, name, b, res) {
 async function social(db, data) {
   if (!validId(data?.pid)) return reply({ error: 'Bad request' }, 400);
   const me = await sha(data.pid), week = weekOf(today());
+  if ((await watched(db, me))?.banned) return reply({ error: BANNED }, 403);
   const self = await db.prepare('SELECT name, data FROM players LEFT JOIN heroes ON heroes.pid = players.pid WHERE players.pid = ?').bind(me).first();
   if (!self) return reply({ error: 'You are not on the list' }, 403);
   if (data.act === 'ladder') return reply(await standing(db, me));
