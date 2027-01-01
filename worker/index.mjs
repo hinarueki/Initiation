@@ -26,6 +26,8 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS tally (week INTEGER, pid TEXT, n INTEGER, at INTEGER, PRIMARY KEY (week, pid))'),
     db.prepare('CREATE TABLE IF NOT EXISTS goals (week INTEGER PRIMARY KEY, kind INTEGER, target INTEGER, people INTEGER, scale REAL)'),
     // the best climb of each hunter this week, and saves kept for players. A save arrives locked, and only the player's own code opens it
+    // how far each hunter had come when they were last timed, see `timed`
+    db.prepare('CREATE TABLE IF NOT EXISTS pace (pid TEXT PRIMARY KEY, v INTEGER, u REAL, a REAL, cu REAL, ca REAL, at INTEGER, open INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS tower (week INTEGER, pid TEXT, name TEXT, floor INTEGER, score INTEGER, PRIMARY KEY (week, pid))'),
     db.prepare('CREATE TABLE IF NOT EXISTS saves (id TEXT PRIMARY KEY, data TEXT, n INTEGER, at INTEGER, who TEXT)')
   ]);
@@ -228,6 +230,41 @@ const num = (x, max) => Math.min(max, Math.max(0, Math.floor(Number(x) || 0)));
 // only these words can ever appear beside a name
 const CHOICES = { style: ['Melee', 'Archer', 'Mage'], tier: ['Low', 'Mid', 'High'], path: ['Slayer', 'Seeker', 'Artisan'], prof: ['Alchemist', 'Smith', 'Beast Tamer', 'Enchanter'], spec: ['Brewmaster', 'Transmuter', 'Armourer', 'Reforger', 'Packmaster', 'Whisperer', 'Runecaster', 'Timeweaver'] };
 const pick = data => Object.fromEntries(Object.entries(CHOICES).filter(([k, ok]) => ok.includes(data[k])).map(([k]) => [k, data[k]]));
+// ---------- nobody grows faster than time goes by ----------
+// A phone's clock can be set forward and a save can be edited, but the clock here cannot. Each check-in says how many seconds the hunt has run (a) and the level (c),
+// and both are held against the time that really passed. u is the level in usual hours: how long a hunter who never stops takes to get there.
+// Honest hunters never earned more than three usual hours an hour for long, and were at most eleven ahead of that. Every purse starts full and fills again with time.
+const HOURS = [[0, 0], [50, 22], [200, 52], [300, 101], [400, 175], [500, 245], [600, 322]], FAST = 3, AHEAD = 24, EARLY = 3600, WAIT = 48 * 36e5, LIVE35 = Date.UTC(2026, 11, 30, 22, 36);
+const usual = l => { const i = Math.max(1, HOURS.findIndex(h => l <= h[0])), x = Math.min(600, l), [a, b] = l >= 600 ? HOURS.slice(-2) : [HOURS[i - 1], HOURS[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+const isTimed = x => !!x && typeof x === 'object' && ['a', 'c', 'v', 'k'].every(k => Number.isFinite(x[k]) && x[k] >= 0);
+// where a hunter stands now, from where they stood. why is empty when it fits, 'time' when the hunt ran for longer than really passed, 'grow' when the level did not come from hunting
+function measure(row, x, now) {
+  const h = Math.max(0, now - row.at) / 36e5, again = x.v !== row.v, from = again ? 0 : row.u, u = Math.max(from, usual(x.c)), a = Math.max(row.a, x.a);
+  const cu = Math.min(AHEAD, (again ? AHEAD : row.cu) + FAST * h - (u - from)), ca = Math.min(EARLY, row.ca + h * 3600 - (a - row.a));
+  return { v: x.v, u, a, cu, ca, at: now, open: row.open, why: ca < 0 ? 'time' : cu < 0 ? 'grow' : '' };
+}
+async function timed(request, db, me, x, was, now) {
+  const row = await db.prepare('SELECT * FROM pace WHERE pid = ?').bind(me).first(), keep = r => db.prepare('INSERT INTO pace (pid, v, u, a, cu, ca, at, open) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(pid) DO UPDATE SET v = excluded.v, u = excluded.u, a = excluded.a, cu = excluded.cu, ca = excluded.ca, at = excluded.at').bind(me, r.v, r.u, r.a, r.cu, r.ca, r.at, r.open).run();
+  if (row) {
+    const r = measure(row, x, now);
+    // written every ten minutes at most, because the free database allows only so many writes a day
+    if (!r.why && (now - row.at > 6e5 || r.v !== row.v)) await keep(r);
+    return r;
+  }
+  // the first time. A save that was put right before this was counted is timed from that day
+  if (was && typeof was === 'object' && Number.isFinite(was.l) && Number.isFinite(was.k)) {
+    const at = Math.min(now, Math.max(LIVE35, Number(was.at) || 0)), h = (now - at) / 36e5;
+    if (usual(x.c) - usual(was.l) > AHEAD + FAST * h || x.k - was.k > 5000 + 2.5 * 3600 * h) return { why: 'grow', open: 0 };
+  }
+  // someone far along whom nobody here has met waits two days for the boards, or a new name would be a way round all this
+  const known = x.c <= 50 || await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first(), r = { v: x.v, u: usual(x.c), a: x.a, cu: AHEAD, ca: EARLY, at: now, open: known ? 0 : now + WAIT, why: '' };
+  // no more than thirty new hunters a day from one address, so nobody can fill the table
+  if (!await count(db, await sha('pace' + (request.headers.get('CF-Connecting-IP') || '')), 'pace', 30)) return { ...r, open: now + WAIT };
+  await keep(r);
+  await db.prepare('DELETE FROM pace WHERE at < ?').bind(now - 400 * 864e5).run();
+  return r;
+}
+
 async function players(request, db, data) {
   // added after the list first went live, so older tables need the column
   try { await db.prepare('ALTER TABLE players ADD COLUMN info TEXT').run(); } catch { /* already there */ }
@@ -241,10 +278,13 @@ async function players(request, db, data) {
     // hiding takes the hunter out of everything others can see
     await db.batch([db.prepare('DELETE FROM players WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me), db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me)]);
   }
-  // a save that was put right, or one that does not add up, takes its places on the boards with it
-  const odd = data.fix === true || !!tooMuch(data.sum);
-  if (odd) await db.batch([db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me)]);
-  if (data.hide !== true && name) {
+  // a save that was put right, one that does not add up, or one that grew faster than time allows takes its places on the boards with it
+  const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, bad = !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
+  if (bad || data.fix === true) await db.batch([db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me)]);
+  if (bad) await db.prepare('DELETE FROM players WHERE pid = ?').bind(me).run();
+  // a page from before update 36 cannot be timed, so it only says that its hunter is here
+  if (!sum && data.hide !== true) await db.prepare('UPDATE players SET seen = ? WHERE pid = ?').bind(now, me).run();
+  if (data.hide !== true && name && sum && !hidden) {
     // a scrambled network address, only to stop one person filling the list
     const who = await sha('players' + (request.headers.get('CF-Connecting-IP') || ''));
     const known = await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first();
@@ -258,14 +298,15 @@ async function players(request, db, data) {
       .bind(me, name, num(data.grade, 8), num(data.race, 600), 0, 0, 0, 0, now, who).run();
     if (room) await db.prepare('UPDATE players SET info = ? WHERE pid = ?').bind(JSON.stringify({ ...pick(data), ...(isTitle(data.title) ? { title: data.title } : {}) }), me).run();
     // written at most every five minutes, because the free database allows only so many writes a day
-    const hero = room && !tooMuch(data.sum) && cleanHero(data.hero, name);
+    const hero = room && cleanHero(data.hero, name);
     if (hero) await db.prepare('INSERT INTO heroes (pid, data, at) VALUES (?, ?, ?) ON CONFLICT(pid) DO UPDATE SET data = excluded.data, at = excluded.at WHERE heroes.at < excluded.at - 300000').bind(me, JSON.stringify(hero), now).run();
   }
   const { results } = await db.prepare('SELECT players.pid, name, grade, info, seen, heroes.at AS hero FROM players LEFT JOIN heroes ON heroes.pid = players.pid ORDER BY seen DESC LIMIT 100').all();
   const champ = (await db.prepare('SELECT pid FROM ladder WHERE week = ? AND pts > 0 ORDER BY pts DESC, wins DESC, pid LIMIT 1').bind(weekOf(today()) - 1).first())?.pid;
   const out = { players: results.map(({ pid, seen, info, hero, ...r }) => ({ ...r, ...JSON.parse(info || '{}'), id: pid, ready: !!hero, champ: pid === champ, online: now - seen < ONLINE, ago: Math.floor((now - seen) / 60e3), you: pid === me })) };
+  if (pace) { out.now = now; if (pace.why) out.odd = pace.why; else out.good = true; if (pace.open > now) out.wait = Math.ceil((pace.open - now) / 36e5); }
   // only newer versions of the game ask for these
-  if (data.v >= 32) { out.goal = await weekly(db, me, data.tally); out.mail = await post(db, me, data.got); }
+  if (data.v >= 32) { out.goal = await weekly(db, me, bad ? null : data.tally); out.mail = await post(db, me, data.got); }
   return reply(out);
 }
 
@@ -491,10 +532,13 @@ async function social(db, data) {
   if (!self) return reply({ error: 'You are not on the list' }, 403);
   if (data.act === 'ladder') return reply(await standing(db, me));
   if (data.act === 'tower') return reply(await climbs(db, me));
-  // what counts on a board has to come from a save that adds up. Pages from before update 35 do not send the sum
+  // what counts on a board has to come from a save that adds up. Pages from before update 36 do not send enough to tell
   if (data.act === 'climb' || data.act === 'duel') {
-    if (!data.sum || typeof data.sum !== 'object') return reply({ error: 'The game has been updated. Close it and open it again first' }, 426);
+    if (!isTimed(data.sum)) return reply({ error: 'The game has been updated. Close it and open it again first' }, 426);
     if (tooMuch(data.sum)) return reply({ error: 'This save does not add up, so it cannot be on the boards' }, 403);
+    const row = await db.prepare('SELECT * FROM pace WHERE pid = ?').bind(me).first(), now = Date.now();
+    if (!row || measure(row, data.sum, now).why) return reply({ error: 'This hunt ran faster than time goes by, so it cannot be on the boards' }, 403);
+    if (row.open > now) return reply({ error: 'You are new to the boards. They open to you in ' + Math.ceil((row.open - now) / 36e5) + ' hours' }, 403);
   }
   if (data.act === 'climb') {
     const hero = cleanHero(data.hero, self.name), floor = Math.floor(Number(data.floor));

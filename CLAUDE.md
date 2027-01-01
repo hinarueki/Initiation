@@ -142,6 +142,16 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - Save codes start with `INIT3:` and a seal made from the rest. Older `INIT2:` codes still load, unless they hold `sv`, which only newer saves have.
 - The game runs on the player's own phone and its source is public, so someone determined can still cheat within the limits. This only stops what stands out.
 
+## Real time (update 36)
+
+- The sizes of numbers say nothing about a phone clock set forward, or about levels typed in by hand, so the service also times every hunt with its own clock. `S.age` counts the seconds the hunt has run, and `c` in `sumUp()` is the level without its cap.
+- `timed()` and `measure()` in the Worker keep one row per hunter in `pace`. `why` is `time` when the hunt ran more than an hour longer than really passed, `grow` when the level rose more than three usual hours an hour (`HOURS`, `FAST`) with 24 to spare (`AHEAD`). Honest simulated hunters used at most 11 of those 24. **If levelling gets faster, `HOURS` has to follow.**
+- A hunter who does not fit leaves every list. The game then goes back to the last save the service agreed with (`markGood`, kept under `KEY+'_good'`) and is given the time that really passed (`setBack`), so an honest player whose clock was wrong loses next to nothing. What it was before is kept under `KEY+'_ahead'`.
+- Someone past level 50 whom the service has never met waits two days for the boards (`WAIT`), or a new identity would be a way round this.
+- Pages from before update 36 still get answers but cannot change what the lists say about them.
+- A save that update 35 had put right is timed from that day (`sinceFix`), once. Only large jumps can be seen that way: a hunter who never stops slays up to 2.3 beasts a second at C and B, and the limit is 2.5.
+- Checks run at the live address with the real Worker. At any other address `pretend()` answers and nothing is timed.
+
 ## Balance
 
 - `TYP` and `TYPD` hold the power and Damage stat a typical player has on reaching each grade. Beast and boss health are worked out from them, so a beast takes a typical player a few seconds.
