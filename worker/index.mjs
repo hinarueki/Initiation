@@ -253,8 +253,10 @@ async function timed(request, db, me, x, was, now) {
   }
   // the first time. A save that was put right before this was counted is timed from that day
   if (was && typeof was === 'object' && Number.isFinite(was.l) && Number.isFinite(was.k)) {
-    const at = Math.min(now, Math.max(LIVE35, Number(was.at) || 0)), h = (now - at) / 36e5;
-    if (usual(x.c) - usual(was.l) > AHEAD + FAST * h || x.k - was.k > 5000 + 2.5 * 3600 * h) return { why: 'grow', open: 0 };
+    // what the list last said about them counts as well: it shows how far they were, and when. Nobody simulated who never slept did better than this for long
+    const at = Math.min(now, Math.max(LIVE35, Number(was.at) || 0)), h = (now - at) / 36e5, before = await db.prepare('SELECT race, seen FROM players WHERE pid = ?').bind(me).first();
+    const far = (l, until) => usual(l) - usual(was.l) > 16 + 2.4 * Math.max(0, until - at) / 36e5;
+    if (far(x.c, now) || (before && before.seen > at && far(before.race, before.seen)) || x.k - was.k > 5000 + 2.5 * 3600 * h) return { why: 'grow', open: 0 };
   }
   // someone far along whom nobody here has met waits two days for the boards, or a new name would be a way round all this
   const known = x.c <= 50 || await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first(), r = { v: x.v, u: usual(x.c), a: x.a, cu: AHEAD, ca: EARLY, at: now, open: known ? 0 : now + WAIT, why: '' };
@@ -282,8 +284,7 @@ async function players(request, db, data) {
   const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, bad = !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
   if (bad || data.fix === true) await db.batch([db.prepare('DELETE FROM ladder WHERE pid = ?').bind(me), db.prepare('DELETE FROM tower WHERE pid = ?').bind(me), db.prepare('DELETE FROM heroes WHERE pid = ?').bind(me)]);
   if (bad) await db.prepare('DELETE FROM players WHERE pid = ?').bind(me).run();
-  // a page from before update 36 cannot be timed, so it only says that its hunter is here
-  if (!sum && data.hide !== true) await db.prepare('UPDATE players SET seen = ? WHERE pid = ?').bind(now, me).run();
+  // a page from before update 36 cannot be timed, so it gets its answer but changes nothing in the list
   if (data.hide !== true && name && sum && !hidden) {
     // a scrambled network address, only to stop one person filling the list
     const who = await sha('players' + (request.headers.get('CF-Connecting-IP') || ''));

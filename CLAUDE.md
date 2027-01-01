@@ -149,7 +149,7 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - A hunter who does not fit leaves every list. The game then goes back to the last save the service agreed with (`markGood`, kept under `KEY+'_good'`) and is given the time that really passed (`setBack`), so an honest player whose clock was wrong loses next to nothing. What it was before is kept under `KEY+'_ahead'`.
 - Someone past level 50 whom the service has never met waits two days for the boards (`WAIT`), or a new identity would be a way round this.
 - Pages from before update 36 still get answers but cannot change what the lists say about them.
-- A save that update 35 had put right is timed from that day (`sinceFix`), once. Only large jumps can be seen that way: a hunter who never stops slays up to 2.3 beasts a second at C and B, and the limit is 2.5.
+- A save that update 35 had put right is timed from that day (`sinceFix`), once, and more strictly than others. What the list last said about that hunter counts too. A hunter who never stops slays up to 2.3 beasts a second at C and B, and the limit is 2.5.
 - Checks run at the live address with the real Worker. At any other address `pretend()` answers and nothing is timed.
 
 ## Balance

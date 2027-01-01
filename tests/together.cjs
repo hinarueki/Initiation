@@ -50,6 +50,8 @@ const service=async()=>{
   r=await as(6,{c:300});assert(r.good&&!on(r)&&r.wait===48);assert.match((await act(6,'climb',{floor:12,hero:hero(4)})).error,/not on the list/);at(6,0);sql.exec('UPDATE pace SET open=1 WHERE open>1');assert(on(await as(6,{c:300})));
   // a save put right before this was counted: what fits the time since is fine, what does not is not
   const was={l:200,k:78240,at:Date.now()-30*3600000},since=(Date.now()-Math.max(was.at,Date.UTC(2026,11,30,22,36)))/1000;assert.equal((await as(7,{c:380,k:78240+Math.round(since*3.5)},{was})).odd,'grow');assert.equal((await as(7,{c:520,k:78240+2000},{was})).odd,'grow');assert((await as(7,{c:200+Math.min(130,since/900),k:78240+Math.round(since*1.3)},{was})).good);
+  // and what the list knew of them before counts too, so waiting does not help
+  for(const[n,race,why]of[[8,370,'grow'],[9,300,undefined]]){sql.prepare('INSERT INTO players (pid,name,grade,race,seen) VALUES (?,?,5,?,?)').run(require('crypto').createHash('sha256').update(pid(n)).digest('base64url').slice(0,22),'P'+n,race,Date.now()-5*3600000);assert.equal((await as(n,{c:305,k:78240+2000},{was})).odd,why)}
   // nonsense is not timed, and breaks nothing
   for(const a of[-1,'x',null])assert.equal((await as(5,{a})).s,200)});
  await step('a save that does not add up stays off the boards',async()=>{const wk=()=>[sql.prepare('SELECT COUNT(*) AS n FROM tower').get().n,sql.prepare('SELECT COUNT(*) AS n FROM ladder').get().n,sql.prepare('SELECT COUNT(*) AS n FROM heroes').get().n];
