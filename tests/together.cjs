@@ -66,6 +66,8 @@ const service=async()=>{
   sql.exec('DELETE FROM watch');for(let i=0;i<3;i++){assert.equal((await join(5,3,{sum:{...SUM,a:9e6+i}})).odd,'time');assert((await up(5,45)).good)}assert.equal(W(5),undefined);
   // with the maker's key
   r=await own('players');assert(r.hunters.some(h=>h.name==='P5'&&h.timed));assert(!JSON.stringify(r).includes(pid(5)));r=await own('ban',{id:key(5),on:true});assert(r.hunters.some(h=>h.name==='P5'&&h.banned&&h.why==='maker'));assert((await up(5,45)).banned);assert.equal((await own('ban',{id:key(5),on:false})).s,200);r=await up(5,45);assert(!r.banned&&on(r));
+  // banned before they open the new version: an unfair save is still sent back, a fair one is not
+  {const was={l:200,k:78240,at:Date.now()-30*3600000};for(const[n,race,odd]of[[3,370,'grow'],[4,300,undefined]]){sql.prepare('DELETE FROM pace WHERE pid=?').run(key(n));sql.prepare('INSERT OR REPLACE INTO players (pid,name,grade,race,seen) VALUES (?,?,5,?,?)').run(key(n),'P'+n,race,Date.now()-5*3600000);await own('ban',{id:key(n),on:true});const r=await join(n,5,{sum:{...SUM,c:305,k:80240},was});assert(r.banned);assert.equal(r.odd,odd)}}
   for(const b of[{id:'x',on:true},{id:5},{}])assert.equal((await own('ban',b)).s,400);assert.equal((await own('ban',{id:'a'.repeat(22),on:true})).s,404);
   const now=await(await w.fetch(new Request('https://x.test/time'),env)).json();assert(Math.abs(now.now-Date.now())<2000&&now.new===0);sql.exec('DELETE FROM watch')});
  await step('a save that does not add up stays off the boards',async()=>{const wk=()=>[sql.prepare('SELECT COUNT(*) AS n FROM tower').get().n,sql.prepare('SELECT COUNT(*) AS n FROM ladder').get().n,sql.prepare('SELECT COUNT(*) AS n FROM heroes').get().n];

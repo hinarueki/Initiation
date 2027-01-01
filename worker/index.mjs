@@ -29,7 +29,7 @@ async function setup(db) {
     // how far each hunter had come when they were last timed, see `timed`
     db.prepare('CREATE TABLE IF NOT EXISTS pace (pid TEXT PRIMARY KEY, v INTEGER, u REAL, a REAL, cu REAL, ca REAL, at INTEGER, open INTEGER)'),
     // who was caught with more than a hunt could give, how often, and who is banned
-    db.prepare('CREATE TABLE IF NOT EXISTS watch (pid TEXT PRIMARY KEY, name TEXT, n INTEGER, out INTEGER, banned INTEGER, why TEXT, at INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS watch (pid TEXT PRIMARY KEY, name TEXT, n INTEGER, out INTEGER, banned INTEGER, why TEXT, at INTEGER, race INTEGER, seen INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS tower (week INTEGER, pid TEXT, name TEXT, floor INTEGER, score INTEGER, PRIMARY KEY (week, pid))'),
     db.prepare('CREATE TABLE IF NOT EXISTS saves (id TEXT PRIMARY KEY, data TEXT, n INTEGER, at INTEGER, who TEXT)')
   ]);
@@ -162,10 +162,14 @@ async function people(request, db, path) {
     let b;
     try { b = await request.json(); } catch { return reply({ error: 'Bad request' }, 400); }
     if (typeof b?.id !== 'string' || !/^[\w-]{22}$/.test(b.id)) return reply({ error: 'Bad request' }, 400);
-    const now = Date.now(), m = await watched(db, b.id), p = await db.prepare('SELECT name FROM players WHERE pid = ?').bind(b.id).first();
+    const now = Date.now(), m = await watched(db, b.id), p = await db.prepare('SELECT name, race, seen FROM players WHERE pid = ?').bind(b.id).first();
     if (!m && !p) return reply({ error: 'That hunter has gone' }, 404);
     const name = p?.name || m?.name || '';
-    if (b.on === true) { await note(db, b.id, name, m?.n || 0, m?.out || 0, now, 'maker', now); await offAll(db, b.id); }
+    if (b.on === true) { await note(db, b.id, name, m?.n || 0, m?.out || 0, now, 'maker', now);
+      // how far they were, and when, is kept: a ban must not wipe out what shows that a save needs putting right
+      if (p) await db.prepare('UPDATE watch SET race = ?, seen = ? WHERE pid = ?').bind(p.race, p.seen, b.id).run();
+      await offAll(db, b.id);
+    }
     else await note(db, b.id, name, 0, 0, 0, '', now);
   }
   const { results } = await db.prepare('SELECT p.pid AS id, p.name, p.grade, p.race, p.seen, t.at AS timed, t.open, w.n, w.banned, w.why FROM players p LEFT JOIN pace t ON t.pid = p.pid LEFT JOIN watch w ON w.pid = p.pid ORDER BY p.race DESC LIMIT 200').all();
@@ -305,7 +309,7 @@ async function timed(request, db, me, x, was, now) {
   // the first time. A save that was put right before this was counted is timed from that day
   if (was && typeof was === 'object' && Number.isFinite(was.l) && Number.isFinite(was.k)) {
     // what the list last said about them counts as well: it shows how far they were, and when. Nobody simulated who never slept did better than this for long
-    const at = Math.min(now, Math.max(LIVE35, Number(was.at) || 0)), h = (now - at) / 36e5, before = await db.prepare('SELECT race, seen FROM players WHERE pid = ?').bind(me).first();
+    const at = Math.min(now, Math.max(LIVE35, Number(was.at) || 0)), h = (now - at) / 36e5, before = await db.prepare('SELECT race, seen FROM players WHERE pid = ?').bind(me).first() || await db.prepare('SELECT race, seen FROM watch WHERE pid = ? AND race > 0').bind(me).first();
     const far = (l, until) => usual(l) - usual(was.l) > 16 + 2.4 * Math.max(0, until - at) / 36e5;
     if (far(x.c, now) || (before && before.seen > at && far(before.race, before.seen)) || x.k - was.k > 5000 + 2.5 * 3600 * h) return { why: 'grow', open: 0 };
   }
