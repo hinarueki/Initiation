@@ -89,9 +89,10 @@ async function load(){$('note').textContent='Loading…';$('list').textContent='
 const GR='GFEDCBAS'.split('').concat('God'),ago=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
 async function hunters(ban){const N=$('whonote'),B=$('people');N.textContent='Loading…';
  try{const r=await fetch(ban?'/inbox/ban':'/inbox/players',{method:ban?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:ban?JSON.stringify(ban):undefined});if(!r.ok)throw 0;const {now,hunters:L}=await r.json();B.textContent='';N.textContent=L.length?'A ban takes someone off the player list, duels and every board at once. Their own game goes on.':'Nobody yet.';
-  for(const p of L){const a=document.createElement('article'),h=document.createElement('b'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');h.textContent=p.name||'No name';t.textContent=p.seen?GR[p.grade]+'-grade, level '+p.race+'. Seen '+ago(now-p.seen):'Not on the list now';
-   s.textContent=p.banned?(p.why==='twice'?'BANNED, caught cheating twice. '+ago(now-p.banned):'BANNED by you '+ago(now-p.banned)):[p.seen&&(p.timed?'Checked':'Not checked yet, has not opened the new version'),p.n&&'caught '+p.n+(p.n>1?' times':' time'),p.open>now&&'new here, waits for the boards'].filter(Boolean).join(', ');
-   b.textContent=p.banned?'Lift the ban':'Ban';b.style.marginTop='8px';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=p.banned?'Tap again to let them back':'Tap again to ban '+(p.name||'them');return}b.disabled=true;hunters({id:p.id,on:!p.banned})};a.append(h,t,s,document.createElement('br'),b);B.append(a)}}
+  for(const p of L){const a=document.createElement('article'),h=document.createElement('b'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');h.textContent=p.name||'No name';t.textContent=p.seen?GR[p.grade]+'-grade, level '+p.race+'. Seen '+ago(now-p.seen):'Not on the list now. '+(p.timed?'Level '+p.level+' when last checked, '+ago(now-p.timed):'Has not opened the new version');
+   s.textContent=p.banned?(p.why==='twice'?'BANNED, caught cheating twice. '+ago(now-p.banned):'BANNED by you '+ago(now-p.banned)):[p.seen&&(p.timed?'Checked':'Not checked yet, has not opened the new version'),p.n&&'caught '+p.n+(p.n>1?' times':' time'),p.open>now&&'waits '+Math.ceil((p.open-now)/36e5)+' hours for the boards',!p.seen&&p.why==='back'&&'let back by you, shows up when they next play'].filter(Boolean).join(', ');
+   b.textContent=p.banned?'Lift the ban':'Ban';b.style.marginTop='8px';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=p.banned?'Tap again to let them back':'Tap again to ban '+(p.name||'them');return}b.disabled=true;hunters({id:p.id,on:!p.banned})};a.append(h,t,s,document.createElement('br'),b);
+   if(!p.banned&&p.open>now){const c=document.createElement('button');c.textContent='Let them in now';c.style.cssText='margin:8px 0 0 8px';c.onclick=()=>{c.disabled=true;hunters({id:p.id,on:false})};a.append(c)}B.append(a)}}
  catch(e){N.textContent='That did not work. Try again.'}}
 $('who').ontoggle=()=>{if($('who').open)hunters()};
 $('again').onclick=load;load();
@@ -146,11 +147,12 @@ const note = (db, me, name, n, out, banned, why, at) => db.prepare('INSERT INTO 
 const offAll = (db, me, tables = ['players', 'heroes', 'ladder', 'tower', 'raid']) => db.batch(tables.map(t => db.prepare('DELETE FROM ' + t + ' WHERE pid = ?').bind(me)));
 // Someone caught once may come back when their hunt is right again. Caught a second time, they are banned until the maker lifts it.
 // out is 1 from being caught until the hunt fits again, so one and the same cheat is never counted twice. before: caught already, before any of this was kept
-async function judge(db, me, name, cheated, fits, before, now) {
+async function judge(db, me, name, cheated, fits, before, waits, now) {
   let m = await watched(db, me);
   if (!m && before) m = { name, n: 1, out: 0, banned: 0, why: '', at: now, fresh: true };
   if (cheated && !m?.out) { const n = (m?.n || 0) + 1; m = { name: name || m?.name || '', n, out: 1, banned: m?.banned || (n > 1 ? now : 0), why: m?.banned ? m.why : n > 1 ? 'twice' : '', at: now, fresh: true }; }
   else if (!cheated && fits && m?.out) m = { ...m, out: 0, fresh: true };
+  if (!m && waits) m = { name, n: 0, out: 0, banned: 0, why: '', at: now, fresh: true };
   if (m?.fresh) await note(db, me, m.name, m.n, m.out, m.banned, m.why, m.at);
   return m;
 }
@@ -170,10 +172,15 @@ async function people(request, db, path) {
       if (p) await db.prepare('UPDATE watch SET race = ?, seen = ? WHERE pid = ?').bind(p.race, p.seen, b.id).run();
       await offAll(db, b.id);
     }
-    else await note(db, b.id, name, 0, 0, 0, '', now);
+    else {
+      // whoever the maker lets back is let back now: no waiting, whether they have opened the game since or not
+      await note(db, b.id, name, 0, 0, 0, 'back', now);
+      await db.prepare('UPDATE pace SET open = 0 WHERE pid = ?').bind(b.id).run();
+    }
   }
   const { results } = await db.prepare('SELECT p.pid AS id, p.name, p.grade, p.race, p.seen, t.at AS timed, t.open, w.n, w.banned, w.why FROM players p LEFT JOIN pace t ON t.pid = p.pid LEFT JOIN watch w ON w.pid = p.pid ORDER BY p.race DESC LIMIT 200').all();
-  const gone = (await db.prepare('SELECT pid AS id, name, n, banned, why FROM watch WHERE (banned > 0 OR n > 0) AND pid NOT IN (SELECT pid FROM players) ORDER BY at DESC LIMIT 100').all()).results;
+  // those who are not on the list: banned, caught, waiting, or let back and not seen since. Their level is worked out from when they were last timed
+  const gone = (await db.prepare('SELECT w.pid AS id, w.name, w.n, w.banned, w.why, t.at AS timed, t.open, t.u FROM watch w LEFT JOIN pace t ON t.pid = w.pid WHERE w.pid NOT IN (SELECT pid FROM players) ORDER BY w.at DESC LIMIT 100').all()).results.map(({ u, ...h }) => ({ ...h, level: u === null ? null : levelAt(u) }));
   return reply({ now: Date.now(), hunters: [...gone, ...results] });
 }
 
@@ -291,6 +298,7 @@ const pick = data => Object.fromEntries(Object.entries(CHOICES).filter(([k, ok])
 // Honest hunters never earned more than three usual hours an hour for long, and were at most eleven ahead of that. Every purse starts full and fills again with time.
 const HOURS = [[0, 0], [50, 22], [200, 52], [300, 101], [400, 175], [500, 245], [600, 322]], FAST = 3, AHEAD = 24, EARLY = 3600, WAIT = 48 * 36e5, LIVE35 = Date.UTC(2026, 11, 30, 22, 36);
 const usual = l => { const i = Math.max(1, HOURS.findIndex(h => l <= h[0])), x = Math.min(600, l), [a, b] = l >= 600 ? HOURS.slice(-2) : [HOURS[i - 1], HOURS[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+const levelAt = u => { let l = 0; while (l < 600 && usual(l + 1) <= u + 1e-6) l++; return l; };
 const isTimed = x => !!x && typeof x === 'object' && ['a', 'c', 'v', 'k'].every(k => Number.isFinite(x[k]) && x[k] >= 0);
 // where a hunter stands now, from where they stood. why is empty when it fits, 'time' when the hunt ran for longer than really passed, 'grow' when the level did not come from hunting
 function measure(row, x, now) {
@@ -314,7 +322,7 @@ async function timed(request, db, me, x, was, now) {
     if (far(x.c, now) || (before && before.seen > at && far(before.race, before.seen)) || x.k - was.k > 5000 + 2.5 * 3600 * h) return { why: 'grow', open: 0 };
   }
   // someone far along whom nobody here has met waits two days for the boards, or a new name would be a way round all this
-  const known = x.c <= 50 || await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first(), r = { v: x.v, u: usual(x.c), a: x.a, cu: AHEAD, ca: EARLY, at: now, open: known ? 0 : now + WAIT, why: '' };
+  const known = x.c <= 50 || await db.prepare('SELECT pid FROM players WHERE pid = ?').bind(me).first() || await db.prepare("SELECT pid FROM watch WHERE pid = ? AND why = 'back'").bind(me).first(), r = { v: x.v, u: usual(x.c), a: x.a, cu: AHEAD, ca: EARLY, at: now, open: known ? 0 : now + WAIT, why: '' };
   // no more than thirty new hunters a day from one address, so nobody can fill the table
   if (!await count(db, await sha('pace' + (request.headers.get('CF-Connecting-IP') || '')), 'pace', 30)) return { ...r, open: now + WAIT };
   await keep(r);
@@ -337,7 +345,7 @@ async function players(request, db, data) {
   }
   // a save that was put right, one that does not add up, or one that grew faster than time allows takes its places on the boards with it
   const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, cheated = data.fix === true || !!tooMuch(data.sum) || pace?.why === 'grow';
-  const mark = await judge(db, me, name, cheated, !!pace && !pace.why, !!data.was && data.fix !== true, now), banned = !!mark?.banned, bad = banned || !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
+  const mark = await judge(db, me, name, cheated, !!pace && !pace.why, !!data.was && data.fix !== true, pace?.open > now && !!name, now), banned = !!mark?.banned, bad = banned || !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
   if (bad || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
   if (bad) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
   // a page from before update 36 cannot be timed, so it gets its answer but changes nothing in the list
