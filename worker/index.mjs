@@ -246,32 +246,33 @@ async function handle(request, env, ctx) {
   return reply({ error: 'Not found' }, 404);
 }
 
-// each boss lasts a week (from Monday 00:00 UTC) with one attack a day. Scores come from the game itself,
-// so this limits abuse but can't prove them
+// each boss lasts three days (from 00:00 UTC) with one attack a day. Scores come from the game itself,
+// so this limits abuse but can't prove them. In the raid table, week is the number of the boss
 const today = () => Math.floor(Date.now() / 864e5);
 const weekOf = day => Math.floor((day + 3) / 7);
 const sha = async s => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).slice(0, 22);
 const validId = p => typeof p === 'string' && /^[0-9a-f]{32}$/.test(p);
 
 async function board(db, pid) {
-  const week = weekOf(today()), me = validId(pid) ? await sha(pid) : '';
-  const all = async w => (await db.prepare('SELECT pid, name, dmg FROM raid WHERE week = ? ORDER BY dmg DESC, pid').bind(w).all()).results;
-  const now = await all(week), before = await all(week - 1);
-  const at = now.findIndex(r => r.pid === me), was = before.findIndex(r => r.pid === me);
+  const boss = bossOf(today()), me = validId(pid) ? await sha(pid) : '', KEPT = 5;
+  const rows = (await db.prepare('SELECT week, pid, name, dmg FROM raid WHERE week >= ? AND week <= ? ORDER BY dmg DESC, pid').bind(boss - KEPT, boss).all()).results;
+  const of = w => rows.filter(r => r.week === w), now = of(boss), at = now.findIndex(r => r.pid === me), past = [];
+  // how you did against the bosses before this one, so a prize can still be claimed two weeks later
+  for (let w = boss - KEPT; w < boss; w++) { const all = of(w), was = all.findIndex(r => r.pid === me); if (was >= 0) past.push({ week: w, rank: was + 1, players: all.length }); }
   return {
-    week, players: now.length,
+    week: boss, players: now.length,
     top: now.slice(0, 10).map(r => ({ name: r.name, dmg: r.dmg, you: r.pid === me })),
     you: at < 0 ? null : { rank: at + 1, dmg: now[at].dmg },
-    prev: was < 0 ? null : { week: week - 1, rank: was + 1, players: before.length }
+    past, prev: past.find(p => p.week === boss - 1) || null
   };
 }
 
 async function attack(request, db, data) {
-  const now = today(), week = weekOf(now), damage = Math.round(Number(data?.damage)), day = data?.day;
+  const now = today(), week = bossOf(now), damage = Math.round(Number(data?.damage)), day = data?.day;
   const name = String(data?.name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 24);
   if (!validId(data?.pid) || !name || !(damage > 0 && damage < 1e13)) return reply({ error: 'Bad request' }, 400);
-  // a score that could not be sent yesterday still counts, as long as it is the same boss
-  if (data.week !== week || (day !== now && day !== now - 1) || weekOf(day) !== week) return reply({ error: 'That boss has left' }, 409);
+  // a score that could not be sent yesterday still counts, as long as it is the same boss. Pages from before update 38 still count in weeks
+  if ((day !== now && day !== now - 1) || bossOf(day) !== week || (data.week !== week && data.week !== weekOf(day))) return reply({ error: 'That boss has left' }, 409);
   const me = await sha(data.pid), who = await sha(week + (request.headers.get('CF-Connecting-IP') || ''));
   if ((await watched(db, me))?.banned) return reply({ error: BANNED }, 403);
   const mine = await db.prepare('SELECT last FROM raid WHERE week = ? AND pid = ?').bind(week, me).first();
@@ -279,10 +280,10 @@ async function attack(request, db, data) {
   if (!mine) {
     const same = await db.prepare('SELECT COUNT(*) AS n FROM raid WHERE week = ? AND who = ?').bind(week, who).first();
     const all = await db.prepare('SELECT COUNT(*) AS n FROM raid WHERE week = ?').bind(week).first();
-    if (same.n >= 10 || all.n >= 500) return reply({ error: 'Full for this week' }, 429);
+    if (same.n >= 10 || all.n >= 500) return reply({ error: 'Full for this boss' }, 429);
   }
   await db.prepare('INSERT INTO raid (week, pid, name, dmg, last, who) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(week, pid) DO UPDATE SET dmg = dmg + excluded.dmg, last = excluded.last, name = excluded.name').bind(week, me, name, damage, day, who).run();
-  await db.prepare('DELETE FROM raid WHERE week < ?').bind(week - 3).run();
+  await db.prepare('DELETE FROM raid WHERE week < ?').bind(week - 6).run();
   return reply({ ok: true });
 }
 
@@ -346,8 +347,9 @@ async function players(request, db, data) {
   // a save that was put right, one that does not add up, or one that grew faster than time allows takes its places on the boards with it
   const sum = isTimed(data.sum) ? data.sum : null, pace = sum && !tooMuch(sum) ? await timed(request, db, me, sum, data.was, now) : null, cheated = data.fix === true || !!tooMuch(data.sum) || pace?.why === 'grow';
   const mark = await judge(db, me, name, cheated, !!pace && !pace.why, !!data.was && data.fix !== true, pace?.open > now && !!name, now), banned = !!mark?.banned, bad = banned || !!tooMuch(data.sum) || !!pace?.why, hidden = bad || pace?.open > now;
-  if (bad || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
-  if (bad) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
+  // a clock that ran ahead is no cheating: they keep the place they had and nothing new counts until the hunt is back in real time
+  if (bad && (banned || pace?.why !== 'time') || data.fix === true) await offAll(db, me, ['ladder', 'tower', 'heroes']);
+  if (bad && (banned || pace?.why !== 'time')) await offAll(db, me, banned ? ['players', 'raid'] : ['players']);
   // a page from before update 36 cannot be timed, so it gets its answer but changes nothing in the list
   if (data.hide !== true && name && sum && !hidden) {
     // a scrambled network address, only to stop one person filling the list
@@ -377,29 +379,37 @@ async function players(request, db, data) {
 }
 
 // <arena> these lines stand in both index.html and worker/index.mjs, and tests/arena.cjs checks that they match
-// a duel is three rounds. Before each, both hunters pick a stance in secret, and one that beats the other earns a free blow.
-// a stance beats one other: [name, the one it beats, how it is described]
-const STANCE = { bold: ['Bold', 'patient', 'boldly'], patient: ['Patient', 'guarded', 'patiently'], guarded: ['Guarded', 'bold', 'with their guard up'] };
+// a duel is five rounds. What the other hunter is about to do is always shown, and always true: this round's move and the one after it, and how hard each will land.
+// You answer with a move of your own. One that beats theirs lands a free blow, and one that loses to theirs takes it. The same move twice running never wins, for either side.
+// a move beats one other: [name, the one it beats, what it does to it]
+const STANCE = { bold: ['Strike', 'patient', 'cuts through'], patient: ['Trick', 'guarded', 'slips past'], guarded: ['Guard', 'bold', 'turns back'] };
 // the shared goal of the week, in turn: [what counts, what it is called, how much each hunter is good for in a week]
 const WEEKLY = [['kill', 'Slay beasts', 90000], ['rare', 'Slay Uncommon or better beasts', 25000], ['gather', 'Gather supplies at camp', 20000]], STEPS_AT = [.25, .6, 1];
-const ROUNDS = 3, BLOWS = 6, beats = k => Object.keys(STANCE).find(s => STANCE[s][1] === k);
-// what hunter h will probably do next. mine and theirs are the stances so far, seen from h's side:
-// first the one they like, then the one that just worked, or the one that would have worked
-const lean = (h, mine, theirs) => { const a = mine[mine.length - 1], b = theirs[mine.length - 1]; return !a ? h.sn : STANCE[a][1] === b ? a : STANCE[b][1] === a ? beats(b) : h.sn; };
-// they do it about two times in three
-const nextStance = (h, mine, theirs, seed) => { const n = (Math.imul(seed ^ (mine.length + 1) * 0x9E3779B1, 0x85EBCA6B) >>> 9) % 600; return n < 300 ? lean(h, mine, theirs) : Object.keys(STANCE)[n % 3]; };
+const ROUNDS = 5, BLOWS = 4, FORCE = [0, 5, 11, 22], beats = k => Object.keys(STANCE).find(s => STANCE[s][1] === k);
+// what hunter h will do in a duel, settled before it starts: [move, how hard, from 1 to 3] for each round. They favour the move they like themselves, and often stay with one
+const plan = (h, seed) => {
+  const K = Object.keys(STANCE), L = [], n = i => (Math.imul((seed ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0, 0x85EBCA6B) >>> 9) % 1000;
+  for (let i = 0; i < ROUNDS; i++) { const a = n(i), was = i && L[i - 1][0]; L.push([i && a < 200 ? was : a % 2 && K.includes(h.sn) ? h.sn : K[Math.floor(a / 7) % 3], [1, 1, 2, 2, 3][n(i + 20) % 5]]); }
+  // at least one of them is heavy
+  if (!L.some(x => x[1] === 3)) L[1 + n(40) % 4][1] = 3;
+  return L;
+};
+// who wins a round: 0 is you, 1 is them, -1 is nobody. x and y are the moves, wasX and wasY the ones before
+const clash = (x, y, wasX, wasY) => STANCE[x][1] === y ? x === wasX ? -1 : 0 : STANCE[y][1] === x ? y === wasY ? -1 : 1 : -1;
+// the skill behind a move: the finest one you carry of its kind. It makes a free blow up to a third harder
+const BACKS = { bold: 's', patient: 'wbh', guarded: 'g' }, behind = (h, k) => h.sk.filter(s => BACKS[k].includes(s[1])).sort((a, b) => b[2] - a[2])[0] || null;
 // two hunters strike in turn until one falls. Power is measured against each hunter's own level, so any two can meet.
-// a, b: the hunters. sa, sb: their stance in each round. With fewer than three of them the fight stops where the next has to be chosen.
-// Each line of the log is [who, kind, id, rarity, harm, lucky, healed, life of a, life of b, what happened]. at: where each round starts in it. edge: who won each choice, or -1
+// a, b: the hunters. sa, sb: their move in each round. With fewer than five of them the fight stops where the next has to be chosen.
+// Each line of the log is [who, kind, id, rarity, harm, lucky, healed, life of a, life of b, what happened, the skill behind a free blow]. at: where each round starts in it. edge: who won each choice, or -1
 function spar(a, b, sa, sb, seed) {
   let n = seed >>> 0;
   const rnd = () => { n = (n + 0x6D2B79F5) >>> 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const side = (h, foe) => {
     const all = [...h.mk, ...h.ta], has = k => all.includes(k);
-    const life = Math.round(150 + 20 * Math.max(0, foe.g - h.g) + (foe.ul && !h.ul ? 18 : 0) + 2.2 * all.length);
-    return { h, has, life, full: life, atk: Math.pow(Math.min(1.6, Math.max(.5, h.w)), .4) * (1 + .03 * ['drake', 'sun', 'arms8', 'giant', 'burn'].filter(has).length), luck: .08 + .35 * Math.min(.75, Math.max(0, h.d)), turn: 0, sk: 0, uc: 0, up: 0, ward: 0, open: 0, spent: false };
+    const life = Math.round(180 + 12 * Math.max(0, foe.g - h.g) + (foe.ul && !h.ul ? 18 : 0) + 2.2 * all.length);
+    return { h, has, life, full: life, atk: Math.pow(Math.min(1.6, Math.max(.5, h.w)), .3) * (1 + .03 * ['drake', 'sun', 'arms8', 'giant', 'burn'].filter(has).length), luck: .08 + .35 * Math.min(.75, Math.max(0, h.d)), turn: 0, sk: 0, uc: 0, up: 0, ward: 0, open: 0, spent: false };
   };
-  const A = side(a, b), B = side(b, a), log = [], at = [], edge = [];
+  const A = side(a, b), B = side(b, a), log = [], at = [], edge = [], force = plan(b, seed).map(x => x[1]);
   if (A.has('ambush')) B.life = Math.round(B.life * .9);
   if (B.has('ambush')) A.life = Math.round(A.life * .9);
   const start = [A.life, B.life];
@@ -409,12 +419,15 @@ function spar(a, b, sa, sb, seed) {
     if (r < ROUNDS && Number.isInteger(r)) {
       const x = sa[r], y = sb[r];
       if (!x || !y) { open = true; break; }
-      const e = STANCE[x][1] === y ? 0 : STANCE[y][1] === x ? 1 : -1;
+      const e = clash(x, y, sa[r - 1], sb[r - 1]);
       at.push(log.length); edge.push(e); who = e < 0 ? rnd() < .5 ? 0 : 1 : e;
       if (e >= 0) {
-        // the free blow. It cannot end a duel, so every round is played
-        const me = e ? B : A, foe = e ? A : B, dmg = Math.min(foe.life - 1, Math.round(11 * me.atk * (.9 + .2 * rnd())));
-        if (dmg > 0) { foe.life -= dmg; log.push([e, 'c', e ? y : x, 0, dmg, 0, 0, A.life, B.life, 'counter']); }
+        // the free blow
+        const me = e ? B : A, foe = e ? A : B, s = behind(me.h, e ? y : x), dmg = Math.min(foe.life, Math.round(FORCE[force[r]] * me.atk * (s ? 1.05 + .04 * s[2] : 1) * (.92 + .16 * rnd())));
+        foe.life -= dmg;
+        if (foe.life <= 0 && foe.has('undying') && !foe.spent) { foe.spent = true; foe.life = 20; }
+        log.push([e, 'c', e ? y : x, force[r], dmg, 0, 0, A.life, B.life, 'counter', s ? s[0] : '']);
+        if (foe.life <= 0) break;
       }
     }
     const me = who ? B : A, foe = who ? A : B, h = me.h;
@@ -449,7 +462,7 @@ const SHADES = [
   { n: 'Ninepence', g: 3, r: 120, st: 'Archer', p: 'Artisan', w: .85, d: .15, sn: 'guarded', q: 3, sk: ['shot:s:2', 'smoke:g:2', 'rain:s:2'], ul: 'flock', mk: ['gale', 'frost'], ta: ['ambush', 'echo'] },
   { n: 'The Toll Keeper', g: 4, r: 260, st: 'Melee', p: 'Slayer', w: .9, d: .15, sn: 'guarded', q: 4, sk: ['quake:s:3', 'riposte:g:3', 'cleave:s:4', 'whirl:s:3'], ul: 'titan', mk: ['ember', 'horns', 'drake'], ta: ['ambush', 'finish', 'giant'] },
   { n: 'Marrow and Lace', g: 6, r: 440, st: 'Archer', p: 'Seeker', w: 1.3, d: .5, sn: 'bold', q: 5, sk: ['pierce:s:4', 'venom:s:4', 'split:s:4', 'smoke:g:4', 'rain:s:4'], ul: 'eclipse', mk: ['shade', 'halo', 'raven', 'rime', 'owl'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin'] },
-  { n: 'The Pale Examiner', g: 7, r: 540, st: 'Mage', p: 'Artisan', w: 1.6, d: .6, sn: 'patient', q: 6, sk: ['meteor:s:5', 'chain:s:5', 'mirror:g:5', 'chaos:s:5', 'ice:w:5', 'fire:s:5'], ul: 'hole', mk: ['gale', 'frost', 'blades', 'bloom', 'wyrm', 'moon'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin', 'undying'] }
+  { n: 'The Pale Examiner', g: 7, r: 540, st: 'Mage', p: 'Artisan', w: 1.3, d: .5, sn: 'patient', q: 6, sk: ['meteor:s:5', 'chain:s:5', 'mirror:g:5', 'chaos:s:5', 'ice:w:5', 'fire:s:5'], ul: 'hole', mk: ['gale', 'frost', 'blades', 'bloom', 'wyrm', 'moon'], ta: ['ambush', 'echo', 'finish', 'restless', 'twin', 'undying'] }
 ].map((s, i) => ({ ...s, id: 'house' + i, e: s.g, pr: '', sk: s.sk.map(x => { const [id, k, q] = x.split(':'); return [id, k, +q]; }), wn: Array(13).fill(s.q), uq: {} }));
 // the names a hunter may wear. Others only ever see words from these two lists. Boon titles go from Common to God
 const TITLES={bd:['Brawler','Beast Breaker','Ravager','Warlord','Titan Feller','Arm of Calamity','Hand of Ruin','The Unbroken Storm'],bx:['Student','Keen Mind','Scholar of the Hunt','Sage','Enlightened One','Mind Beyond Mortals','Keeper of All Pages','The One Who Knows'],
@@ -482,6 +495,8 @@ const tooMuch = x => {
   if (n('l') >= 200 && k < n('l') * n('l') / 20) out.push('l');
   return out.join('');
 };
+// a new world boss every three days. Until 4 January 2027 there was one a week, and the count simply goes on from there
+const BOSS3 = 20822, bossOf = d => d < BOSS3 ? Math.floor((d + 3) / 7) : 2975 + Math.floor((d - BOSS3) / 3), bossEnd = d => d < BOSS3 ? (bossOf(d) + 1) * 7 - 3 : BOSS3 + 3 * (bossOf(d) - 2974);
 // </arena>
 
 // a hunter as others will see it. Anything unknown is dropped, and anything impossible is refused
@@ -567,13 +582,12 @@ async function climbs(db, me) {
   return { week, top: now.slice(0, 10).map(x => ({ id: x.pid, name: x.name, floor: x.floor, score: x.score, you: x.pid === me })), you: at < 0 ? null : { rank: at + 1, floor: now[at].floor, score: now[at].score }, prev: was < 0 ? null : { week: week - 1, rank: was + 1, players: before.length } };
 }
 // one more choice from each side. The fight is worked out again from the start, which always gives the same blows up to here
+const keepBout = (db, me, b) => db.prepare('INSERT OR REPLACE INTO bouts (pid, foe, seed, mine, theirs, sa, sb, again, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(me, b.foe, b.seed, JSON.stringify(b.mine), JSON.stringify(b.theirs), b.sa.join(), b.sb.join(), b.again, Date.now()).run();
 async function nextRound(db, me, name, b, stance) {
-  b.sb.push(nextStance(b.theirs, b.sb, b.sa, b.seed)); b.sa.push(stance);
-  const res = spar(b.mine, b.theirs, b.sa, b.sb, b.seed), out = { ...res, me: b.mine, foe: b.theirs, mine: b.sa, theirs: b.sb };
-  if (!res.over) {
-    await db.prepare('INSERT OR REPLACE INTO bouts (pid, foe, seed, mine, theirs, sa, sb, again, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(me, b.foe, b.seed, JSON.stringify(b.mine), JSON.stringify(b.theirs), b.sa.join(), b.sb.join(), b.again, Date.now()).run();
-    return out;
-  }
+  // what they do was settled when the duel began, so what the page was shown is always what happens
+  const will = plan(b.theirs, b.seed); b.sa.push(stance); b.sb = will.slice(0, b.sa.length).map(x => x[0]);
+  const res = spar(b.mine, b.theirs, b.sa, b.sb, b.seed), out = { ...res, mine: b.sa, theirs: b.sb };
+  if (!res.over) { await keepBout(db, me, b); return { ...out, next: will.slice(b.sa.length, b.sa.length + 2) }; }
   // the row goes first, so a duel can only be paid once
   const row = await db.prepare('DELETE FROM bouts WHERE pid = ? RETURNING pid').bind(me).first();
   if (!row && b.sa.length > 1) return { ...out, pts: 0, ...await standing(db, me) };
@@ -616,12 +630,17 @@ async function social(db, data) {
     await db.prepare('DELETE FROM tower WHERE week < ?').bind(week - 2).run();
     return reply(await climbs(db, me));
   }
+  // duels changed with update 38, and a page from before it would show the wrong thing
+  if ((data.act === 'duel' || data.act === 'round') && data.rounds !== ROUNDS) return reply({ error: 'Duels work in a new way now. Close the game and open it again' }, 426);
   if (data.act === 'round') {
     // the next choice in a duel that is under way. It was counted when it began, so one that is left unfinished is simply lost
     const b = await db.prepare('SELECT * FROM bouts WHERE pid = ? AND at > ?').bind(me, Date.now() - 36e5).first();
     if (!b) return reply({ error: 'That duel is over' }, 404);
     if (!Object.hasOwn(STANCE, String(data.stance))) return reply({ error: 'Bad request' }, 400);
-    return reply(await nextRound(db, me, self.name, { ...b, mine: JSON.parse(b.mine), theirs: JSON.parse(b.theirs), sa: b.sa.split(','), sb: b.sb.split(',') }, data.stance));
+    const bout = { ...b, mine: JSON.parse(b.mine), theirs: JSON.parse(b.theirs), sa: b.sa ? b.sa.split(',') : [], sb: [] };
+    // an answer that got lost on the way is given again, not counted twice
+    if (Number.isInteger(data.n) && data.n >= 0 && data.n < bout.sa.length) data.stance = bout.sa.splice(data.n)[0];
+    return reply(await nextRound(db, me, self.name, bout, data.stance));
   }
   const house = SHADES.find(s => s.id === data.id), other = typeof data.id === 'string' && data.id !== me && !house && await db.prepare('SELECT name, data FROM players LEFT JOIN heroes ON heroes.pid = players.pid WHERE players.pid = ?').bind(data.id).first();
   if (!house && !other) return reply({ error: 'That hunter has gone' }, 404);
@@ -629,15 +648,13 @@ async function social(db, data) {
   if (data.act === 'hero') return hero ? reply({ hero, helped: await done(db, me, 'help') > 0 }) : reply({ error: 'That hunter has gone' }, 404);
   if (data.act === 'duel') {
     const mine = cleanHero(data.hero, self.name) || (self.data ? JSON.parse(self.data) : null);
-    if (!hero || !mine || !Object.hasOwn(STANCE, String(data.stance))) return reply({ error: 'Bad request' }, 400);
+    if (!hero || !mine) return reply({ error: 'Bad request' }, 400);
     const n = await count(db, me, 'duel', DUELS);
     if (!n) return reply({ error: 'No ranked duels left today' }, 429);
     const again = await count(db, me, 'duel:' + data.id, 99) > 1, seed = crypto.getRandomValues(new Uint32Array(1))[0];
     const bout = { foe: data.id, seed, mine, theirs: hero, sa: [], sb: [], again: again ? 1 : 0 };
-    if (data.rounds) return reply(await nextRound(db, me, self.name, bout, data.stance));
-    // pages from before the three rounds keep one stance throughout
-    const kinds = Object.keys(STANCE), theirs = seed % 100 < 60 ? hero.sn : kinds[seed % 3], three = s => [s, s, s], res = spar(mine, hero, three(data.stance), three(theirs), seed);
-    return reply({ ...res, me: mine, foe: hero, theirs, pts: await settleDuel(db, me, self.name, bout, res), ...await standing(db, me) });
+    await keepBout(db, me, bout);
+    return reply({ ...spar(mine, hero, [], [], seed), mine: [], theirs: [], next: plan(hero, seed).slice(0, 2) });
   }
   if (house) return reply({ error: 'Bad request' }, 400);
   if (data.act === 'help') {
