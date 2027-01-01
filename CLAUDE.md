@@ -163,8 +163,9 @@ Reaching a grade: `ascend(g)` is the full-screen scene (gather, break, reveal, c
 - Double experience is common enough that an active player nearly always has it, and the figures above count on that. In the gold shop the Scroll of insight and the dungeon keys go up in price with each one bought that day (`daily`, `dayAdd`), because a flat price let gold buy endless dungeons.
 - Before balancing from a player's save, run `tooMuch(sumUp())` on it. If it names anything, the save was edited. If rewards change, check the pace again: anything that hands out boons often speeds the whole game up.
 
-## State on 31 December 2026
+## State on 1 January 2027
 
+- Update 36 ("Real time") went live on 1 January 2027: the service times every hunt with its own clock.
 - Update 35 ("Zeddly") went live on 31 December 2026: edited saves are spotted, put right and kept off the boards, and save codes are sealed.
 - Update 34 went live the same day: gear swaps, journal, goals, marks, sets, uniques, beasts, pets, worlds, bounty levels, boons, and the pace checked again.
 - Update 33 (30 December) was the new look for hunters and screens, duels in three rounds, the tower, the soul tree, online backup, titles, sound, seasons and the new menu. Update 32 was other hunters: duels, ladder, weekly goal, gifts. Update 31 was the big one: worlds with stories, boss fights with answers, talents, the settlement, new shops, grade-up scenes and a full rebalance. Rebirth moved from D-grade to God grade.
